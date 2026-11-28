@@ -32,9 +32,9 @@ from urllib.parse import quote
 # ---------------------------------------------------------------------------
 REPO = Path(__file__).resolve().parents[2]
 
-DEFAULT_DATA = Path("/Users/luisfernandoaramburomeza/Documents/faro33-sitio/catalogo/web/v1/data.final.json")
-DEFAULT_LINEAS = Path("/Users/luisfernandoaramburomeza/Documents/faro33-sitio/catalogo/web/v1/lineas.final.json")
-DEFAULT_IMG_SRC = Path("/Users/luisfernandoaramburomeza/Documents/faro33-sitio/catalogo/web/v3/img")
+DEFAULT_DATA = Path("/Users/luisfernandoaramburomeza/faro33-sitio/catalogo/web/v1/data.final.json")
+DEFAULT_LINEAS = Path("/Users/luisfernandoaramburomeza/faro33-sitio/catalogo/web/v1/lineas.final.json")
+DEFAULT_IMG_SRC = Path("/Users/luisfernandoaramburomeza/faro33-sitio/catalogo/web/v3/img")
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent / "muebles-plantilla.html"
 DEFAULT_OUT_DIR = REPO / "muebles"
 
