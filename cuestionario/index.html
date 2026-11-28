@@ -19,7 +19,7 @@
   let consentimiento;
   try { consentimiento = JSON.parse(localStorage.getItem('f33-consent')); } catch (e) {}
   if (local || window.__f33bot || (consentimiento && consentimiento.c === 'no' && Date.now() - consentimiento.t < 31536e6)) {
-    window['ga-disable-G-91L2N1S9T3'] = true;
+    window['ga-disable-G-91L2N1S9T3'] = true;window['ga-disable-G-HPXKBVSZ5D'] = true;
     window.fbq = function () {};
     window.fbq.loaded = true;
     return;
@@ -33,6 +33,7 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-91L2N1S9T3');
+gtag('config', 'G-HPXKBVSZ5D');
 </script>
 
 <script>

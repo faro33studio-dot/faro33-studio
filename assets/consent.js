@@ -68,6 +68,7 @@
     if (c === 'no') {
       /* apagar desde este momento, sin recargar */
       window['ga-disable-' + GA] = true;
+      window['ga-disable-G-HPXKBVSZ5D'] = true;
       try { if (typeof fbq === 'function') fbq('consent', 'revoke'); } catch (e) {}
       try { if (window.ttq && window.ttq.revokeConsent) { window.ttq.revokeConsent(); window.ttq.disableCookie(); } } catch (e) {}
       try { if (typeof window.clarity === 'function') window.clarity('consent', false); } catch (e) {}
