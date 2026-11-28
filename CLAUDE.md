@@ -1,6 +1,6 @@
 # Faro 33 Studio — faro33studio.com
 
-Sitio estático (GitHub Pages, dominio `faro33studio.com`, deploy = push a `main`).
+Sitio estático, dominio `faro33studio.com`. **Desde 2026-11-28 se migra a Cloudflare Pages** (proyecto `faro33-sitio`): la cuenta de GitHub `faro33studio-dot` desapareció ese día y el sitio quedó en 404. Publicar = `herramientas/cloudflare/preparar.sh` + `wrangler pages deploy` (guía en `herramientas/cloudflare/README.md`), siempre con visto bueno. Antes: GitHub Pages, deploy = push a `main`. Respaldo del 2026-11-28 en `SSD EXT/Backups/faro33studio.com 2026-11-28/` (bundle con todo el historial + comprimido con archivos sin commit).
 Interiorismo en Culiacán. Objetivo comercial: leads por WhatsApp y ticket promedio alto.
 
 ## Mapa del sitio
