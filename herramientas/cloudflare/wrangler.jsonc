@@ -1,0 +1,11 @@
+// Configuración del sitio en Cloudflare (Workers con archivos estáticos).
+// Publica SOLO la carpeta pública que arma preparar.sh. Nunca apuntar "directory" al código.
+{
+  "name": "faro33-sitio",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "/Users/luisfernandoaramburomeza/publicar-cloudflare",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
