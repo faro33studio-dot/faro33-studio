@@ -8,7 +8,7 @@ herramientas/cloudflare/preparar.sh
 ```
 - Toma el **último commit**. Lo que no está en commit no se publica.
 - Deja fuera `backend/`, `herramientas/`, `CLAUDE.md`, los `.md`, `CNAME` y `.nojekyll`.
-- Salida: `~/Documents/faro33-sitio/publicar-cloudflare`.
+- Salida: `~/publicar-cloudflare`.
 - Revisa los límites de Pages: menos de 20 000 archivos y ninguno de más de 25 MB.
 
 ## 2. Sesión de Cloudflare (una sola vez, la hace el dueño)
@@ -24,7 +24,7 @@ npx wrangler@4 pages project create faro33-sitio --production-branch main
 
 ## 4. Publicar (cada vez, con visto bueno del dueño)
 ```
-npx wrangler@4 pages deploy ~/Documents/faro33-sitio/publicar-cloudflare --project-name faro33-sitio --branch main --commit-dirty=true
+npx wrangler@4 pages deploy ~/publicar-cloudflare --project-name faro33-sitio --branch main --commit-dirty=true
 ```
 Queda en `https://faro33-sitio.pages.dev`. No compartas esa dirección: ahí sí corren GA4, Meta y TikTok, y el cuestionario rechaza envíos porque `faro33-intake` solo acepta el dominio real.
 

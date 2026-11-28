@@ -1,11 +1,11 @@
 #!/bin/zsh
 # Arma la carpeta pública del sitio para Cloudflare Pages a partir del último commit (HEAD).
 # Lo que no está en commit NO se publica. Deja fuera lo interno (backend, herramientas, notas).
-# Uso:  herramientas/cloudflare/preparar.sh            → ~/Documents/faro33-sitio/publicar-cloudflare
+# Uso:  herramientas/cloudflare/preparar.sh            → ~/publicar-cloudflare
 #       herramientas/cloudflare/preparar.sh /otra/ruta
 set -euo pipefail
 RAIZ=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-DEST=${1:-$HOME/Documents/faro33-sitio/publicar-cloudflare}
+DEST=${1:-$HOME/publicar-cloudflare}
 
 rm -rf "$DEST"; mkdir -p "$DEST"
 git -C "$RAIZ" archive HEAD | tar -x -C "$DEST"
