@@ -3,6 +3,10 @@
 {
   "name": "faro33-sitio",
   "compatibility_date": "2026-11-27",
+  "routes": [
+    { "pattern": "faro33studio.com", "custom_domain": true },
+    { "pattern": "www.faro33studio.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "/Users/luisfernandoaramburomeza/publicar-cloudflare",
     "html_handling": "auto-trailing-slash",

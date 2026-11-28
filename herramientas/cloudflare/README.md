@@ -25,9 +25,9 @@ Wrangler 4 ya no crea proyectos de Pages clásicos: crea un **Worker con archivo
 ```
 npx wrangler@4 deploy --config herramientas/cloudflare/wrangler.jsonc
 ```
-Queda en `https://faro33-sitio.faro33studio.workers.dev`. No compartas esa dirección: ahí sí corren GA4, Meta y TikTok, y el cuestionario rechaza envíos porque `faro33-intake` solo acepta el dominio real.
+Publica directo en `faro33studio.com` y `www` (dominios propios en `routes`). La dirección `workers.dev` quedó apagada a propósito: así no hay una copia del sitio que mida visitas con GA4, Meta y TikTok fuera del dominio real.
 
-## 5. Dominio (una sola vez, la hace el dueño)
+## 5. Dominio (hecho el 2026-11-28)
 1. Cloudflare → **Add a domain** → `faro33studio.com` → plan **Free**.
 2. Cloudflare copia los registros DNS actuales. **Borra** los 4 registros `A` que apuntan a GitHub (185.199.108–111.153) y el `CNAME` de `www` que apunta a `faro33studio-dot.github.io`.
 3. Copia los 2 nameservers que te da Cloudflare y ponlos en Wix, en lugar de `ns8.wixdns.net` y `ns9.wixdns.net`.
