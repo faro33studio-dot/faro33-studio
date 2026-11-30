@@ -117,6 +117,7 @@ html body .wa-fab{ --lg-alpha:.68; border-radius:999px; }
 html body .wa-fab svg{ color:#E2C99A; position:relative; z-index:1; }
 html body .wa-fab > span{ position:relative; z-index:1; }
 @media (max-width:640px){ html body .wa-fab{ border-radius:50%; } }
+@media (max-width:640px){ html body .wa-fab{ bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--f33c-h,0px)); } }
 
 /* flechas del slider del home + CTA secundario del hero */
 html .ls-arrow{ --lg-alpha:.24; }

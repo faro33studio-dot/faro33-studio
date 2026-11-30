@@ -28,7 +28,9 @@ gtag('config', 'G-HPXKBVSZ5D');
 <meta property="og:url"         content="https://faro33studio.com/centros-de-entretenimiento/">
 <meta property="og:title"       content="Centros de entretenimiento a la medida — Culiacán | Faro 33">
 <meta property="og:description" content="El corazón de toda área social. Centros de entretenimiento hechos a la medida en Culiacán. Faro 33 Studio.">
-<meta property="og:image"       content="https://faro33studio.com/og-image.jpg">
+<meta property="og:image"       content="https://faro33studio.com/centros-de-entretenimiento/assets/campaign/centro-hab-final-1.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1200">
 <meta property="og:locale"      content="es_MX">
 <meta property="og:site_name"   content="Faro 33 Studio">
 
@@ -46,429 +48,696 @@ gtag('config', 'G-HPXKBVSZ5D');
   fbq('track', 'PageView');
   fbq('track', 'ViewContent', {content_name: 'Centros de Entretenimiento', content_category: 'Campaign'});
 </script>
-<noscript><img height="1" width="1" alt="" style="display:none"
-  src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"/></noscript>
 <!-- /Meta Pixel -->
 <link rel="icon" href="assets/logo-faro33.png">
 <link rel="apple-touch-icon" href="assets/logo-faro33.png">
 <link rel="canonical" href="https://faro33studio.com/centros-de-entretenimiento/">
 <link rel="stylesheet" href="colors_and_type.css">
+<link rel="stylesheet" href="/assets/glass.css">
 <style>
-  *,*::before,*::after { box-sizing: border-box; }
-  html,body { margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: #0d0c0a;
-    color: #ece5d6;
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    font-size: 16px; line-height: 1.6;
+*,*::before,*::after {
+  box-sizing: border-box;
+}
+html,body {
+  margin: 0;
+}
+body {
+  --brass: #C9A46A;
+  --wa: #25D366;
+  --serif: var(--font-display);
+  background: #0d0c0a;
+  color: #ece5d6;
+  font-family: -apple-system,"Inter","Helvetica Neue",Arial,sans-serif;
+}
+:where(a,button):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  z-index: 120;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  background: #0a1b36;
+  transform: translateY(-110%);
+}
+.skip-link:focus {
+  transform: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.top {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .08em;
+  min-height: 44px;
+}
+.plate {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ece5d6;
+  padding: 2px;
+  display: flex;
+}
+.plate img {
+  width: 100%;
+  height: 100%;
+}
+.top .back,.top .f33m-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(236,229,214,.3);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.tira {
+  --ph: 264px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 16px;
+  padding: 0 16px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+@supports (height: 100svh) {
+  .tira {
+    --ph: clamp(220px, calc(100svh - 420px), 360px);
   }
-  a { color: inherit; text-decoration: none; }
-  img,video { display: block; max-width: 100%; }
-
-  /* ===================== Top bar ===================== */
-  .top {
-    position: fixed; inset: 0 0 auto 0; z-index: 40;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 22px 40px;
-    background: linear-gradient(180deg, rgba(13,12,10,0.85), rgba(13,12,10,0));
-    transition: background var(--dur-base) var(--ease-out), backdrop-filter var(--dur-base) var(--ease-out);
+}
+.tira::-webkit-scrollbar {
+  display: none;
+}
+.tira:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -2px;
+}
+.sl {
+  flex: 0 0 calc(100% - 16px);
+  height: var(--ph);
+  margin: 0;
+  position: relative;
+  scroll-snap-align: start;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1a1814;
+}
+.sl picture,.ph picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+html .tira .chip {
+  --lg-tint: 13,12,10;
+  --lg-alpha: .72;
+  position: absolute;
+  isolation: isolate;
+  left: 10px;
+  bottom: 10px;
+  background: rgba(13,12,10,.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+.sl.fin {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: #15130f;
+  border: 1px solid rgba(236,229,214,.12);
+}
+.sl.fin p {
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1.1;
+  margin: 0;
+}
+.sl.fin em,h1 em,h2 em,.tag {
+  color: var(--brass);
+  font-style: italic;
+}
+.tira-pie {
+  height: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(236,229,214,.7);
+}
+.desliza {
+  color: var(--brass);
+  font-weight: 600;
+}
+.hero-txt {
+  padding: 12px 16px 0;
+}
+.hero {
+  padding-bottom: 16px;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.08;
+  letter-spacing: -.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+.tag {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 24px;
+  margin: 4px 0 0;
+}
+.trust {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  border-top: 1px solid rgba(236,229,214,.18);
+  border-bottom: 1px solid rgba(236,229,214,.18);
+}
+.trust li {
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(236,229,214,.85);
+  padding: 0 6px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+}
+.trust li+li {
+  border-left: 1px solid rgba(236,229,214,.18);
+}
+.cta {
+  text-align: center;
+  padding-inline: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  background: var(--wa);
+  color: #0A1B36;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px -10px rgba(37,211,102,.6);
+}
+.cta svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #0A1B36;
+}
+.alt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.alt a {
+  gap: 4px;
+  text-align: center;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(236,229,214,.3);
+  border-radius: 4px;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.sec {
+  padding: 40px 16px 36px;
+  border-top: 1px solid rgba(236,229,214,.08);
+}
+.sec.claro {
+  background: #f5f1e8;
+  color: #13305C;
+}
+.sec.claro em,.sec.claro .eb,.otros .eb {
+  color: #795b2d;
+}
+.eb {
+  font-size: 11px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+  margin: 0 0 20px;
+  text-wrap: balance;
+}
+.caso {
+  margin-top: 28px;
+}
+.caso+.caso {
+  padding-top: 28px;
+  border-top: 1px solid rgba(236,229,214,.1);
+}
+.ph {
+  position: relative;
+  aspect-ratio: 4/3;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.badge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--brass);
+  color: #0d0c0a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+}
+.ad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.ad figure {
+  margin: 0;
+  position: relative;
+}
+.ad img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+.ad figcaption {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  background: rgba(13,12,10,.72);
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.2;
+  margin: 16px 0 8px;
+}
+.caso p,.cierre p {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: rgba(236,229,214,.8);
+  margin: 0;
+}
+.chips {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips li {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  border: 1px solid rgba(236,229,214,.25);
+  border-radius: 999px;
+  padding: 6px 10px;
+  color: rgba(236,229,214,.8);
+}
+.pasos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pasos li {
+  padding: 14px 0;
+  border-top: 1px solid rgba(19,48,92,.15);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pasos b {
+  font-family: var(--serif);
+  font-size: 19px;
+}
+.pasos span {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #3d4a5c;
+}
+.cierre {
+  text-align: left;
+}
+.cuest {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #E2C99A;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cierre .fine {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(236,229,214,.68);
+  margin-top: 14px;
+  line-height: 1.7;
+}
+.otros {
+  padding: 32px 0 32px 16px;
+  background: #f5f1e8;
+  color: #13305C;
+}
+.otros-row {
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 16px 4px;
+  margin-left: -16px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.otros-row a {
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  min-height: 44px;
+}
+.otros-row picture {
+  display: block;
+}
+.otros-row img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 4px;
+}
+footer {
+  padding: 24px 16px 96px;
+  font-size: 10.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(236,229,214,.65);
+  line-height: 2.2;
+}
+footer a {
+  text-decoration: underline;
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  padding-inline: 4px;
+}
+.sl.split {
+  background: #0d0c0a;
+}
+.sl.split img {
+  object-fit: contain;
+}
+html .tira .sl.split .chip.ref {
+  top: 10px;
+  left: 10px;
+  bottom: auto;
+  background: rgba(245,241,232,.92);
+  color: #13305C;
+}
+.swipe {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(13,12,10,.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.swipe .flecha {
+  display: inline-block;
+}
+.tira.pista .flecha {
+  animation: flecha 1.1s ease-in-out infinite;
+}
+@keyframes flecha {
+  0%,100% {
+    transform: translateX(0);
   }
-  .top.is-scrolled {
-    background: rgba(13,12,10,0.78);
-    backdrop-filter: blur(14px) saturate(120%);
-    -webkit-backdrop-filter: blur(14px) saturate(120%);
-    border-bottom: 1px solid rgba(236,229,214,0.08);
+  50% {
+    transform: translateX(6px);
   }
-  .top .mark { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.08em; }
-  .top .mark .plate { width: 38px; height: 38px; border-radius: 50%; background: #ece5d6; padding: 2px; display: flex; align-items: center; justify-content: center; }
-  .top .mark .plate img { width: 100%; height: 100%; }
-  .top .mark small { display: block; font-family: var(--font-ui); font-weight: 500; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; opacity: 0.7; margin-top: 4px; }
-  .top .back {
-    font-family: var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase;
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 10px 18px; border: 1px solid rgba(236,229,214,0.3); border-radius: 999px;
-    transition: all var(--dur-fast) var(--ease-out);
+}
+@media (max-width:899px) {
+  .tira.pista .sl {
+    animation: asomo 1.6s cubic-bezier(.3,.7,.3,1) .9s 2 both;
   }
-  .top .back:hover { background: rgba(236,229,214,0.08); border-color: rgba(236,229,214,0.6); }
-  @media (max-width: 700px) { .top { padding: 16px 18px; } .top .mark small { display: none; } .top .back .lbl { display: none; } }
-
-  /* ===================== Hero ===================== */
+}
+@keyframes asomo {
+  0%,100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(-64px);
+  }
+}
+.top {
+  background: #0d0c0a;
+}
+.top .back[hidden] {
+  display: none;
+}
+.top .f33m-btn .tx {
+  display: inline;
+}
+html: not(.f33m-open) .f33m-panel {
+  visibility: hidden;
+  transform: none;
+}
+.f33c:not(.on) {
+  visibility: hidden;
+}
+.f33m-panel :is(.f33m-close,.mark,.f33m-sec a,.f33m-meta a) {
+  min-height: 44px;
+}
+.f33m-panel .f33m-close {
+  min-width: 44px;
+}
+.f33m-panel .f33m-meta a {
+  margin: 0;
+}
+.plate img {
+  object-fit: contain;
+}
+.otros-row a:focus-visible,.tira .cta:focus-visible {
+  outline-offset: -2px;
+}
+html body .wa-fab.wa-fab {
+  position: fixed;
+  right: 18px;
+  z-index: 65;
+  bottom: calc(18px + env(safe-area-inset-bottom,0px) + var(--f33c-h,0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0 14px;
+  color: #ece5d6;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .25s,transform .25s;
+}
+html body .wa-fab.wa-fab.on {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+}
+.wa-fab svg {
+  width: 24px;
+  height: 24px;
+}
+.wa-fab .lbl {
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (max-width:640px) {
+  .wa-fab .lbl {
+    display: none;
+  }
+}
+@media (min-width:900px) {
+  .top,.hero,.sec,.otros,footer {
+    padding-inline: max(24px, calc((100% - 1240px) / 2));
+  }
   .hero {
-    position: relative;
-    min-height: 100vh;
-    display: flex; align-items: flex-end;
-    padding: 0;
-    overflow: hidden;
-  }
-  .hero-bg {
-    position: absolute; inset: 0;
-    background-image:url("assets/campaign/centro-tv-madera.jpg");background-image:image-set(url("assets/campaign/centro-tv-madera.webp") type('image/webp'), url("assets/campaign/centro-tv-madera.jpg") type('image/jpeg'));
-    background-size: cover; background-position: center;
-    filter: saturate(1.05) contrast(1.02);
-  }
-  /* Al cargar la foto se ve clara (solo un velo ligero tras el texto); al bajar, el velo oscuro y el color del sitio la cubren poco a poco (estilo Apple) */
-  .hero-bg { transform: scale(var(--hs, 1)); transform-origin: 50% 40%; will-change: transform; }
-  .hero-bg::before {
-    content: ""; position: absolute; inset: 0;
-    background:
-      linear-gradient(0deg, rgba(13,12,10,0.58) 0%, rgba(13,12,10,0) 52%),
-      linear-gradient(90deg, rgba(13,12,10,0.42) 0%, rgba(13,12,10,0) 58%);
-  }
-  .hero-bg::after {
-    content: ""; position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse 80% 60% at 30% 70%, rgba(13,12,10,0.05) 0%, rgba(13,12,10,0.55) 70%, rgba(13,12,10,0.9) 100%),
-      linear-gradient(180deg, rgba(13,12,10,0.55) 0%, rgba(13,12,10,0.1) 30%, rgba(13,12,10,0.85) 100%);
-    opacity: var(--ov, 0.3);
-  }
-  .hero-wash { position: absolute; inset: 0; background: #0d0c0a; opacity: var(--wash, 0); pointer-events: none; }
-  .hero-inner {
-    position: relative; z-index: 1;
-    max-width: 1480px; width: 100%;
-    margin: 0 auto;
-    padding: 0 40px 96px;
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 64px;
-    align-items: end;
-  }
-  @media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; gap: 32px; padding: 0 22px 64px; } }
-
-  .hero .label {
-    display: inline-flex; align-items: center; gap: 14px;
-    font-family: var(--font-ui); font-size: 11px; font-weight: 500;
-    letter-spacing: 0.32em; text-transform: uppercase;
-    color: rgba(236,229,214,0.8); margin-bottom: 36px;
-  }
-  .hero .label .rule { width: 48px; height: 1px; background: var(--brass-400); }
-  .hero h1 {
-    font-family: var(--font-display); font-weight: 400;
-    font-size: clamp(54px, 8vw, 132px);
-    line-height: 0.95; letter-spacing: -0.025em;
-    margin: 0 0 0; color: #ece5d6;
-    text-wrap: balance;
-  }
-  .hero h1 em { font-style: italic; font-weight: 400; color: var(--brass-400); }
-  .hero h1 .lt { font-style: italic; font-weight: 400; opacity: 0.92; }
-  .hero-right { display: flex; flex-direction: column; gap: 28px; padding-bottom: 8px; }
-  .hero-sub {
-    font-family: var(--font-display); font-style: italic;
-    font-size: clamp(20px, 2vw, 26px); line-height: 1.4;
-    color: rgba(236,229,214,0.92); margin: 0;
-    max-width: 36ch; text-wrap: pretty;
-  }
-  .hero-meta {
-    display: flex; gap: 36px; flex-wrap: wrap;
-    font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
-    color: rgba(236,229,214,0.6);
-    padding-top: 24px; border-top: 1px solid rgba(236,229,214,0.18);
-  }
-  .hero-meta b { color: var(--brass-400); font-weight: 500; }
-
-  /* Hero WA button */
-  .hero-wa {
-    display: inline-flex; align-items: center; gap: 12px;
-    background: #25D366; color: #0A1B36;
-    font-family: var(--font-ui); font-size: 12px; font-weight: 500;
-    letter-spacing: 0.2em; text-transform: uppercase;
-    padding: 17px 28px; border-radius: 2px; border: none;
-    width: fit-content;
-    box-shadow: 0 8px 28px -8px rgba(37,211,102,0.5);
-    transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .hero-wa:hover { background: #1ebd58; transform: translateY(-2px); box-shadow: 0 14px 36px -8px rgba(37,211,102,0.65); }
-  .hero-wa svg { width: 18px; height: 18px; flex: 0 0 18px; }
-
-  .hero-scroll { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(236,229,214,0.5); z-index: 1; }
-  .hero-scroll .tick { width: 1px; height: 32px; background: rgba(236,229,214,0.45); animation: tick 2.4s var(--ease-in-out) infinite; transform-origin: top; }
-  @keyframes tick { 0%,100% { transform: scaleY(0.2); opacity: 0.3; } 50% { transform: scaleY(1); opacity: 1; } }
-
-  /* ===================== Manifesto strip ===================== */
-  .strip {
-    padding: 96px 40px;
-    text-align: center;
-    border-bottom: 1px solid rgba(236,229,214,0.08);
-    background: #0d0c0a;
-  }
-  .strip .eyebrow {
-    font-family: var(--font-ui); font-size: 11px; font-weight: 500;
-    letter-spacing: 0.34em; text-transform: uppercase;
-    color: var(--brass-400); margin-bottom: 28px;
-  }
-  .strip p {
-    font-family: var(--font-display); font-weight: 400; font-style: italic;
-    font-size: clamp(28px, 3.4vw, 44px); line-height: 1.25; letter-spacing: -0.01em;
-    color: #ece5d6; margin: 0 auto; max-width: 22ch; text-wrap: balance;
-  }
-  .strip p .accent { color: var(--brass-400); font-style: normal; }
-  .strip .attr { margin-top: 36px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(236,229,214,0.55); }
-
-  /* ===================== What-is ===================== */
-  .what {
-    padding: 140px 40px;
-    background: #0d0c0a;
-  }
-  .what-inner { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 96px; align-items: start; }
-  @media (max-width: 900px) { .what-inner { grid-template-columns: 1fr; gap: 48px; } .what, .strip { padding: 80px 22px; } }
-  .what-l { position: sticky; top: 120px; display: flex; flex-direction: column; gap: 28px; }
-  .what-eyebrow {
-    font-family: var(--font-ui); font-size: 11px; font-weight: 500;
-    letter-spacing: 0.32em; text-transform: uppercase;
-    color: var(--brass-400);
-    display: inline-flex; align-items: center; gap: 14px;
-  }
-  .what-eyebrow .rule { width: 48px; height: 1px; background: var(--brass-400); }
-  .what h2 {
-    font-family: var(--font-display); font-weight: 400;
-    font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.02em;
-    margin: 0; color: #ece5d6; text-wrap: balance;
-  }
-  .what h2 em { font-style: italic; color: var(--brass-400); }
-  .what-r p {
-    font-family: var(--font-body); font-size: 17px; line-height: 1.75;
-    color: rgba(236,229,214,0.82); margin: 0 0 24px; max-width: 56ch;
-  }
-  .what-r p:first-of-type { font-size: 21px; color: #ece5d6; line-height: 1.55; }
-
-  /* Spec list */
-  .specs {
-    margin-top: 48px;
-    border-top: 1px solid rgba(236,229,214,0.14);
-  }
-  .spec-row {
-    display: grid; grid-template-columns: 56px 1fr 220px;
-    gap: 32px;
-    padding: 28px 0;
-    border-bottom: 1px solid rgba(236,229,214,0.14);
-    align-items: baseline;
-  }
-  .spec-row .n { font-family: var(--font-display-condensed); font-style: italic; font-size: 18px; color: var(--brass-400); }
-  .spec-row .t { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: #ece5d6; margin: 0; letter-spacing: -0.01em; }
-  .spec-row .d { font-family: var(--font-body); font-size: 14.5px; color: rgba(236,229,214,0.65); line-height: 1.55; margin: 6px 0 0; max-width: 42ch; }
-  .spec-row .v { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(236,229,214,0.55); text-align: right; }
-  @media (max-width: 700px) { .spec-row { grid-template-columns: 40px 1fr; } .spec-row .v { grid-column: 2; text-align: left; } }
-
-  /* ===================== Two looks ===================== */
-  .looks { padding: 0; background: #0d0c0a; }
-  .looks-header { padding: 96px 40px 64px; text-align: center; max-width: 880px; margin: 0 auto; }
-  .looks-header h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 4.8vw, 58px); line-height: 1.05; letter-spacing: -0.02em; margin: 24px 0 0; color: #ece5d6; text-wrap: balance; }
-  .looks-header h2 em { font-style: italic; color: var(--brass-400); }
-  .looks-header p { margin: 20px auto 0; max-width: 48ch; font-family: var(--font-body); font-size: 17px; color: rgba(236,229,214,0.7); line-height: 1.6; }
-
-  .look-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  @media (max-width: 900px) { .look-grid { grid-template-columns: 1fr; } }
-  .look {
-    position: relative; aspect-ratio: 4/5;
-    overflow: hidden;
-    background-size: cover; background-position: center;
-    cursor: pointer;
-  }
-  .look::before {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(to top, rgba(13,12,10,0.85) 0%, rgba(13,12,10,0.2) 40%, rgba(13,12,10,0.1) 100%);
-    z-index: 1; transition: opacity var(--dur-base) var(--ease-out);
-  }
-  .look:hover::before { background: linear-gradient(to top, rgba(13,12,10,0.75), rgba(13,12,10,0.1) 60%); }
-  .look-body {
-    position: absolute; left: 0; right: 0; bottom: 0;
-    z-index: 2;
-    padding: 48px;
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  .look-body .tag { font-family: var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; color: var(--brass-400); }
-  .look-body h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 4.2vw, 56px); line-height: 1.0; letter-spacing: -0.02em; margin: 0; color: #ece5d6; }
-  .look-body h3 em { font-style: italic; }
-  .look-body .desc { font-family: var(--font-display); font-style: italic; font-size: 18px; color: rgba(236,229,214,0.85); line-height: 1.4; max-width: 32ch; margin: 8px 0 0; }
-  .look-body .pal { display: flex; gap: 8px; margin-top: 18px; }
-  .look-body .pal span { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(236,229,214,0.2); }
-  @media (max-width: 700px) { .look-body { padding: 28px; } }
-
-  /* ===================== Reel ===================== */
-  .reel {
-    padding: 140px 40px;
-    background: #0a0907;
-    display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    gap: 80px;
+    grid-template-columns: minmax(0,1fr) minmax(320px,420px);
+    gap: 28px;
     align-items: center;
-    max-width: 1480px; margin: 0 auto;
   }
-  @media (max-width: 900px) { .reel { grid-template-columns: 1fr; gap: 48px; padding: 80px 22px; } }
-  .reel-side { display: flex; flex-direction: column; gap: 24px; }
-  .reel-side h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 4.2vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; color: #ece5d6; text-wrap: balance; }
-  .reel-side h2 em { font-style: italic; color: var(--brass-400); }
-  .reel-side p { font-family: var(--font-body); font-size: 17px; color: rgba(236,229,214,0.78); margin: 0; max-width: 44ch; line-height: 1.7; }
-  .reel-frame {
-    aspect-ratio: 9/16;
-    max-width: 540px; width: 100%; margin-left: auto;
-    overflow: hidden;
-    background: #000;
-    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(236,229,214,0.08);
+  .tira {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    padding: 0;
+    overflow: visible;
   }
-  .reel-frame video { width: 100%; height: 100%; object-fit: cover; }
-
-  /* ===================== Edition / Pricing ===================== */
-  .edition {
-    padding: 140px 40px;
+  .sl {
+    height: 150px;
+  }
+  .sl.fin {
+    gap: 6px;
+    padding: 8px;
     text-align: center;
-    background: linear-gradient(180deg, #0a0907 0%, #14110d 100%);
-    border-top: 1px solid rgba(236,229,214,0.08);
-    border-bottom: 1px solid rgba(236,229,214,0.08);
   }
-  .edition .eyebrow { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.36em; text-transform: uppercase; color: var(--brass-400); }
-  .edition h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 6vw, 88px); line-height: 1.0; letter-spacing: -0.025em; margin: 32px auto 0; max-width: 18ch; color: #ece5d6; text-wrap: balance; }
-  .edition h2 em { font-style: italic; color: var(--brass-400); }
-  .edition .lead { max-width: 52ch; margin: 28px auto 0; font-family: var(--font-display); font-style: italic; font-size: 22px; color: rgba(236,229,214,0.85); line-height: 1.5; }
-
-  .meter { max-width: 480px; margin: 48px auto 0; }
-  .meter-bar { height: 2px; background: rgba(236,229,214,0.12); position: relative; overflow: hidden; }
-  .meter-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 62%; background: var(--brass-400); }
-  .meter-row { display: flex; justify-content: space-between; margin-top: 16px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(236,229,214,0.7); }
-  .meter-row b { color: var(--brass-400); font-weight: 500; }
-
-  .edition-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
-    max-width: 1100px; margin: 80px auto 0;
-    border-top: 1px solid rgba(236,229,214,0.14);
-    border-bottom: 1px solid rgba(236,229,214,0.14);
+  .sl.fin p {
+    font-size: 19px;
   }
-  @media (max-width: 700px) { .edition-grid { grid-template-columns: 1fr; } }
-  .ed-cell { padding: 32px 28px; border-right: 1px solid rgba(236,229,214,0.14); text-align: center; }
-  .ed-cell:last-child { border-right: 0; }
-  @media (max-width: 700px) { .ed-cell { border-right: 0; border-bottom: 1px solid rgba(236,229,214,0.14); } .ed-cell:last-child { border-bottom: 0; } }
-  .ed-cell .v { font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: 1; color: #ece5d6; }
-  .ed-cell .v em { font-style: italic; color: var(--brass-400); }
-  .ed-cell .l { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(236,229,214,0.6); margin-top: 12px; }
-
-  /* ===================== CTA ===================== */
-  .cta {
-    padding: 160px 40px;
-    text-align: center;
-    background: #0d0c0a;
-    position: relative;
-    overflow: hidden;
+  .sl.fin .cta {
+    font-size: 10px;
+    letter-spacing: .06em;
   }
-  .cta::before, .cta::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(236,229,214,0.06); pointer-events: none; }
-  .cta::before { width: 800px; height: 800px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-  .cta::after { width: 1200px; height: 1200px; left: 50%; top: 50%; transform: translate(-50%, -50%); border-color: rgba(236,229,214,0.03); }
-  .cta-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
-  .cta h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5.2vw, 72px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; color: #ece5d6; text-wrap: balance; }
-  .cta h2 em { font-style: italic; color: var(--brass-400); }
-  .cta p { margin: 24px auto 0; max-width: 44ch; font-family: var(--font-body); font-size: 17px; color: rgba(236,229,214,0.75); line-height: 1.7; }
-  .cta-btns { margin-top: 48px; display: inline-flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-  .btn {
-    font-family: var(--font-ui); font-size: 12px; font-weight: 500;
-    letter-spacing: 0.22em; text-transform: uppercase;
-    padding: 18px 32px; border-radius: 2px; border: 1px solid transparent;
-    display: inline-flex; align-items: center; gap: 12px;
-    transition: all var(--dur-fast) var(--ease-out); cursor: pointer;
+  .sl.fin .cta svg {
+    display: none;
   }
-  .btn .arrow { display:inline-block; transition: transform 200ms var(--ease-out); }
-  @media (hover:hover){ .btn:hover .arrow { transform: translateX(4px); } }
-  .btn--wa { background: #25D366; color: #0A1B36; border-color: #25D366; max-width:100%; min-width:0; transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale 120ms var(--ease-out); }
-  .btn--wa:hover { background: #1ebd58; border-color: #1ebd58; }
-  .btn--wa svg { width: 18px; height: 18px; }
-  /* P2 · Slide Text: ancho fijo por la etiqueta más larga, sin CLS */
-  .btn-wa-txt { display:inline-grid; width:max-content; max-width:100%; min-width:0; overflow:hidden; vertical-align:middle; }
-  .btn-wa-lbl { grid-area:1 / 1; display:block; min-width:0; white-space:nowrap; overflow-wrap:break-word; transition:transform 250ms var(--ease-out); }
-  .btn-wa-lbl--next { transform:translateY(100%); }
-  /* <640px: sin nowrap; el ancho se adapta al contenedor para partir el texto en 2 líneas y no desbordar a 320px. */
-  @media (max-width:639.98px){
-    .btn-wa-txt { width:auto; }
-    .btn-wa-lbl { white-space:normal; }
+  .chip {
+    max-width: calc(100% - 20px);
   }
-  @media (hover:hover){
-    .btn--wa:hover .btn-wa-lbl--cur { transform:translateY(-100%); }
-    .btn--wa:hover .btn-wa-lbl--next { transform:translateY(0); }
+  .swipe,.tira-pie {
+    display: none;
   }
-  .btn--wa:focus-visible .btn-wa-lbl--cur { transform:translateY(-100%); }
-  .btn--wa:focus-visible .btn-wa-lbl--next { transform:translateY(0); }
-  @media (prefers-reduced-motion: no-preference){ .btn--wa:active { scale:.97; } }
-  .btn--wa:focus-visible { outline:2px solid #fff; outline-offset:3px; box-shadow:0 0 0 5px rgba(10,27,54,.55); }
-  .btn--ghost { color: #ece5d6; border-color: rgba(236,229,214,0.4); background: transparent; }
-  .btn--ghost:hover { border-color: #ece5d6; background: rgba(236,229,214,0.06); }
-
-  .cta-fine { margin-top: 56px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(236,229,214,0.45); }
-
-  /* ===================== Footer ===================== */
-  footer {
-    padding: 48px 40px;
-    border-top: 1px solid rgba(236,229,214,0.08);
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
-    color: rgba(236,229,214,0.45);
-    flex-wrap: wrap; gap: 12px;
-    background: #0d0c0a;
+  .hero-txt {
+    padding: 0;
   }
-  footer a:hover { color: #ece5d6; }
-  @media (max-width: 700px) { footer { padding: 32px 22px; } }
-
-  /* ===================== Floating WhatsApp ===================== */
-  .wa-fab {
-    position: fixed; right: 28px; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); z-index: 60;
-    display: inline-flex; align-items: center; gap: 12px;
-    background: #25D366; color: #0A1B36;
-    border-radius: 999px;
-    padding: 14px 22px 14px 16px;
-    box-shadow: 0 14px 36px -10px rgba(37,211,102,0.55), 0 6px 16px -6px rgba(0,0,0,0.5);
-    font-family: var(--font-ui); font-size: 11.5px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
-    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  h1 {
+    font-size: clamp(30px,3.2vw,48px);
   }
-  .wa-fab:hover { transform: translateY(-2px); box-shadow: 0 18px 44px -10px rgba(37,211,102,0.7), 0 8px 20px -6px rgba(0,0,0,0.6); }
-  .wa-fab svg { width: 26px; height: 26px; flex: 0 0 26px; }
-  @media (max-width: 640px) { .wa-fab { right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); padding: 14px; } .wa-fab .lbl { display: none; } }
-
-  /* ===================== Reveal ===================== */
-
-
-  .case-sub { font-family: var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--brass-400); margin: clamp(52px,6vw,76px) 0 22px; display: flex; align-items: center; gap: 16px; }
-  .case-sub::before { content: ""; width: 36px; height: 1px; background: var(--brass-400); }
-  .proc-grid { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: clamp(16px,2.4vw,28px); align-items: start; }
-  @media (max-width: 860px) { .proc-grid { grid-template-columns: 1fr; } }
-  .proc-grid figure { margin: 0; }
-  .proc-grid .img { background-size: cover; background-position: center; }
-  .proc-tall .img { aspect-ratio: 3/4; }
-  .proc-wide .img { aspect-ratio: 4/3; }
-  #caso-recamara .proc-wide .img { aspect-ratio: 4/3; background-size: cover; background-position: center; }
-  @media (max-width: 860px) { .proc-tall .img, .proc-wide .img { aspect-ratio: 4/3; } }
-  .proc-grid figcaption { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(236,229,214,0.58); margin-top: 14px; line-height: 1.5; }
-  .proc-grid figcaption b { color: var(--brass-400); font-weight: 600; }
-
-  /* ===================== Caso real ===================== */
-  .case { padding: clamp(90px,12vw,150px) clamp(22px,5vw,64px); background: #0d0c0a; border-top: 1px solid rgba(236,229,214,0.08); }
-  .case-inner { max-width: 1320px; margin: 0 auto; }
-  .case-head { max-width: 64ch; margin: 0 0 clamp(40px,6vw,72px); }
-  .case-head h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px,5.2vw,72px); line-height: 1.02; letter-spacing: -0.025em; margin: 24px 0 24px; color: #ece5d6; text-wrap: balance; }
-  .case-head h2 em { font-style: italic; color: var(--brass-400); }
-  .case-head p { font-size: 18px; line-height: 1.65; color: rgba(236,229,214,0.72); max-width: 56ch; }
-  .case-feature { position: relative; aspect-ratio: 16/10; overflow: hidden; }
-  .case-feature .img { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 9s var(--ease-out); }
-  .case.is-in .case-feature .img { transform: scale(1.05); }
-  .case-feature .badge { position: absolute; left: 0; bottom: 0; z-index: 2; font-family: var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: #0d0c0a; background: var(--brass-400); padding: 11px 20px; }
-  .case-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(16px,2.4vw,28px); margin-top: clamp(16px,2.4vw,28px); }
-  @media (max-width: 880px) { .case-grid { grid-template-columns: 1fr; } }
-  .case-grid .shot { aspect-ratio: 4/3; background-size: cover; background-position: center; min-height: 260px; }
-  .case-scope { background: #15130f; border: 1px solid rgba(236,229,214,0.10); padding: clamp(28px,3.4vw,46px); display: flex; flex-direction: column; }
-  .case-scope .ttl { font-family: var(--font-display-condensed); font-style: italic; font-size: 20px; color: var(--brass-400); margin: 0 0 20px; }
-  .case-scope ul { list-style: none; margin: 0 0 28px; padding: 0; }
-  .case-scope li { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; padding: 13px 0; border-top: 1px solid rgba(236,229,214,0.10); }
-  .case-scope li:last-of-type { border-bottom: 1px solid rgba(236,229,214,0.10); }
-  .case-scope li b { font-family: var(--font-body); font-weight: 400; font-size: 15.5px; color: #ece5d6; }
-  .case-scope li span { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(236,229,214,0.5); white-space: nowrap; }
-  .case-scope .case-cta { margin-top: auto; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-family: var(--font-ui); font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #0d0c0a; background: var(--brass-400); padding: 15px 26px; border-radius: 2px; transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast); }
-  .case-scope .case-cta:hover { background: #d8b878; transform: translateY(-2px); }
-  .case-scope .case-cta svg { width: 17px; height: 17px; }
-
-  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out); }
-  .reveal.is-in { opacity: 1; transform: none; }
-
-  :focus-visible { outline: 2px solid var(--brass-400); outline-offset: 3px; }
-/* Áreas táctiles ≥ 44 px sin mover el diseño (auditoría 2026-11-15) */
-.back,.mbs-more a,.mb-link,.ls-dots button,.row a.val,a[href^="/aviso-de-privacidad/"]{position:relative}
-.back::after,.mbs-more a::after,.mb-link::after,.row a.val::after,a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-14px -8px}
-.ls-dots button::after{content:"";position:absolute;inset:-9px}
+  .casos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .caso+.caso {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .ad img {
+    aspect-ratio: 4/5;
+  }
+  .otros-row {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation: none!important;
+    transition: none!important;
+    scroll-behavior: auto!important;
+  }
+}
 </style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -493,456 +762,215 @@ gtag('config', 'G-HPXKBVSZ5D');
   "sameAs": ["https://www.instagram.com/faro_33studio/", "https://www.facebook.com/faro33studio"]
 }</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://faro33studio.com/"},{"@type":"ListItem","position":2,"name":"Centros de entretenimiento","item":"https://faro33studio.com/centros-de-entretenimiento/"}]}</script>
-<link rel="stylesheet" href="/assets/glass.css">
-<style>
-/* P3b: texto navy en boton verde */
-.hero-wa, .hero-wa:hover, .btn--wa, .btn--wa:hover { color:#0A1B36; }
-.hero-wa svg, .btn--wa svg { color:#fff; }
-</style>
 </head>
 <body data-screen-label="Campaña · Centros de Entretenimiento">
+<noscript><img height="1" width="1" alt="" style="display:none"
+  src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"/></noscript>
 <a class="skip-link" href="#main">Saltar al contenido</a>
-
-<!-- ===================== Top bar ===================== -->
-<header class="top" id="top-bar">
-  <a class="mark" href="/" aria-label="Faro 33 Studio">
-    <span class="plate"><img src="assets/logo-faro33.png" alt=""></span>
-    <span>
-      FARO 33
-      <small>Interiorismo · Culiacán</small>
-    </span>
-  </a>
-  <a class="back" href="/">
-    <span aria-hidden="true">←</span>
-    <span class="lbl">Volver al estudio</span>
-  </a>
+<header class="top">
+  <a class="mark" href="/" aria-label="Faro 33 Studio"><span class="plate"><img src="assets/logo-faro33.png" width="180" height="179" loading="lazy" alt=""></span>FARO 33</a>
+  <a class="back" href="/#especialidades">Menú</a>
 </header>
+<main id="main">
 
-<!-- ===================== Hero ===================== -->
-<section class="hero" id="main">
-  <div class="hero-bg"></div>
-  <div class="hero-wash" aria-hidden="true"></div>
-  <div class="hero-inner">
-    <div>
-      <div class="label">
-        <span class="rule"></span>
-        <span>Centros de Entretenimiento · Faro 33 Studio</span>
-      </div>
-      <h1>
-        El muro <em>que reúne</em><br>
-        a la <span class="lt">casa.</span>
-      </h1>
-    </div>
-    <div class="hero-right">
-      <p class="hero-sub">El corazón de toda área social. Diseñados, dirigidos y fabricados como proyecto integral — del primer trazo a la última lámpara encendida.</p>
-      <div class="hero-meta">
-        <span><b>Proyecto integral</b> · diseño + carpintería + iluminación</span>
-        <span>Culiacán · Sinaloa</span>
-      </div>
-      <a class="hero-wa" id="wa-hero" data-ref="centros-hero" href="#" target="_blank" rel="noopener">
-        <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm5.84 16.183c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
-        Cotizar mi proyecto
-      </a>
-    </div>
-  </div>
-  <div class="hero-scroll">
-    <span>Continuar</span>
-    <span class="tick"></span>
-  </div>
-</section>
+    <section class="hero" aria-labelledby="hero-title">
+      <section aria-label="Foto de referencia y fotos de obra real">
+      <div class="tira pista" tabindex="0" role="group" aria-label="Tira de fotos">
+        <figure class="sl split"><img src="assets/campaign/centro-tv-madera.jpg" width="736" height="736" fetchpriority="high" style="object-position:50% 45%" alt="Foto de referencia de un muro de TV con madera, listones y repisas iluminadas"><span class="swipe" aria-hidden="true">Desliza · obra real <span class="flecha">→</span></span><figcaption class="chip ref">Tu referencia</figcaption></figure>
+        <!-- CONFIRMAR: tratamiento del contenido visible en la pantalla de la sala. -->
+        <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-real-1.webp"><img src="assets/campaign/centro-real-1.jpg" width="1600" height="1200" style="object-position:40% 50%" alt="Centro de entretenimiento entregado en Culiacán: muro de listones con marco de piedra natural, luz de cornisa y gabinete flotante"></picture><figcaption class="chip lg">Obra real · Culiacán</figcaption></figure>
+        <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-hab-final-1.webp"><img src="assets/campaign/centro-hab-final-1.jpg" width="1600" height="1200" loading="lazy" style="object-position:58% 55%" alt="Obra real de Faro 33: muro de TV con listones oscuros, panel claro tipo travertino, gabinete flotante y torre con repisas iluminadas"></picture><figcaption class="chip lg">Obra real · Recámara</figcaption></figure>
 
-<!-- ===================== Manifesto strip ===================== -->
-<section class="strip">
-  <div class="eyebrow">— El corazón del hogar</div>
-  <p>"Toda área social gira alrededor de un centro de entretenimiento. Es <span class="accent">el punto focal</span> que une a la familia, recibe a los amigos y <em>define el carácter</em> de la casa entera."</p>
-  <div class="attr">Fernando Aramburo · Founder, Faro 33 Studio</div>
-</section>
-
-<!-- ===================== What is it ===================== -->
-<section class="what">
-  <div class="what-inner">
-    <div class="what-l">
-      <div class="what-eyebrow">
-        <span class="rule"></span>
-        <span>01 · Qué es</span>
+        <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-proceso-2.webp"><img src="assets/campaign/centro-proceso-2.jpg" width="1800" height="1350" loading="lazy" style="object-position:50% 45%" alt="Tres instaladores del estudio colocando la placa de piedra natural, alineada con nivel láser"></picture><figcaption class="chip lg">Así se instala</figcaption></figure>
+        <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-proceso-1.webp"><img src="assets/campaign/centro-proceso-1.jpg" width="1800" height="2400" loading="lazy" style="object-position:50% 62%" alt="Estructura del muro de listones con luz de cornisa encendida y gabinete flotante, antes de la piedra"></picture><figcaption class="chip lg">En obra · estructura y luz</figcaption></figure>
+        <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-hab-antes.webp"><img src="assets/campaign/centro-hab-antes.jpg" width="1600" height="1200" loading="lazy" style="object-position:50% 50%" alt="Recámara antes del proyecto: muro liso blanco"></picture><figcaption class="chip lg">Antes</figcaption></figure>
+        <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-hab-final-2.webp"><img src="assets/campaign/centro-hab-final-2.jpg" width="1600" height="1200" loading="lazy" style="object-position:45% 50%" alt="El mismo muro después: listones oscuros, panel claro, luz cálida, gabinete flotante y torre"></picture><figcaption class="chip lg">Después</figcaption></figure>
+        <div class="sl fin"><p>¿Uno así para <em>tu casa</em>?</p><a class="cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20las%20fotos%20de%20sus%20centros%20de%20entretenimiento%20y%20quiero%20uno%20as%C3%AD.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." target="_blank" rel="noopener" data-ref="centros-tira" data-wa-label="Centros: tira de fotos"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a></div>
       </div>
-      <h2>Un muro, no <em>un mueble</em>.</h2>
-    </div>
-    <div class="what-r">
-      <p>Olvida el <em>rack</em> de tienda. Un centro de entretenimiento por encargo no es mobiliario — es arquitectura interior. El muro entero se diseña como una sola pieza: listones, luz indirecta, almacenamiento oculto, acústica y proporciones afinadas al ojo de quien lo va a habitar.</p>
-      <p>Toda sala, todo cuarto familiar, toda sala de usos múltiples — cualquier espacio social tiene un muro principal que espera ser activado. Ese muro es tu mayor oportunidad de diseño: bien resuelto, <em>eleva la percepción de toda la casa</em>. Mal resuelto, la arrastra.</p>
-      <p>Cada centro nace de un levantamiento del lugar. Medimos la luz natural, la altura del techo, la distancia al sofá y el tamaño exacto de la pantalla — antes de dibujar la primera línea. La pieza terminada se siente <em>inevitable</em>: como si el muro siempre hubiera estado así.</p>
+      <div class="tira-pie"><span class="desliza">Desliza <span aria-hidden="true">→</span></span><span class="cuenta"><span id="foto-actual">1</span> / 7 · referencia y obra real</span></div>
+      </section>
 
-      <div class="specs">
-        <div class="spec-row">
-          <span class="n">— 01</span>
-          <div>
-            <h3 class="t">Listones de madera maciza</h3>
-            <p class="d">Roble, nogal o encino — secados al horno, terminados a mano, alineados al milímetro.</p>
-          </div>
-          <span class="v">A elegir · 3 maderas</span>
-        </div>
-        <div class="spec-row">
-          <span class="n">— 02</span>
-          <div>
-            <h3 class="t">Luz indirecta arquitectónica</h3>
-            <p class="d">Tira LED CRI 95+ embebida en moldura. Temperatura calibrada al tono de la madera, atenuable.</p>
-          </div>
-          <span class="v">2700K · regulable</span>
-        </div>
-        <div class="spec-row">
-          <span class="n">— 03</span>
-          <div>
-            <h3 class="t">Almacenamiento oculto</h3>
-            <p class="d">Gabinetes push-to-open en la base, paso de cables silencioso, ventilación para consola y receptor.</p>
-          </div>
-          <span class="v">Hasta 4.2 m lineales</span>
-        </div>
-        <div class="spec-row">
-          <span class="n">— 04</span>
-          <div>
-            <h3 class="t">Soporte para pantalla integrado</h3>
-            <p class="d">Estructura de acero anclada al muro, oculta tras los listones. Soporta pantallas hasta 98".</p>
-          </div>
-          <span class="v">Hasta 98" · 110 kg</span>
-        </div>
-        <div class="spec-row">
-          <span class="n">— 05</span>
-          <div>
-            <h3 class="t">Acústica considerada</h3>
-            <p class="d">Los listones se calculan como difusores acústicos. La barra de sonido se integra detrás del frente — no encima.</p>
-          </div>
-          <span class="v">Coeficiente NRC 0.35</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== Two looks ===================== -->
-<section class="looks">
-  <div class="looks-header">
-    <div class="what-eyebrow" style="justify-content: center;">
-      <span class="rule"></span>
-      <span>02 · Dos lenguajes</span>
-    </div>
-    <h2>Lo <em>cálido</em> &amp; lo <em>nocturno</em>.</h2>
-    <p>Dos paletas, mismo oficio. Cada proyecto se ajusta a la luz natural del cuarto y a la temperatura del resto del interiorismo.</p>
-  </div>
-  <div class="look-grid">
-    <article class="look" style="background-image:url('assets/campaign/centro-warm.jpg');background-image:image-set(url('assets/campaign/centro-warm.webp') type('image/webp'), url('assets/campaign/centro-warm.jpg') type('image/jpeg'));">
-      <div class="look-body">
-        <span class="tag">Lenguaje 01</span>
-        <h3>Cálido <em>diurno</em></h3>
-        <p class="desc">Roble natural, listones verticales, luz cálida embebida. Para salas con luz de día y techos abiertos.</p>
-        <div class="pal">
-          <span style="background:#c9a06b;"></span>
-          <span style="background:#e8dcc4;"></span>
-          <span style="background:#8e6a3f;"></span>
-          <span style="background:#f5f1e8;"></span>
-        </div>
-      </div>
-    </article>
-    <article class="look" style="background-image:url('assets/campaign/centro-noir.jpg');background-image:image-set(url('assets/campaign/centro-noir.webp') type('image/webp'), url('assets/campaign/centro-noir.jpg') type('image/jpeg'));">
-      <div class="look-body">
-        <span class="tag">Lenguaje 02</span>
-        <h3>Cinemático <em>nocturno</em></h3>
-        <p class="desc">Listones tintados en grafito, marco escalonado, halo luminoso perimetral. Para sala-cine y proyectos hospitality.</p>
-        <div class="pal">
-          <span style="background:#2a2724;"></span>
-          <span style="background:#4a443d;"></span>
-          <span style="background:#a89a87;"></span>
-          <span style="background:#e8dcc4;"></span>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- ===================== Caso real ===================== -->
-<section class="case reveal" id="caso">
-  <div class="case-inner">
-    <div class="case-head">
-      <div class="what-eyebrow"><span class="rule"></span><span>03 · Un proyecto entregado</span></div>
-      <h2>Del render <em>a tu sala.</em></h2>
-      <p>Un muro que entregamos hace unas semanas en Culiacán — del esqueleto en obra a la pieza terminada. Muro completo en listones de madera, marco de piedra natural veteada alrededor de la pantalla, luz de cornisa regulable y gabinete flotante a la medida. No es un render: es lo que recibes.</p>
-    </div>
-<div class="case-sub">Así se construye</div>
-    <div class="proc-grid">
-      <figure class="proc-tall">
-        <div class="img" data-bg="background-image:url('assets/campaign/centro-proceso-1.jpg');background-image:image-set(url('assets/campaign/centro-proceso-1.webp') type('image/webp'), url('assets/campaign/centro-proceso-1.jpg') type('image/jpeg'))" role="img" aria-label="Obra: estructura del muro en listones de madera con luz de cornisa encendida y gabinete flotante instalado, antes de colocar la piedra"></div>
-        <figcaption><b>01</b> · Estructura, cableado oculto y luz de cornisa, montados en sitio</figcaption>
-      </figure>
-      <figure class="proc-wide">
-        <div class="img" data-bg="background-image:url('assets/campaign/centro-proceso-2.jpg');background-image:image-set(url('assets/campaign/centro-proceso-2.webp') type('image/webp'), url('assets/campaign/centro-proceso-2.jpg') type('image/jpeg'))" role="img" aria-label="Obra: tres instaladores colocando la placa de piedra natural veteada en oro, alineada con nivel láser"></div>
-        <figcaption><b>02</b> · Marco de piedra natural —cuarzo veteado— montado a nivel láser</figcaption>
-      </figure>
-    </div>
-    <div class="case-sub">Así quedó</div>
-        <div class="case-feature">
-      <div class="img" data-bg="background-image:url('assets/campaign/centro-real-1.jpg');background-image:image-set(url('assets/campaign/centro-real-1.webp') type('image/webp'), url('assets/campaign/centro-real-1.jpg') type('image/jpeg'))" role="img" aria-label="Centro de entretenimiento entregado en Culiacán: muro de listones de madera con marco de piedra natural, luz de cornisa y gabinete flotante"></div>
-      <span class="badge">Recién entregado · Culiacán · 2026</span>
-    </div>
-    <div class="case-grid">
-      <div class="shot" data-bg="background-image:url('assets/campaign/centro-real-2.jpg');background-image:image-set(url('assets/campaign/centro-real-2.webp') type('image/webp'), url('assets/campaign/centro-real-2.jpg') type('image/jpeg'))" role="img" aria-label="Vista lateral del centro de entretenimiento mostrando el relieve de los listones y la luz indirecta"></div>
-      <div class="case-scope">
-        <p class="ttl">Qué incluyó este proyecto</p>
-        <ul>
-          <li><b>Muro completo en listones de madera</b><span>Piso a techo</span></li>
-          <li><b>Marco de piedra natural en la pantalla</b><span>Cuarzo veteado</span></li>
-          <li><b>Luz de cornisa perimetral regulable</b><span>2700K · atenuable</span></li>
-          <li><b>Gabinete flotante a la medida</b><span>Push-to-open</span></li>
-          <li><b>Soporte de pantalla integrado y oculto</b><span>Acero anclado</span></li>
-          <li><b>Paso de cables y ventilación ocultos</b><span>Sin cables a la vista</span></li>
+      <div class="hero-txt">
+        <!-- CONFIRMAR: pieza exacta del anuncio y derechos de uso de la foto de referencia. -->
+        <h1 id="hero-title">Centros de entretenimiento <em>a la medida</em>, en Culiacán.</h1>
+        <p class="tag">El muro que reúne a la casa.</p>
+        <ul class="trust">
+          <li>Diseño + carpintería + luz</li>
+          <li>Estudio en Culiacán desde 2020</li>
+          <li>Respuesta en un día hábil</li>
         </ul>
-        <a class="case-cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%20%E2%80%94%20vi%20el%20centro%20de%20entretenimiento%20que%20entregaron%20y%20quiero%20uno%20as%C3%AD%20para%20mi%20sala.%20%C2%BFPodemos%20platicar%3F" data-ref="centros-caso" data-wa-label="Centros: proyecto entregado" target="_blank" rel="noopener">
-          <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm5.84 16.183c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
-          Quiero uno así
-        </a>
+        <a class="cta" id="wa-hero" data-menu-whatsapp="centros-menu" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20sus%20centros%20de%20entretenimiento%20y%20quiero%20cotizar%20uno%20para%20mi%20casa.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." target="_blank" rel="noopener" data-ref="centros-hero" data-wa-label="Centros: hero"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a>
+        <div class="alt"><a href="/centros-de-entretenimiento/configurador/" data-content="configurador" data-src="centros-hero">Diseña el tuyo <span aria-hidden="true">→</span></a><a href="/centros-de-entretenimiento/maqueta/" data-content="maqueta3d" data-src="centros-hero">Míralo en 3D <span aria-hidden="true">→</span></a></div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ===================== Segundo proyecto: muro de TV en recámara ===================== -->
-<section class="case reveal" id="caso-recamara">
-  <div class="case-inner">
-    <div class="case-head">
-      <div class="what-eyebrow"><span class="rule"></span><span>Otro proyecto del estudio</span></div>
-      <h2>De un muro liso <em>a un muro que se luce.</em></h2>
-      <p>Una recámara con el muro de la pantalla en blanco. Lo convertimos en una sola pieza: listones oscuros a los lados, un panel claro tipo travertino al centro, gabinete flotante y una torre con repisas iluminadas.</p>
-    </div>
-    <div class="case-sub">Antes</div>
-    <figure class="proc-wide" style="margin:0 0 clamp(16px,2.4vw,28px);max-width:760px">
-      <div class="img" data-bg="background-image:url('assets/campaign/centro-hab-antes.jpg');background-image:image-set(url('assets/campaign/centro-hab-antes.webp') type('image/webp'), url('assets/campaign/centro-hab-antes.jpg') type('image/jpeg'))" role="img" aria-label="Recámara antes del proyecto: muro liso blanco con puerta, ventanal y luz indirecta en el plafón"></div>
-    </figure>
-    <div class="case-sub">Así quedó</div>
-    <div class="case-feature">
-      <div class="img" data-bg="background-image:url('assets/campaign/centro-hab-final-1.jpg');background-image:image-set(url('assets/campaign/centro-hab-final-1.webp') type('image/webp'), url('assets/campaign/centro-hab-final-1.jpg') type('image/jpeg'))" role="img" aria-label="Muro de TV en recámara: listones oscuros a los lados, panel claro tipo travertino, gabinete flotante y torre con repisas iluminadas con luz LED"></div>
-      <span class="badge">Proyecto del estudio</span>
-    </div>
-    <div class="case-grid">
-      <div class="shot" data-bg="background-image:url('assets/campaign/centro-hab-final-2.jpg');background-image:image-set(url('assets/campaign/centro-hab-final-2.webp') type('image/webp'), url('assets/campaign/centro-hab-final-2.jpg') type('image/jpeg'))" role="img" aria-label="Vista del mismo muro con luz cálida perimetral, gabinete flotante de cuatro cajones y torre de repisas"></div>
-      <div class="case-scope">
-        <p class="ttl">Qué incluyó este proyecto</p>
-        <ul>
-          <li><b>Listones oscuros a ambos lados</b><span>Piso a plafón</span></li>
-          <li><b>Panel claro tipo travertino</b><span>Detrás de la pantalla</span></li>
-          <li><b>Gabinete flotante</b><span>Cuatro cajones</span></li>
-          <li><b>Torre con repisas y luz LED</b><span>Integrada al muro</span></li>
-          <li><b>Luz vertical en los bordes del panel</b><span>Cálida</span></li>
-        </ul>
-        <a class="case-cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%20%E2%80%94%20vi%20el%20proyecto%20del%20muro%20de%20TV%20con%20listones%20oscuros%20y%20torre%20iluminada%20y%20quiero%20algo%20as%C3%AD%20para%20mi%20rec%C3%A1mara.%20%C2%BFPodemos%20platicar%3F" data-ref="centros-recamara" data-wa-label="Centros: proyecto recámara" target="_blank" rel="noopener">
-          <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm5.84 16.183c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
-          Quiero uno así
-        </a>
+    <section class="sec" id="caso">
+      <p class="eb">Obra entregada</p>
+      <h2>Dos muros, <em>de la obra a la sala.</em></h2>
+
+      <div class="casos">
+      <article class="caso">
+        <div class="ph"><picture><source type="image/webp" srcset="assets/campaign/centro-real-1.webp"><img src="assets/campaign/centro-real-1.jpg" width="1600" height="1200" loading="lazy" style="object-position:45% 50%" alt="Centro de entretenimiento entregado: listones, marco de piedra, luz de cornisa y gabinete flotante"></picture><span class="badge">Recién entregado · Culiacán · 2026</span></div>
+        <h3>Sala: listones, piedra y luz de cornisa</h3>
+        <p>Muro completo en listones, marco de piedra natural veteada alrededor de la pantalla, luz de cornisa regulable y gabinete flotante a la medida. No es un render: es lo que recibes.</p>
+        <!-- CONFIRMAR: material de los listones (¿madera, WPC/PVC?). Mientras tanto se dice solo «listones». -->
+        <ul class="chips"><li>Piso a techo</li><li>Marco de piedra</li><li>Luz regulable</li><li>Gabinete flotante</li><li>Cables ocultos</li></ul>
+        <a class="cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%20%E2%80%94%20vi%20el%20centro%20de%20entretenimiento%20que%20entregaron%20y%20quiero%20uno%20as%C3%AD%20para%20mi%20sala.%20%C2%BFPodemos%20platicar%3F" target="_blank" rel="noopener" data-ref="centros-caso" data-wa-label="Centros: proyecto entregado"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Quiero uno así</a>
+      </article>
+
+      <article class="caso" id="caso-recamara">
+        <!-- CONFIRMAR: ciudad y año de la obra de recámara. -->
+        <div class="ad"><figure><picture><source type="image/webp" srcset="assets/campaign/centro-hab-antes.webp"><img src="assets/campaign/centro-hab-antes.jpg" width="1600" height="1200" loading="lazy" alt="Antes: muro liso blanco"></picture><figcaption>Antes</figcaption></figure><figure><picture><source type="image/webp" srcset="assets/campaign/centro-hab-final-2.webp"><img src="assets/campaign/centro-hab-final-2.jpg" width="1600" height="1200" loading="lazy" alt="Después: listones oscuros, panel claro, torre iluminada"></picture><figcaption>Después</figcaption></figure></div>
+        <h3>Recámara: de un muro liso a un muro que se luce</h3>
+        <p>Listones oscuros a los lados, panel claro tipo travertino al centro, gabinete flotante de cuatro cajones y una torre con repisas iluminadas.</p>
+        <ul class="chips"><li>Panel tipo travertino</li><li>Torre con luz LED</li><li>Cuatro cajones</li></ul>
+        <a class="cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%20%E2%80%94%20vi%20el%20proyecto%20del%20muro%20de%20TV%20con%20listones%20oscuros%20y%20torre%20iluminada%20y%20quiero%20algo%20as%C3%AD%20para%20mi%20rec%C3%A1mara.%20%C2%BFPodemos%20platicar%3F" target="_blank" rel="noopener" data-ref="centros-recamara" data-wa-label="Centros: proyecto recámara"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Quiero uno así</a>
+      </article>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ===================== Reel ===================== -->
-<section class="reel">
-  <div class="reel-side">
-    <div class="what-eyebrow"><span class="rule"></span><span>04 · El reel</span></div>
-    <h2>El muro <em>cobra vida</em><br>al atardecer.</h2>
-    <p>La luz indirecta no se enciende — emerge. Calibrada para que el muro respire a la misma temperatura que tu lámpara de mesa.</p>
-  </div>
-  <div class="reel-frame">
-    <video muted loop playsinline preload="none" data-autoplay poster="assets/campaign/centro-reel-poster.jpg" aria-label="Centro de entretenimiento con iluminación indirecta al atardecer"><source src="assets/campaign/centro-reel.mp4" type="video/mp4"></video>
-  </div>
-</section>
+    <section class="sec claro">
+      <p class="eb">Cómo trabajamos</p>
+      <h2>Un solo equipo, <em>del trazo a la luz.</em></h2>
+      <!-- CONFIRMAR: especificaciones técnicas y afirmaciones de duración y visitas. -->
+      <ol class="pasos">
+        <li><b>01 · Levantamiento</b><span>Medimos la luz natural, la altura del techo, la distancia al sofá y el tamaño de la pantalla.</span></li>
+        <li><b>02 · Diseño</b><span>Te mostramos el muro antes de fabricarlo. Puedes empezar tú en el configurador.</span></li>
+        <li><b>03 · Carpintería e instalación</b><span>Fabricamos e instalamos el muro completo: listones, gabinete, acabados y luz.</span></li>
+      </ol>
+      <!-- CONFIRMAR: garantía de 3 meses para centros de entretenimiento (dato del dueño; en el sitio solo aparece en una maqueta sin publicar). Si se confirma, añadir un 4.º renglón «Garantía de 3 meses». Si no, se queda como está. -->
+    </section>
 
-<!-- ===================== Por qué importa ===================== -->
-<section class="edition">
-  <div class="eyebrow">— Por qué importa</div>
-  <h2>El área social <em>más usada</em><br>de tu casa.</h2>
-  <p class="lead">El centro de entretenimiento es el primer lugar donde la familia se reúne cada noche y el último que los invitados recuerdan. Merece ser diseñado con la misma seriedad que el resto del interiorismo.</p>
+    <section class="sec cierre" id="reservar">
+      <p class="eb">Empieza hoy</p>
+      <!-- CONFIRMAR: publicación de un precio de referencia. -->
+      <h2>¿Ya tienes el tuyo <em>en mente?</em></h2>
+      <p>Mándanos una foto del muro y sus medidas. Respondemos en un día hábil.</p>
+      <!-- CONFIRMAR: plazo de entrega de la propuesta. -->
+      <a class="cta" id="wa-cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20quiero%20cotizar%20un%20centro%20de%20entretenimiento.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." target="_blank" rel="noopener" data-ref="centros-cierre" data-wa-label="Centros: cierre"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a>
+      <div class="alt"><a href="/centros-de-entretenimiento/configurador/" data-content="configurador" data-src="centros-cierre">Diseña el tuyo <span aria-hidden="true">→</span></a><a href="/centros-de-entretenimiento/maqueta/" data-content="maqueta3d" data-src="centros-cierre">Míralo en 3D <span aria-hidden="true">→</span></a></div>
+      <a class="cuest" href="/cuestionario/" data-content="cuestionario" data-src="centros-cierre">¿Proyecto más grande? Llena el cuestionario <span aria-hidden="true">→</span></a>
+      <p class="fine">Lun–Vie 10:00–17:00 · Sáb 10:00–14:00<br>Blv. Pedro María Anaya 1142-E, Col. Chapultepec, Culiacán</p>
+    </section>
 
-  <div class="edition-grid" style="margin-top: 80px;">
-    <div class="ed-cell">
-      <div class="v"><em>100</em>%</div>
-      <div class="l">Hecho a la medida de tu espacio</div>
-    </div>
-    <div class="ed-cell">
-      <div class="v"><em>1</em> visita</div>
-      <div class="l">Basta para iniciar tu proyecto</div>
-    </div>
-    <div class="ed-cell">
-      <div class="v"><em>30</em>+</div>
-      <div class="l">Años de vida útil estimada</div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== CTA ===================== -->
-<section class="cta" id="reservar">
-  <div class="cta-inner">
-    <div class="what-eyebrow" style="justify-content: center;"><span class="rule"></span><span>Empieza hoy</span></div>
-    <h2 style="margin-top: 28px;">¿Ya tienes el tuyo <em>en mente?</em></h2>
-    <p>Una conversación corta basta para empezar. Cuéntanos del espacio, mándanos una foto del muro, y te damos una propuesta en cinco días hábiles.</p>
-    <div class="cta-btns">
-      <a class="btn btn--ghost" href="/centros-de-entretenimiento/maqueta/">Míralo en 3D <span class="arrow">→</span></a>
-      <a class="btn btn--ghost" href="/centros-de-entretenimiento/configurador/">Diseña el tuyo <span class="arrow">→</span></a>
-      <a class="btn btn--wa" id="wa-cta" href="#" target="_blank" rel="noopener">
-        <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm5.84 16.183c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
-        <span class="btn-wa-txt"><span class="btn-wa-lbl btn-wa-lbl--cur">Cotizar por WhatsApp</span><span class="btn-wa-lbl btn-wa-lbl--next" aria-hidden="true">Abrir WhatsApp</span></span> <span class="arrow">→</span>
-      </a>
-      <a class="btn btn--ghost" href="/#contacto" onclick="try{fbq('track','Lead')}catch(e){}">Enviar un brief <span class="arrow">→</span></a>
-    </div>
-    <div class="cta-fine">Respuesta en un día hábil · BLV. Pedro María Anaya 1142-E, Culiacán</div>
-  </div>
-</section>
-
-<!-- ===================== Footer ===================== -->
+    <section class="otros" aria-labelledby="otros-title">
+      <h2 class="eb" id="otros-title">Otros proyectos del estudio</h2>
+      <div class="otros-row">
+        <a href="/un-pedacito-de-cielo/"><picture><source type="image/webp" srcset="/assets/thumbs/pedacito-3-900.webp"><img src="/assets/thumbs/pedacito-3-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Un <em>pedacito</em> de cielo</span></a>
+        <a href="/un-rincon-cerca-del-cielo/"><picture><source type="image/webp" srcset="/assets/thumbs/rincon-1-900.webp"><img src="/assets/thumbs/rincon-1-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Un rincón <em>cerca del cielo</em></span></a>
+        <a href="/casa-en-la-colina/"><picture><source type="image/webp" srcset="/assets/thumbs/colina-2-sala-900.webp"><img src="/assets/thumbs/colina-2-sala-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Casa en <em>la colina</em></span></a>
+      </div>
+      <template id="otros-proyectos">
+        <a href="/caso-oshio/"><picture><source type="image/webp" srcset="/assets/thumbs/oshio-hero-900.webp"><img src="/assets/thumbs/oshio-hero-900.jpg" alt="" width="675" height="900" loading="lazy"></picture><span><em>OSHIO</em> · restaurante</span></a>
+        <a href="/casa-quintas/"><picture><source type="image/webp" srcset="/assets/thumbs/quintas-1-sala-900.webp"><img src="/assets/thumbs/quintas-1-sala-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Casa <em>Quintas</em></span></a>
+        <a href="/rincon-de-delicias/"><picture><source type="image/webp" srcset="/assets/thumbs/delicias-900.webp"><img src="/assets/thumbs/delicias-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Rincón de <em>delicias</em></span></a>
+        <a href="/cocina-oxford/"><picture><source type="image/webp" srcset="/assets/thumbs/cocina-oxford-900.webp"><img src="/assets/thumbs/cocina-oxford-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Cocina <em>Oxford</em></span></a>
+        <a href="/cocinas/"><picture><source type="image/webp" srcset="/assets/thumbs/cocina-hero-900.webp"><img src="/assets/thumbs/cocina-hero-900.jpg" alt="" width="900" height="675" loading="lazy"></picture><span>Cocinas</span></a>
+      </template>
+    </section>
+</main>
 <footer>
   <div>© 2026 Faro 33 Studio · Culiacán, Sinaloa</div>
   <div><a href="/aviso-de-privacidad/">Aviso de privacidad</a> · <a href="/aviso-de-privacidad/#cookies" data-cookie-prefs>Cookies</a> · <a href="/">← Volver al estudio</a></div>
 </footer>
-
-<!-- OTROS PROYECTOS -->
-<div class="related-projects" data-current="centros">
-<div class="inner"><div class="head"><p class="eb">Otros proyectos</p><h2 class="t">Otros <em>proyectos</em> del estudio.</h2></div>
-  <div class="grid">
-    <a class="card" href="/un-pedacito-de-cielo/"><div class="img" data-bg="background-image:url('/assets/thumbs/pedacito-3-900.jpg');background-image:image-set(url('/assets/thumbs/pedacito-3-900.webp') type('image/webp'), url('/assets/thumbs/pedacito-3-900.jpg') type('image/jpeg'))" role="img" aria-label="Un pedacito de cielo"></div><span class="tag">Recámara · 2025</span><h3 class="name">Un <em>pedacito</em> de cielo</h3></a>
-    <a class="card" href="/un-rincon-cerca-del-cielo/"><div class="img" data-bg="background-image:url('/assets/thumbs/rincon-1-900.jpg');background-image:image-set(url('/assets/thumbs/rincon-1-900.webp') type('image/webp'), url('/assets/thumbs/rincon-1-900.jpg') type('image/jpeg'))" role="img" aria-label="Un rincón cerca del cielo"></div><span class="tag">Casa completa · 2023–2024</span><h3 class="name">Un rincón <em>cerca del cielo</em></h3></a>
-    <a class="card" href="/casa-en-la-colina/"><div class="img" data-bg="background-image:url('/assets/thumbs/colina-2-sala-900.jpg');background-image:image-set(url('/assets/thumbs/colina-2-sala-900.webp') type('image/webp'), url('/assets/thumbs/colina-2-sala-900.jpg') type('image/jpeg'))" role="img" aria-label="Casa en la colina"></div><span class="tag">Renovación · 2023–2024</span><h3 class="name">Casa en <em>la colina</em></h3></a>
-  </div></div>
-</div>
-<style>
-.related-projects{ background:var(--linen-50); padding: clamp(64px,9vw,128px) clamp(24px,5vw,64px); }
-.related-projects .inner{ max-width:1180px; margin:0 auto; }
-.related-projects .head{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom: clamp(28px,4vw,48px); flex-wrap:wrap; }
-.related-projects .head .eb{
-  font-family:var(--font-ui); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; font-weight:500;
-  color:var(--stone-500); display:flex; align-items:center; gap:18px; margin:0;
-}
-.related-projects .head .eb::before{ content:""; display:block; width:42px; height:1px; background:var(--navy-800); }
-.related-projects .head .t{
-  font-family:var(--font-display); font-weight:400;
-  font-size: clamp(32px,5vw,56px); line-height:1; letter-spacing:-0.02em;
-  color:var(--navy-800); margin:0; text-wrap:balance;
-}
-.related-projects .head .t em{ font-style:italic; }
-.related-projects .grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px,3vw,32px); }
-@media (max-width:900px){ .related-projects .grid{ grid-template-columns:1fr; } }
-.related-projects .card{ text-decoration:none; color:inherit; display:flex; flex-direction:column; gap:14px; transition: transform .26s cubic-bezier(.2,.7,.2,1); }
-.related-projects .card:hover{ transform: translateY(-4px); }
-.related-projects .card .img{ aspect-ratio: 4/3; background-size:cover; background-position:center 50%; }
-.related-projects .card .tag{ font-family:var(--font-ui); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--brass-700); font-weight:600; }
-.related-projects .card .name{ font-family:var(--font-display); font-weight:700; font-size: clamp(20px,2vw,26px); line-height:1.2; letter-spacing:-0.01em; color:var(--navy-800); margin:0; }
-.related-projects .card .name em{ font-style:italic; font-weight:400; }
-.related-projects .card:hover .name{ color:var(--brass-700); }
-.skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:var(--navy-800);color:#fff;padding:12px 20px;font-family:var(--font-ui);font-size:12px;letter-spacing:0.16em;text-transform:uppercase;text-decoration:none}.skip-link:focus{left:0}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-@media (prefers-reduced-motion: reduce){
-  .btn:hover .arrow,
-  .btn--wa:hover .btn-wa-lbl--cur, .btn--wa:hover .btn-wa-lbl--next,
-  .btn--wa:focus-visible .btn-wa-lbl--cur, .btn--wa:focus-visible .btn-wa-lbl--next{ transform:none; }
-  .btn-wa-lbl--next{ visibility:hidden; }
-}
-</style>
-<script>
-(function(){
-  var ALL = [
-    { id:'pedacito',   tag:'Recámara · 2025',           name:'Un <em>pedacito</em> de cielo',           img:'/assets/thumbs/pedacito-3-900.jpg',  href:'/un-pedacito-de-cielo/' },
-    { id:'rincon',     tag:'Casa completa · 2023–2024',      name:'Un rincón <em>cerca del cielo</em>',      img:'/assets/thumbs/rincon-1-900.jpg', href:'/un-rincon-cerca-del-cielo/' },
-    { id:'colina',     tag:'Renovación · 2023–2024',         name:'Casa en <em>la colina</em>',              img:'/assets/thumbs/colina-2-sala-900.jpg',  href:'/casa-en-la-colina/' },
-    { id:'oshio',      tag:'Comercial · Ejemplo oct. 2026', name:'<em>OSHIO</em> · restaurante',  img:'/assets/thumbs/oshio-hero-900.jpg', href:'/caso-oshio/' },
-    { id:'quintas',    tag:'Casa completa · 2024',      name:'Casa <em>Quintas</em>',                   img:'/assets/thumbs/quintas-1-sala-900.jpg',      href:'/casa-quintas/' },
-    { id:'delicias',  tag:'Cocina · A medida',        name:'Rincón de <em>delicias</em>',              img:'/assets/thumbs/delicias-900.jpg', href:'/rincon-de-delicias/' },
-    { id:'oxford',     tag:'Cocina · A medida',         name:'Cocina <em>Oxford</em>',                   img:'/assets/thumbs/cocina-oxford-900.jpg', href:'/cocina-oxford/' },
-    { id:'cocinas',    tag:'Servicio · A medida',       name:'Cocinas',                                  img:'/assets/thumbs/cocina-hero-900.jpg',              href:'/cocinas/' },
-    { id:'centros',    tag:'Servicio · A medida',       name:'Centros de <em>entretenimiento</em>',     img:'/assets/thumbs/centro-warm-900.jpg', href:'/centros-de-entretenimiento/' }
-  ];
-  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-  function render(host){
-    var current = host.dataset.current || '';
-    var picks = shuffle(ALL.filter(function(p){ return p.id !== current; })).slice(0, 3);
-    host.innerHTML = '<div class="inner"><div class="head"><p class="eb">Otros proyectos</p><h2 class="t">Otros <em>proyectos</em> del estudio.</h2></div><div class="grid">' +
-      picks.map(function(p){ return '<a class="card" href="'+p.href+'"><div class="img" data-bg="background-image:url(\''+p.img+'\');background-image:image-set(url(\''+p.img.replace(/\.jpg$/,'.webp')+'\') type(\'image/webp\'), url(\''+p.img+'\') type(\'image/jpeg\'))" role="img" aria-label="'+p.name.replace(/<[^>]+>/g,'')+'"></div><span class="tag">'+p.tag+'</span><h3 class="name">'+p.name+'</h3></a>'; }).join('') +
-      '</div></div>';
-  }
-  function init(){ document.querySelectorAll('.related-projects').forEach(render); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
-</script>
-
-<!-- ===================== Floating WhatsApp ===================== -->
-<a class="wa-fab" id="wa-fab" data-ref="centros-fab" href="#" target="_blank" rel="noopener" aria-label="Reservar por WhatsApp">
-  <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm0 23.357h-.004a10.61 10.61 0 01-5.41-1.481l-.387-.23-3.895 1.005 1.04-3.795-.252-.39a10.6 10.6 0 01-1.625-5.66c0-5.866 4.776-10.64 10.642-10.64a10.57 10.57 0 017.527 3.122 10.575 10.575 0 013.115 7.527c-.003 5.866-4.778 10.642-10.751 10.642zm5.84-7.974c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
-  <span class="lbl">Cotizar proyecto</span>
+<a class="wa-fab" id="wa-fab" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20sus%20centros%20de%20entretenimiento%20y%20quiero%20cotizar%20uno%20para%20mi%20casa.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." data-ref="centros-fab" data-wa-label="Centros: flotante" target="_blank" rel="noopener" aria-label="Cotizar por WhatsApp" aria-hidden="true" tabindex="-1">
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>
+  <span class="lbl">Cotizar</span>
 </a>
 
 <script>
-  // WhatsApp wiring — pre-fills message, wires all three buttons + pixel events
-  (function() {
-    const number = "526675402559";
-    const msg = "Hola Faro 33 — me interesa cotizar un centro de entretenimiento. ¿Pueden platicar?";
-    const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(msg);
-    ["wa-fab", "wa-cta", "wa-hero"].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.href = url;
-      el.addEventListener("click", function() { try { fbq("track", "Contact"); } catch(e) {} });
-    });
-  })();
+(() => {
+  const contentEvents = {
+    configurador: 'IrConfigurador', maqueta3d: 'IrMaqueta3D', cuestionario: 'IrCuestionario'
+  };
+  const origins = ['centros-hero', 'centros-cierre'];
+  function meta(...args) {
+    try { if (typeof fbq === 'function') fbq(...args); } catch {}
+  }
+  function ga(...args) {
+    try { if (typeof gtag === 'function') gtag(...args); } catch {}
+  }
 
-  // Scroll-aware top bar
-  (function() {
-    const bar = document.getElementById("top-bar");
-    const onScroll = () => bar.classList.toggle("is-scrolled", window.scrollY > 60);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  })();
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a');
+    if (!link) return;
+    if (link.hostname === 'wa.me') {
+      const label = link.dataset.waLabel || link.textContent.trim();
+      const cta = window.__f33cta || link.dataset.ref || '';
+      meta('track', 'Lead', {
+        value: 1660, currency: 'MXN', cta, content_name: label,
+        content_category: 'Centros de entretenimiento', source_url: location.pathname
+      });
+      ga('event', 'generate_lead', {event_category: 'WhatsApp', event_label: label, cta});
+      return;
+    }
+    const {content, src} = link.dataset;
+    if (!Object.prototype.hasOwnProperty.call(contentEvents, content) || !origins.includes(src)) return;
+    meta('trackCustom', contentEvents[content], content === 'cuestionario'
+      ? {src, source_url: location.pathname} : {src});
+    ga('event', 'select_content', {content_type: content, item_id: src});
+  }, true);
 
-  // Reveal on scroll
-  (function() {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-  })();
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.top .f33m-btn')) document.querySelector('.top .back').hidden = true;
+  });
+
+  const projects = document.querySelector('.otros-row');
+  const choices = [...projects.children, ...document.getElementById('otros-proyectos').content.cloneNode(true).children];
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  projects.replaceChildren(...choices.slice(0, 3));
+})();
 </script>
 <script>
-/* Meta Pixel — WhatsApp clicks are the conversion signal (user leaves to the app). */
-(function(){
-  function fire(label){
-    if (typeof fbq === 'function'){
-      try { fbq('track', 'Lead', { value: 1660, currency: 'MXN', cta: window.__f33cta || '', content_name: label || 'WhatsApp', content_category: 'Centros de entretenimiento', source_url: location.pathname }); } catch(e){}
+(() => {
+  const tira = document.querySelector('.tira');
+  const stopHint = () => tira.classList.remove('pista');
+  ['pointerdown', 'touchstart', 'wheel', 'scroll'].forEach(event =>
+    tira.addEventListener(event, stopHint, {once: true, passive: true}));
+  if (!('IntersectionObserver' in window)) return;
+
+  const slides = [...tira.children];
+  const counts = ['1', '2', '3', '4', '5', '6', '7', '7'];
+  const count = document.getElementById('foto-actual');
+  const reported = new Set();
+  const gallery = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .6 || !matchMedia('(max-width:899px)').matches) continue;
+      const index = slides.indexOf(entry.target);
+      count.textContent = counts[index];
+      const foto = index === 1 ? 2 : index === slides.length - 1 ? 7 : 0;
+      if (!foto || reported.has(foto)) continue;
+      reported.add(foto);
+      if (typeof fbq === 'function') fbq('trackCustom', 'GaleriaCentros', {foto});
+      if (typeof gtag === 'function') gtag('event', 'gallery_swipe', {item_id: 'centros-tira'});
     }
-    if (typeof gtag === 'function'){
-      try { gtag('event', 'generate_lead', { event_category: 'WhatsApp', event_label: label || 'WhatsApp', cta: window.__f33cta || '' }); } catch(e){}
+  }, {root: tira, threshold: .6});
+  slides.forEach(slide => gallery.observe(slide));
+
+  const fab = document.getElementById('wa-fab');
+  const visible = new Set();
+  const updateFab = () => {
+    const show = scrollY > 120 && visible.size === 0;
+    fab.classList.toggle('on', show);
+    fab.setAttribute('aria-hidden', String(!show));
+    fab.tabIndex = show ? 0 : -1;
+  };
+  const calls = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .4) visible.add(entry.target);
+      else visible.delete(entry.target);
     }
-  }
-  document.addEventListener('click', function(e){
-    var t = e.target;
-    var a = t && t.closest ? t.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href*="whatsapp.com/send"]') : null;
-    if (a) fire(a.getAttribute('data-wa-label') || a.getAttribute('aria-label') || (function(n){var c=n.cloneNode(true);[].forEach.call(c.querySelectorAll('[aria-hidden="true"]'),function(x){x.parentNode&&x.parentNode.removeChild(x)});return c.textContent.replace(/\s+/g,' ').trim().slice(0,40)})(a) || 'WhatsApp');
-  }, true);
-  window.f33TrackWhatsApp = fire; // callable from form handlers
+    updateFab();
+  }, {threshold: .4});
+  document.querySelectorAll('.cta').forEach(cta => calls.observe(cta));
+  addEventListener('scroll', updateFab, {passive: true});
 })();
 </script>
 <script src="/assets/gallery.js" defer></script>
 <script src="/assets/motion.js" defer></script>
-<script>
-/* Hero estilo Apple: la foto arranca clara y, conforme se baja, se oscurece hacia el color del sitio mientras hace un zoom lento. Solo opacity y transform. */
-(function(){
-  var hero=document.querySelector('.hero'); if(!hero) return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ hero.style.setProperty('--ov','0.7'); return; }
-  var ticking=false;
-  function ease(t){ return t*t*(3-2*t); }
-  function update(){
-    ticking=false;
-    var h=hero.offsetHeight||innerHeight, p=Math.min(1,Math.max(0,(window.scrollY||0)/(h*0.6))), e=ease(p);
-    hero.style.setProperty('--ov',(0.3+0.7*e).toFixed(3));
-    hero.style.setProperty('--wash',(0.9*e).toFixed(3));
-    hero.style.setProperty('--hs',(1+0.07*e).toFixed(4));
-  }
-  function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } }
-  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); update();
-})();
-</script>
 <script src="/assets/menu.js" defer></script>
 <script src="/assets/glass.js" defer></script>
 <script src="/assets/origen.js" defer></script>
