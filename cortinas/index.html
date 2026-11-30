@@ -37,6 +37,7 @@ gtag('config', 'G-HPXKBVSZ5D');
 <meta name="twitter:description" content="Cortinas de piso a techo en Culiacán. Conoce Onda perfecta y Onda 120, elige entre tres niveles de luz y envíanos las medidas de tu muro.">
 <meta name="twitter:image" content="https://faro33studio.com/assets/cortinas/sala-translucida-ancha.jpg">
 <link rel="canonical" href="https://faro33studio.com/cortinas/">
+<link rel="preload" as="image" href="/assets/cortinas/sala-onda-luz-poster.webp" type="image/webp" fetchpriority="high">
 <link rel="icon" href="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png">
 <link rel="apple-touch-icon" href="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["LocalBusiness","ProfessionalService"],"@id":"https://faro33studio.com/#business","name":"Faro 33 Studio","description":"Estudio de proyectos integrales de interiorismo en Culiacán, Sinaloa.","url":"https://faro33studio.com/","logo":"https://faro33studio.com/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png","image":"https://faro33studio.com/og-image.jpg","telephone":"+52 667 540 2559","email":"faro33studio@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Blv. Pedro María Anaya 1142-E, Col. Chapultepec","addressLocality":"Culiacán","addressRegion":"Sinaloa","postalCode":"80040","addressCountry":"MX"},"geo":{"@type":"GeoCoordinates","latitude":24.8172379,"longitude":-107.3883888},"hasMap":"https://maps.app.goo.gl/rKmEVVsoVKRVywR2A","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"10:00","closes":"14:00"}],"areaServed":{"@type":"City","name":"Culiacán"},"sameAs":["https://www.instagram.com/faro_33studio/","https://www.facebook.com/faro33studio"],"foundingDate":"2020","founder":{"@type":"Person","name":"Fernando Aramburo"}}</script>
@@ -127,495 +128,336 @@ if (typeof gtag === 'function') {
 @font-face { font-family:"Bodoni MT"; src:url("/assets/home/5346560a-9fe3-4bfb-a9f3-4ecee796adda.woff2") format("woff2"); font-weight:700; font-style:italic; font-display:swap; }
 
 :root{
-  --navy-800:#13305C; --navy-700:#1E4276; --navy-900:#0E2547; --navy-950:#0A1B36;
+  --navy-800:#13305C; --navy-900:#0E2547; --navy-950:#0A1B36;
   --linen-50:#FBF8F2; --linen-100:#F4EFE5;
-  --sand-200:#E6DDCB; --sand-300:#C9BCA1;
-  --stone-500:#766C59; --stone-700:#54493A;
-  --ink-900:#1B1612;
-  --brass-500:#B8924A; --gold-300:#E2C99A;
-  --brass-700:#856628;
-  --font-display:"Bodoni MT","Bodoni Moda","Didot",serif;
-  --font-body:"Bodoni MT","Bodoni Moda",Georgia,serif;
-  --font-ui: ui-sans-serif,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;
-  --ease-out: cubic-bezier(0.2,0.7,0.2,1);
+  --sand-300:#C9BCA1;
+  --stone-700:#54493A;
+  --brass-500:#B8924A; --brass:#E2C99A; --brass-700:#856628;
+  --wa:#25D366;
+  --serif:"Bodoni MT","Bodoni 72",Didot,"Times New Roman",serif;
+  --sans:-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;
+  --font-display:var(--serif);
+  --font-ui:var(--sans);
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body,h1,h2,h3,p,figure,ol,dl,dd{margin:0}
-body{background:var(--linen-50);color:var(--navy-900);font:16px/1.65 var(--font-ui)}
-img,video{display:block;max-width:100%;height:auto}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--brass-700);outline-offset:4px}
-.wrap{width:min(100%,1240px);margin-inline:auto;padding-inline:clamp(22px,5vw,64px)}
-.skip-link{position:fixed;top:8px;left:8px;z-index:210;padding:10px 18px;background:var(--navy-800);color:white;transform:translateY(-150%)}
+html,body{margin:0}
+body{background:var(--navy-950);color:var(--linen-100);font-family:var(--sans)}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.sec.claro :focus-visible,.sec.faq :focus-visible,.otros :focus-visible{outline-color:var(--brass-700)}
+.skip-link{position:fixed;top:8px;left:8px;z-index:210;display:flex;align-items:center;min-height:44px;padding:0 16px;background:var(--navy-800);color:#fff;transform:translateY(-160%)}
 .skip-link:focus{transform:none}
-#main,section[id]{scroll-margin-top:80px}
+#main,section[id]{scroll-margin-top:16px}
 
-.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px clamp(14px,4vw,48px);color:#fff;background:linear-gradient(180deg,#0a1b36ad,transparent)}
-.nav .brand,.nav .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-.nav .brand{gap:12px}
-.nav .brand img{width:36px;height:36px}
-.nav .brand span,.nav .back{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
-.nav .back{min-width:44px;justify-content:center;white-space:nowrap}
-.nav .back:hover{text-decoration:underline}
+/* barra */
+.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:var(--navy-950);color:var(--linen-100)}
+.mark{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.08em;min-height:44px}
+.plate{width:32px;height:32px;border-radius:50%;background:var(--linen-100);padding:2px;display:flex}
+.plate img{width:100%;height:100%;object-fit:contain}
+.top .back{min-height:44px;min-width:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(244,239,229,.3);border-radius:999px;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.top .back[hidden]{display:none}
 .f33m-panel :is(.f33m-close,.f33m-sec a,.f33m-meta a){min-height:44px}
 .f33m-panel .f33m-close{min-width:44px}
 .f33m-panel .f33m-meta a{align-content:center}
-@media(max-width:560px){.nav .brand span{display:none}}
 
-.hero{position:relative;isolation:isolate;display:grid;align-content:end;min-height:clamp(580px,91svh,840px);background:var(--navy-950);color:white;padding-block:124px 56px}
-.hero-bg,.hero-bg::after{position:absolute;inset:0}
-.hero-bg{z-index:-1;width:min(100%,1600px);margin-inline:auto;background-position:center 32%;background-size:cover;
-  background-image:url('/assets/cortinas/sala-vertical-ancha.jpg');
-  background-image:image-set(url('/assets/cortinas/sala-vertical-ancha.webp') type('image/webp'),url('/assets/cortinas/sala-vertical-ancha.jpg') type('image/jpeg'));
+/* primera pantalla */
+.hero{padding-bottom:0}
+.tira{--ph:264px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain;position:relative}
+@supports (height:100svh){.tira{--ph:clamp(220px,calc(100svh - 420px),360px)}}
+.tira::-webkit-scrollbar{display:none}
+.tira:focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
+.sl{flex:0 0 calc(100% - 48px);height:var(--ph);margin:0;position:relative;scroll-snap-align:start;border-radius:6px;overflow:hidden;background:var(--navy-900)}
+.sl img{width:100%;height:100%;object-fit:cover;display:block}
+.sl video{width:100%;height:100%;object-fit:cover;object-position:55% 50%;display:block}
+.sl .vid{position:absolute;left:10px;bottom:10px}
+.sl-ui{position:absolute;left:16px;top:0;width:calc(100% - 80px);height:var(--ph);pointer-events:none;z-index:2}
+.chip{position:absolute;left:10px;bottom:10px;background:rgba(10,27,54,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
+.chip.top{top:10px;bottom:auto}
+.vid{position:absolute;left:10px;bottom:10px;background:rgba(10,27,54,.74);color:#fff;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-weight:600}
+.swipe{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;background:rgba(10,27,54,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:10px 14px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+.swipe .flecha{display:inline-block}
+.tira.pista .flecha{animation:flecha 1.1s ease-in-out infinite}
+@keyframes flecha{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media(max-width:899px){
+  .tira.pista .sl,.tira.pista .sl-ui{animation:asomo 1.6s cubic-bezier(.3,.7,.3,1) .9s 2 both}
 }
-.hero-bg video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 40%;pointer-events:none}
-.hero-bg::after{content:"";background:linear-gradient(180deg,#0a1b3666 0%,transparent 23%,#0a1b3675 44%,#0a1b36ef 77%,var(--navy-950) 100%)}
-.hero h1{font:400 clamp(48px,8vw,108px)/.99 var(--font-display);letter-spacing:-.025em;text-wrap:balance;max-width:16ch;margin-bottom:18px}
-.hero .lead{max-width:43ch;color:#fff;font-size:clamp(16px,1.8vw,20px);margin-bottom:25px}
-.hero .credit{position:absolute;right:clamp(22px,5vw,64px);bottom:15px;color:var(--gold-300)}
-@media(min-width:760px){
-  .hero{padding-bottom:clamp(65px,9vh,100px)}
-  .hero-bg{background-position:center top;
-    background-image:url('/assets/cortinas/sala-translucida-ancha.jpg');
-    background-image:image-set(url('/assets/cortinas/sala-translucida-ancha.webp') type('image/webp'),url('/assets/cortinas/sala-translucida-ancha.jpg') type('image/jpeg'));
-  }
-  .hero-bg::after{background:linear-gradient(180deg,#0a1b3659,transparent 24%,#0a1b3640 41%,#0a1b36f5 78%,var(--navy-950)),linear-gradient(90deg,#0a1b3680,transparent 75%)}
-}
-@media(min-width:1601px){
-  .hero-bg::after{box-shadow:inset 52px 0 72px -32px var(--navy-950),inset -52px 0 72px -32px var(--navy-950)}
-}
-html.js .hero .wrap{animation:rise .8s var(--ease-out) both}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes asomo{0%,100%{transform:translateX(0)}45%{transform:translateX(-64px)}}
+.sl.fin{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px;background:var(--navy-900);border:1px solid rgba(244,239,229,.14)}
+.sl.fin p{font-family:var(--serif);font-size:28px;line-height:1.1;margin:0}
+.sl.fin em,h1 em,h2 em,.tag{color:var(--brass);font-style:italic}
+.tira-pie{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,239,229,.72)}
+.desliza{color:var(--brass);font-weight:600}
 
-.sec{padding-block:clamp(58px,8vw,110px)}
-.linen{background:var(--linen-100)}
-.deep{background:var(--navy-800);color:var(--linen-50)}
-.eyebrow,.credit{font-size:11px;font-weight:650;letter-spacing:.23em;text-transform:uppercase}
-.eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:var(--brass-700)}
-.eyebrow::before{content:"";width:33px;height:1px;background:var(--brass-500);flex:none}
-.deep .eyebrow,.hero .eyebrow,.deep em,.hero em{color:var(--gold-300)}
-h2,h3{font-family:var(--font-display);font-weight:400;color:inherit}
-h2{font-size:clamp(39px,6vw,77px);line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
-h3{font-size:clamp(27px,3.3vw,41px);line-height:1.08}
-em{font-style:italic}
-.lead{max-width:56ch;margin-top:19px;color:var(--stone-700)}
-.deep .lead{color:var(--linen-100)}
-.section-head{margin-bottom:clamp(24px,4.5vw,50px)}
-.split,.wave-grid,.fabric-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,52px)}
-.split{align-items:center}
-@media(min-width:760px){
-  .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .wave-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-  .fabric-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-}
+.hero-txt{padding:12px 16px 0}
+h1{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.tag{font-family:var(--serif);font-size:17px;line-height:24px;margin:4px 0 0}
+.trust{list-style:none;margin:12px 0 0;padding:8px 0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(244,239,229,.2);border-bottom:1px solid rgba(244,239,229,.2)}
+.trust li{font-size:10.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,229,.88);padding:0 6px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:28px}
+.trust li+li{border-left:1px solid rgba(244,239,229,.2)}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:12px;padding:0 8px;background:var(--wa);color:var(--navy-950);font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:center;border-radius:4px;box-shadow:0 8px 24px -10px rgba(37,211,102,.6)}
+.cta svg{width:20px;height:20px;flex:none}
+.cta:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.alt a{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(244,239,229,.3);border-radius:4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 
-.system-points{margin-top:28px}
-.system-points div{padding-block:12px;border-top:1px solid var(--sand-300)}
-.system-points dt{font-family:var(--font-display);font-size:24px;line-height:1.25}
-.system-points dd{color:var(--stone-700);margin-top:3px}
-.real-media{width:100%;margin-inline:auto;max-width:576px}
-.real-media.portrait{max-width:340px}
-.real-media video{width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--navy-950)}
-.real-media .photo{aspect-ratio:4/3;background-color:var(--sand-200);background-position:center;background-size:cover}
-figcaption{margin-top:10px;color:var(--stone-700);font-size:13px}
-figcaption .credit{display:block;color:var(--brass-700)}
-.deep figcaption{color:var(--linen-100)}
-.deep figcaption .credit{color:var(--gold-300)}
+/* secciones */
+.sec{padding:44px 16px 40px}
+.sec.claro{background:var(--linen-50);color:var(--navy-900)}
+.sec.claro em{color:var(--brass-700);font-style:italic}
+.sec.claro .eb{color:var(--brass-700)}
+.sec:not(.claro) h2 em{color:var(--brass);font-style:italic}
+.eb{font-family:var(--sans);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin:0 0 10px;font-weight:600}
+h2{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.intro{font-size:15.5px;line-height:1.55;margin:0;color:var(--stone-700)}
+.ondas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.ondas article{border:1px solid var(--sand-300);padding:12px;background:#fff}
+.ondas h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0 0 6px}
+.ondas svg{display:block;width:100%;height:auto}
+.ondas p{font-size:13px;line-height:1.45;color:var(--stone-700);margin:6px 0 0}
+.nota-onda{font-size:13.5px;color:var(--stone-700);margin:10px 0 0;font-style:italic}
+.telas{list-style:none;padding:0;margin:20px 0 0}
+.telas li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--sand-300)}
+.telas b{display:block;font-family:var(--serif);font-weight:400;font-size:19px}
+.telas li span:not(.sw){font-size:13.5px;line-height:1.4;color:var(--stone-700)}
+.sw{flex:none;width:52px;height:52px;border-radius:3px}
+.sw.blackout{background:repeating-linear-gradient(90deg,#fff0 0 6px,#ffffff10 11px,#0003 18px),#0a1830}
+.sw.semi{background:repeating-linear-gradient(90deg,#fff0 0 6px,#ffffff20 11px,#0002 18px),linear-gradient(100deg,#b3a78f,#8a7d68)}
+.sw.sheer{background:repeating-linear-gradient(90deg,#fff0 0 6px,#fff7 11px,#8a7d6818 18px),linear-gradient(100deg,#faf6ee,#e9dfcd);border:1px solid #e0d6c2}
 
-.wave-card{display:grid;grid-template-rows:auto 1fr auto;padding:clamp(22px,3.8vw,44px);border:1px solid var(--sand-300);background:var(--linen-50)}
-.wave-card p{margin-top:10px;color:var(--stone-700)}
-.wave-card svg{display:block;width:100%;height:auto;margin-top:18px}
-.wave-card .guide{stroke:var(--sand-200)}
-.wave-card .wave{stroke:var(--brass-500);stroke-width:2.25;stroke-linecap:round}
-.wave-note{margin-top:22px;color:var(--stone-700)}
+.doble{display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center}
+.doble figure{margin:0;position:relative;width:128px}
+.doble video{width:128px;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:6px;display:block;background:var(--navy-900)}
+.doble .vid{bottom:8px;left:8px}
+.h2s{font-size:25px;margin-bottom:10px}
+.doble p:not(.eb){font-size:14.5px;line-height:1.5;color:rgba(244,239,229,.85);margin:0}
 
-.fabric-card{padding-top:14px;border-top:1px solid var(--brass-500)}
-.fabric-card p{margin-top:9px;color:var(--stone-700)}
-.swatch{height:clamp(55px,7vw,95px);margin-bottom:17px}
-.swatch.blackout{background:repeating-linear-gradient(90deg,#fff0 0 12px,#ffffff0a 23px,#0003 36px),#0a1830}
-.swatch.semi{background:repeating-linear-gradient(90deg,#fff0 0 12px,#ffffff20 23px,#0002 36px),linear-gradient(100deg,#b3a78f,#8a7d68)}
-.swatch.sheer{background:repeating-linear-gradient(90deg,#fff0 0 12px,#fff7 23px,#8a7d681c 36px),linear-gradient(100deg,#faf6ee,#e9dfcd)}
-.fabric-example{margin-top:clamp(28px,5vw,54px)}
+.diag{margin:6px 0 0;padding:8px;border:1px solid var(--sand-300);background:var(--linen-50)}
+.diag svg{display:block;width:100%;height:auto}
+.pasos{list-style:none;padding:0;margin:12px 0 0}
+.pasos li{padding:10px 0;border-top:1px solid var(--sand-300);display:flex;flex-direction:column;gap:2px}
+.pasos b{font-family:var(--serif);font-weight:400;font-size:19px}
+.pasos span{font-size:14px;line-height:1.45;color:var(--stone-700)}
 
-.diagram{padding:clamp(12px,2.5vw,25px);background:var(--linen-50);border:1px solid var(--sand-300);color:var(--navy-800)}
-.diagram svg{display:block;width:100%;height:auto;font-family:var(--font-ui)}
-.drawing{margin-top:24px}
-.deep .diagram figcaption{margin-top:12px;color:var(--stone-700)}
-.measure-steps{list-style:none;counter-reset:measure;padding:0}
-.measure-steps li{counter-increment:measure;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:10px;padding-block:14px;border-top:1px solid var(--sand-300)}
-.measure-steps li::before{content:counter(measure,decimal-leading-zero);font-size:12px;font-weight:650;letter-spacing:.12em;color:var(--brass-700);padding-top:4px}
-.measure-steps strong{display:block;font:400 23px/1.2 var(--font-display);margin-bottom:4px}
-.measure-steps p{color:var(--stone-700)}
-.measure-actions .cortinas-wa{margin-top:16px}
-
-.gallery{position:relative}
-.gallery .scroller{display:flex;gap:24px;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:5px 5px 15px;margin:-5px -5px 0}
-.gallery figure{flex:0 0 min(86%,480px);min-width:0;scroll-snap-align:start;scroll-margin-inline:5px}
-.gallery .img{aspect-ratio:4/3;background-color:var(--sand-200);background-position:center;background-size:cover}
-html:not(.js) .sec .cortina-photo,.sec.is-near .cortina-photo{background-image:var(--photo-jpg)}
-@supports(background-image:image-set(url('') type('image/webp'))){
-  html:not(.js) .sec .cortina-photo,.sec.is-near .cortina-photo{background-image:var(--photo-set)}
-}
-.gallery .gsc-btn{color:var(--navy-900);--lg-alpha:.8}
-
-.price-note{border-block:1px solid var(--sand-300);padding-block:20px;text-align:center;background:var(--linen-50)}
-.price-note p{font:400 clamp(21px,3vw,30px)/1.3 var(--font-display)}
-.price-note em{color:var(--brass-700)}
-
+.faq{background:var(--linen-100);color:var(--navy-900)}
+.faq h2 em{color:var(--brass-700);font-style:italic}
+.sec.faq h2 em{color:var(--brass-700)}
 .faq-list details{border-top:1px solid var(--sand-300)}
 .faq-list details:last-child{border-bottom:1px solid var(--sand-300)}
-.faq-list summary{display:flex;gap:16px;justify-content:space-between;align-items:center;min-height:44px;padding-block:14px;font-weight:650;cursor:pointer;list-style:none}
+.faq-list summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;font-weight:650;cursor:pointer;list-style:none;padding:8px 0}
 .faq-list summary::-webkit-details-marker{display:none}
-.faq-list summary::after{content:"";width:10px;height:10px;margin:0 5px 4px;flex:none;border:solid var(--brass-700);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.faq-list details[open] summary::after{transform:rotate(225deg);margin-bottom:0}
-.faq-list details p{margin-bottom:16px;color:var(--stone-700);max-width:67ch}
+.faq-list summary::after{content:"+";font-size:20px;color:var(--brass-700);font-weight:400}
+.faq-list details[open] summary::after{content:"–"}
+.faq-list p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--stone-700)}
 
-.cortinas-wa{display:inline-flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;padding:12px 18px;border-radius:4px;background:#25d366;color:var(--navy-950);font-size:14px;font-weight:700;line-height:1.35;text-decoration:none;transition:transform .2s var(--ease-out)}
-.cortinas-wa:hover{transform:translateY(-2px);text-decoration:underline}
-.deep :focus-visible,.hero :focus-visible,.foot :focus-visible,.nav :focus-visible{outline-color:var(--gold-300)}
-.brochure-sec .brochure-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:26px}
-.brochure-sec .bro{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border:1px solid var(--navy-900);color:var(--navy-900);font-size:14px;font-weight:700;letter-spacing:.02em;text-decoration:none;border-radius:4px;transition:background .2s,color .2s,transform .2s}
-.brochure-sec .bro:hover,.brochure-sec .bro:focus-visible{background:var(--navy-900);color:#fff;transform:translateY(-2px)}
-.brochure-sec .brochure-note{margin-top:14px;font-size:13px;color:var(--stone-700)}
-@media(max-width:640px){.brochure-sec .brochure-actions>a{width:100%}}
-@media(prefers-reduced-motion:reduce){.brochure-sec .bro{transition:none}.brochure-sec .bro:hover{transform:none}}
-.cierre .cortinas-wa{margin-top:24px}
-.cierre address{margin-top:32px;padding-top:16px;border-top:1px solid #e2c99a66;font-style:normal}
-.contact-links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
-.contact-links a,.foot a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;text-underline-offset:4px}
-.foot{background:var(--navy-950);color:var(--linen-100);padding-block:15px;font-size:13px}
-.foot .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 18px}
-.wa-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:13px;color:#fff;background:var(--navy-900);text-decoration:none;font-size:13px;font-weight:650;opacity:0;transform:translateY(12px);visibility:hidden;pointer-events:none}
-.wa-fab.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
-/* glass.css fija `transition: scale…` con mayor especificidad y borra el fundido de entrada: se reafirma aquí */
-html body .wa-fab.wa-fab{transition:opacity .35s var(--ease-out),transform .35s var(--ease-out),visibility 0s linear .35s,scale .45s var(--lg-spring,cubic-bezier(.3,1.35,.5,1)),box-shadow .3s var(--ease-out),background-color .3s var(--ease-out)}
-html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out),transform .35s var(--ease-out),visibility 0s,scale .45s var(--lg-spring,cubic-bezier(.3,1.35,.5,1)),box-shadow .3s var(--ease-out),background-color .3s var(--ease-out)}
-.wa-fab svg{width:26px;height:26px;flex:none}
-.wa-fab .lbl{display:none}
-@media(min-width:641px){.wa-fab{right:24px;padding-inline:15px 19px}.wa-fab .lbl{display:inline}}
+.cierre h2{margin-bottom:12px}
+.cierre p{font-size:15px;line-height:1.55;color:rgba(244,239,229,.85);margin:0}
+.bro-box{margin-top:24px;padding-top:16px;border-top:1px solid rgba(226,201,154,.35)}
+.bro-box p{font-size:15px;line-height:1.55;color:rgba(244,239,229,.85);margin:0}
+.bro-box b{color:var(--linen-50)}
+.bro-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bro,.bro-wa{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(244,239,229,.5);border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 8px}
+.bro-wa{border-color:var(--wa);color:#7ce3a4}
+.fine{font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,229,.6)!important;margin-top:18px!important;line-height:1.7!important}
 
-.related-projects{background:var(--linen-100);padding-block:clamp(48px,7vw,84px)}
-.related-projects .inner{width:min(100%,1240px);margin-inline:auto;padding-inline:clamp(22px,5vw,64px)}
-.related-projects .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-.related-projects .card{max-width:900px;display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:transform .24s var(--ease-out)}
-.related-projects .card:hover{transform:translateY(-3px)}
-.related-projects .img{aspect-ratio:4/3;background-color:var(--sand-200);background-size:cover;background-position:center}
-.related-projects .tag{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--brass-700)}
-.related-projects .name{font-size:clamp(24px,3vw,33px)}
-@media(min-width:700px){.related-projects .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.otros{padding:36px 0 28px 16px;background:var(--linen-50);color:var(--navy-800)}
+.otros .eb{color:var(--brass-700)}
+.otros-row{display:flex;gap:12px;overflow-x:auto;padding-right:16px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.otros-row::-webkit-scrollbar{display:none}
+.otros-row a{flex:0 0 200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;font-family:var(--serif);font-weight:700;font-size:16px;min-height:44px}
+.otros-row picture{display:block}
+.otros-row img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block}
+
+footer{padding:20px 16px 96px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,239,229,.6);line-height:2.2}
+footer a{text-decoration:underline;display:inline-block;min-height:44px;line-height:44px;padding-inline:2px}
+
+/* WhatsApp flotante */
+.wa-fab{position:fixed;right:18px;z-index:65;display:flex;align-items:center;justify-content:center;gap:8px;min-width:52px;min-height:52px;padding:0 14px;color:var(--linen-100);opacity:0;transform:translateY(10px);visibility:hidden;pointer-events:none}
+html body .wa-fab.wa-fab{bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--f33c-h,0px));transition:opacity .35s var(--ease-out,cubic-bezier(.2,.7,.2,1)),transform .35s var(--ease-out,cubic-bezier(.2,.7,.2,1)),visibility 0s linear .35s,scale .45s var(--lg-spring,cubic-bezier(.3,1.35,.5,1)),box-shadow .3s,background-color .3s}
+.wa-fab.on{opacity:1;transform:none;visibility:visible;pointer-events:auto}
+html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(.2,.7,.2,1)),transform .35s var(--ease-out,cubic-bezier(.2,.7,.2,1)),visibility 0s,scale .45s var(--lg-spring,cubic-bezier(.3,1.35,.5,1)),box-shadow .3s,background-color .3s}
+.wa-fab svg{width:24px;height:24px;flex:none}
+.wa-fab .lbl{font-size:12px;font-weight:700}
+@media(max-width:640px){.wa-fab .lbl{display:none}}
+
+@media(min-width:900px){
+  .top,.hero,.sec,.otros,footer{padding-inline:max(24px,calc((100% - 1240px)/2))}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:28px;align-items:center;padding-top:24px;padding-bottom:28px}
+  .tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;overflow:visible}
+  .sl{width:auto;height:150px}
+  .sl-ui{display:none}
+  .sl.fin{gap:6px;padding:8px;text-align:center}
+  .sl.fin p{font-size:19px}
+  .sl.fin .cta{font-size:10px;letter-spacing:.06em;margin-top:0;min-height:44px}
+  .sl.fin .cta svg{display:none}
+  .chip{max-width:calc(100% - 20px)}
+  .swipe,.tira-pie{display:none}
+  .hero-txt{padding:0}
+  h1{font-size:clamp(30px,3.2vw,48px)}
+  .doble{grid-template-columns:180px 1fr;gap:28px}
+  .doble figure,.doble video{width:180px}
+  .ondas{grid-template-columns:1fr 1fr;gap:16px}
+  .otros{padding-top:44px;padding-bottom:36px}
+  .otros-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible;padding:0}
+  .otros-row a{flex:none;font-size:17px}
+  .bro-acc{max-width:520px}
+}
 @media(prefers-reduced-motion:reduce){
-  html.js .hero .wrap{animation:none}
-  .wa-fab.on,.cortinas-wa,.related-projects .card{transition:none}
-  .cortinas-wa:hover,.related-projects .card:hover{transform:none}
+  .tira.pista .sl,.tira.pista .sl-ui,.swipe .flecha{animation:none!important}
+  .wa-fab.wa-fab,.cta,.bro,.bro-wa{transition:none!important}
+  .cta:hover,.bro:hover{transform:none}
+  html{scroll-behavior:auto}
 }
 </style>
 <link rel="stylesheet" href="/assets/glass.css">
 </head>
 <body>
+<noscript><img height="1" width="1" alt="" style="display:none" src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"></noscript>
 <a class="skip-link" href="#main">Saltar al contenido</a>
-<nav class="nav" aria-label="Navegación principal">
-  <a class="brand" href="/" aria-label="Faro 33 Studio · Inicio"><img src="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b-96.webp" alt="" width="36" height="36"><span>Faro 33 · Studio</span></a>
-  <a class="back" href="/">← Volver</a>
-</nav>
 
-<main id="main" tabindex="-1">
-  <header class="hero">
-    <div class="hero-bg" role="img" aria-label="Video: la cámara avanza hacia cortinas traslúcidas de piso a techo en una sala intervenida por Faro 33 Studio">
-      <video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/sala-onda-luz-poster.jpg" width="720" height="404" aria-hidden="true" tabindex="-1">
-        <source src="/assets/cortinas/sala-onda-luz.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="wrap">
-      <p class="eyebrow">CORTINAS ONDULADAS</p>
-      <h1>Cortinas onduladas <em>de piso a techo</em></h1>
-      <p class="lead">Un pliegue continuo que viste el muro completo, ordena la luz y te da privacidad.</p>
-      <a class="cortinas-wa" data-ref="cortinas-hero" data-menu-whatsapp="cortinas-menu" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F" target="_blank" rel="noopener">Cotiza por WhatsApp →</a>
-    </div>
-    <p class="credit">Obra real</p>
-  </header>
+<header class="top">
+  <a class="mark" href="/" aria-label="Faro 33 Studio · Inicio"><span class="plate"><img src="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b-96.webp" width="96" height="96" alt=""></span>FARO 33</a>
+  <a class="back" href="/#especialidades" hidden>Menú</a>
+</header>
 
-  <section class="sec" aria-labelledby="sistema-titulo">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">01 · El sistema</p>
-        <h2 id="sistema-titulo">De piso a techo, <em>de muro a muro</em></h2>
-        <p class="lead">La cortina se instala en un riel de techo y cae hasta el piso. En un ventanal, la ventana desaparece detrás de un plano continuo de tela y tu espacio se percibe más alto y amplio.</p>
-        <dl class="system-points">
-          <div><dt>Pliegue uniforme</dt><dd>La onda se conserva igual con la cortina abierta o cerrada.</dd></div>
-          <div><dt>Riel oculto</dt><dd>La cortina corre suave por el riel y solo ves la tela.</dd></div>
-          <div><dt>Muro completo</dt><dd>La tela cubre el muro de extremo a extremo.</dd></div>
-        </dl>
-      </div>
-      <figure class="real-media portrait">
-        <video muted loop playsinline preload="none" data-autoplay controls poster="/assets/cortinas/recamara-jalon-poster.jpg" width="576" height="1024" aria-label="Una mujer corre la cortina traslúcida con el cordón y el pliegue se mantiene uniforme">
-          <source src="/assets/cortinas/recamara-jalon.mp4" type="video/mp4">
-        </video>
-        <figcaption><span class="credit">Obra real</span> El pliegue se mantiene al correr la cortina.</figcaption>
-      </figure>
+<main id="main">
+  <section class="hero" aria-label="Cortinas onduladas en Culiacán">
+    <div class="tira pista" tabindex="0" role="region" aria-label="Fotos y video de obra real, desliza para ver más">
+<figure class="sl"><video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/sala-onda-luz-poster.webp" width="720" height="404" aria-label="Video de obra real: la cámara avanza hacia cortinas traslúcidas de piso a techo en una sala con ventanal"><source src="/assets/cortinas/sala-onda-luz.mp4" type="video/mp4"></video><span aria-hidden="true"><span class="chip top">Obra real · Traslúcida</span><span class="vid">▶ video</span><span class="swipe">Desliza · obra real <span class="flecha">→</span></span></span></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-gris-opaca-720.webp 720w, /assets/cortinas/sala-gris-opaca.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/sala-gris-opaca.jpg" srcset="/assets/cortinas/sala-gris-opaca-720.jpg 720w, /assets/cortinas/sala-gris-opaca.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 40%" alt="Sala con cortina ondulada gris de tela black out en dos muros, de piso a techo"></picture><figcaption class="chip">Obra real · Black out</figcaption></figure>
+<figure class="sl"><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" width="576" height="1024" loading="lazy" style="object-position:50% 38%" alt="Recámara con doble cortina: traslúcida junto a la ventana y black out al frente"><figcaption class="chip">Doble cortina</figcaption></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/ventanal-muro-piedra.webp 1200w"><img src="/assets/cortinas/ventanal-muro-piedra.jpg" srcset="/assets/cortinas/ventanal-muro-piedra.jpg 1200w" width="1200" height="1600" loading="lazy" style="object-position:50% 45%" alt="Cortina traslúcida en un ventanal junto a un muro de piedra, de piso a techo"></picture><figcaption class="chip">Muro a muro</figcaption></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-translucida-ancha-720.webp 720w, /assets/cortinas/sala-translucida-ancha.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/sala-translucida-ancha.jpg" srcset="/assets/cortinas/sala-translucida-ancha-720.jpg 720w, /assets/cortinas/sala-translucida-ancha.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Cortina traslúcida de muro a muro en una sala con comedor"></picture><figcaption class="chip">Piso a techo</figcaption></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/ventanal-vertical-sillones-720.webp 720w, /assets/cortinas/ventanal-vertical-sillones.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/ventanal-vertical-sillones.jpg" srcset="/assets/cortinas/ventanal-vertical-sillones-720.jpg 720w, /assets/cortinas/ventanal-vertical-sillones.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:45% 45%" alt="Cortina traslúcida detrás de los sillones, en un ventanal de esquina"></picture><figcaption class="chip">Traslúcida · ventanal</figcaption></figure>
+<div class="sl fin"><p>¿Unas así para <em>tu casa</em>?</p><a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Vi%20las%20fotos%20de%20obra%20real%20y%20quiero%20unas%20as%C3%AD.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." data-ref="cortinas-tira" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a></div>
+    </div>
+    <div class="tira-pie"><span class="desliza">Desliza <span aria-hidden="true">→</span></span><span class="cuenta">1 / 6 · obra real</span></div>
+    <div class="hero-txt">
+      <!-- CONFIRMAR: pieza exacta del anuncio. Versión sin el dato: la diapositiva 1 es el video sala-onda-luz. -->
+      <h1>Cortinas onduladas <em>de piso a techo</em>, en Culiacán.</h1>
+      <p class="tag">Onda perfecta y Onda 120.</p>
+      <!-- CONFIRMAR: garantía de 3 meses (dato del dueño). Si se confirma, sustituye a «Estudio en Culiacán desde 2020» en los datos de confianza. -->
+      <ul class="trust"><li>Medición final en tu casa</li><li>Estudio en Culiacán desde 2020</li><li>Respuesta en un día hábil</li></ul>
+      <a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." data-ref="cortinas-hero" data-menu-whatsapp="cortinas-menu" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a>
+      <div class="alt"><a href="#onda">¿Cuál onda? <span aria-hidden="true">↓</span></a><a href="#medir">Cómo se mide <span aria-hidden="true">↓</span></a></div>
     </div>
   </section>
 
-  <section class="sec linen" aria-labelledby="ondas-titulo">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">02 · Dos ondas, dos presencias</p>
-        <h2 id="ondas-titulo">Onda perfecta y <em>Onda 120</em></h2>
-      </div>
-      <div class="wave-grid">
-        <article class="wave-card">
-          <h3>Onda perfecta</h3>
-          <p>El pliegue continuo, sobrio y regular.</p>
-          <svg viewBox="0 0 320 88" role="img" aria-labelledby="onda-perfecta-svg" fill="none">
-            <title id="onda-perfecta-svg">Perfil con ondas pequeñas y regulares</title>
-            <path class="guide" d="M6 44H314" stroke-dasharray="4 5"/>
-            <path class="wave" d="M8 44c10-22 28-22 38 0s28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0"/>
-          </svg>
-        </article>
-        <article class="wave-card">
-          <h3>Onda 120</h3>
-          <p>Es más profunda que la Onda perfecta. Sus ondas son más grandes, así que lleva más tela y necesita un poco más de espacio.</p>
-          <svg viewBox="0 0 320 88" role="img" aria-labelledby="onda-120-svg" fill="none">
-            <title id="onda-120-svg">Perfil comparativo con ondas más grandes y profundas</title>
-            <path class="guide" d="M6 44H314" stroke-dasharray="4 5"/>
-            <path class="wave" d="M8 44c21-45 55-45 76 0s55 45 76 0 55-45 76 0 55 45 76 0"/>
-          </svg>
-        </article>
-      </div>
-      <p class="wave-note">¿Cuál va en tu espacio? Te lo confirmamos al medir.</p>
+  <section class="sec claro" id="onda" aria-labelledby="onda-titulo">
+    <p class="eb">Onda y tela</p>
+    <h2 id="onda-titulo">Elige la onda <em>y la luz.</em></h2>
+    <p class="intro">Riel de techo, tela hasta el piso y de muro a muro. El pliegue se mantiene igual abierta o cerrada.</p>
+    <div class="ondas">
+      <article><h3>Onda perfecta</h3><svg viewBox="0 0 320 88" role="img" aria-label="Perfil con ondas pequeñas y regulares" fill="none"><path d="M6 44H314" stroke="#d8cdb7" stroke-dasharray="4 5"/><path d="M8 44c10-22 28-22 38 0s28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0" stroke="#B8924A" stroke-width="3" stroke-linecap="round"/></svg><p>Pliegue continuo, sobrio y regular.</p></article>
+      <article><h3>Onda 120</h3><svg viewBox="0 0 320 88" role="img" aria-label="Perfil con ondas más grandes y profundas" fill="none"><path d="M6 44H314" stroke="#d8cdb7" stroke-dasharray="4 5"/><path d="M8 44c21-45 55-45 76 0s55 45 76 0 55-45 76 0 55 45 76 0" stroke="#B8924A" stroke-width="3" stroke-linecap="round"/></svg><p>Más profunda: ondas más grandes, más tela y un poco más de espacio.</p></article>
+    </div>
+    <p class="nota-onda">¿Cuál va en tu espacio? Te lo confirmamos al medir.</p>
+    <ul class="telas">
+      <li><span class="sw blackout" aria-hidden="true"></span><div><b>Black out</b><span>Bloquea la luz y la vista desde fuera. Recámaras, salas de TV, consultorios.</span></div></li>
+      <li><span class="sw semi" aria-hidden="true"></span><div><b>Semitraslúcida</b><span>Matiza la luz y da privacidad de día. Salas, comedores, oficinas.</span></div></li>
+      <li><span class="sw sheer" aria-hidden="true"></span><div><b>Traslúcida</b><span>Deja pasar la claridad y suaviza la vista. Ventanales y estancias.</span></div></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="doble" aria-labelledby="doble-titulo">
+    <div class="doble">
+      <figure><video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/recamara-jalon-poster.jpg" width="576" height="1024" aria-label="Una mujer corre la cortina traslúcida con el cordón y el pliegue se mantiene uniforme"><source src="/assets/cortinas/recamara-jalon.mp4" type="video/mp4"></video><span class="vid" aria-hidden="true">▶</span></figure>
+      <div><p class="eb">Doble cortina</p><h2 class="h2s" id="doble-titulo">Luz de día, <em>oscuridad de noche.</em></h2><p>Dos rieles en el mismo muro: la traslúcida junto a la ventana y el black out al frente, para la noche.</p></div>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="telas-titulo">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">03 · Tipos de tela</p>
-        <h2 id="telas-titulo">Tú decides <em>cuánta luz entra</em></h2>
-      </div>
-      <div class="fabric-grid">
-        <article class="fabric-card">
-          <div class="swatch blackout" aria-hidden="true"></div>
-          <h3>Black out</h3>
-          <p>Bloquea la luz exterior y la vista desde fuera. Para recámaras, salas de TV y consultorios.</p>
-        </article>
-        <article class="fabric-card">
-          <div class="swatch semi" aria-hidden="true"></div>
-          <h3>Semitraslúcida</h3>
-          <p>Matiza la luz y te da privacidad de día sin oscurecer. Para salas, comedores y oficinas.</p>
-        </article>
-        <article class="fabric-card">
-          <div class="swatch sheer" aria-hidden="true"></div>
-          <h3>Traslúcida</h3>
-          <p>Deja pasar la claridad del día y suaviza la vista. Para ventanales, estancias y espacios con jardín.</p>
-        </article>
-      </div>
-      <figure class="real-media fabric-example">
-        <div class="photo cortina-photo" style="--photo-jpg:url('/assets/cortinas/sala-gris-opaca.jpg');--photo-set:image-set(url('/assets/cortinas/sala-gris-opaca.webp') type('image/webp'),url('/assets/cortinas/sala-gris-opaca.jpg') type('image/jpeg'));" role="img" aria-label="Cortina ondulada gris de tela black out"></div>
-        <figcaption><span class="credit">Obra real</span> Cortina black out gris.</figcaption>
-      </figure>
-    </div>
+  <section class="sec claro" id="medir" aria-labelledby="medir-titulo">
+    <p class="eb">Cómo se mide</p>
+    <h2 id="medir-titulo">Se mide el muro, <em>no la ventana.</em></h2>
+    <figure class="diag"><svg viewBox="0 0 420 300" role="img" aria-label="Diagrama: la cota A va de muro a muro y la cota B del techo al piso terminado; la ventana punteada queda dentro" style="color:#13305C">
+<g fill="none" stroke="currentColor"><rect x="24" y="66" width="274" height="186" fill="#f4efe5"/><path d="M24 54V31m274 0v23M24 40h274m-266-4-8 4 8 4m258-8 8 4-8 4"/><path d="M308 66h24m-24 186h24M324 66v186m-4-178 4-8 4 8m-8 170 4 8 4-8"/><path d="M35 84h252" stroke-width="2"/><rect x="91" y="121" width="140" height="85" stroke-dasharray="5 5"/><path d="M161 121v85" stroke-dasharray="5 5"/></g>
+<path d="M41 99q10-14 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#aa823b" stroke-width="2"/>
+<g fill="currentColor" font-size="17" font-family="-apple-system,Arial,sans-serif"><text x="161" y="23" text-anchor="middle">A · Ancho de muro a muro</text><text x="24" y="62">Techo</text><text x="24" y="276">Piso</text><text x="345" y="129"><tspan font-weight="700">B · Alto</tspan><tspan x="345" dy="23">de techo</tspan><tspan x="345" dy="23">a piso</tspan></text></g></svg></figure>
+    <ol class="pasos">
+      <li><b>A · Ancho</b><span>El muro completo, de extremo a extremo. Si no termina en esquina, agrega 15 cm por lado.</span></li>
+      <li><b>B · Alto</b><span>Del techo al piso terminado, en tres puntos (izquierda, centro, derecha). Usa la menor.</span></li>
+      <li><b>Envíalas</b><span>Te damos un precio estimado. Antes de fabricar, medimos en tu espacio.</span></li>
+    </ol>
+    <a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Mis%20medidas%20de%20muro%3A%20ancho%20___%20m%2C%20alto%20___%20m.%20Tela%3A%20%28trasl%C3%BAcida%20%2F%20semitrasl%C3%BAcida%20%2F%20black%20out%29." data-ref="cortinas-medidas" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Enviar mis medidas</a>
   </section>
 
-  <section class="sec deep" aria-labelledby="doble-titulo">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">04 · Doble cortina</p>
-        <h2 id="doble-titulo">Luz de día, <em>oscuridad de noche</em></h2>
-        <p class="lead">Dos rieles en el mismo muro. La traslúcida va atrás, junto a la ventana, para darte privacidad con luz natural. El black out va al frente y lo corres de noche.</p>
-        <figure class="diagram drawing">
-          <svg viewBox="0 0 360 192" role="img" aria-labelledby="doble-svg doble-desc">
-            <title id="doble-svg">Vista en planta de los dos rieles</title>
-            <desc id="doble-desc">La cortina traslúcida va en el riel junto a la ventana y el black out en el riel que da hacia el interior.</desc>
-            <g fill="currentColor" font-size="15">
-              <text x="180" y="18" text-anchor="middle">Ventana</text>
-              <text x="22" y="66">Riel traslúcido</text>
-              <text x="22" y="124">Riel black out</text>
-              <text x="180" y="188" text-anchor="middle">Interior</text>
-            </g>
-            <path d="M16 29h328" stroke="currentColor" stroke-width="2"/>
-            <path d="M22 86h316M22 144h316" stroke="#b9ab92" stroke-dasharray="4 5" fill="none"/>
-            <path d="M22 86q13-20 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0
-                     M22 144q13-20 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0"
-                  fill="none" stroke="#aa823b" stroke-width="2"/>
-          </svg>
-          <figcaption>Vista en planta de los dos rieles.</figcaption>
-        </figure>
-      </div>
-      <figure class="real-media portrait">
-        <video muted loop playsinline preload="none" data-autoplay controls poster="/assets/cortinas/recamara-doble-cortina-poster.jpg" width="576" height="1024" aria-label="Recámara con cortina traslúcida detrás de un black out gris">
-          <source src="/assets/cortinas/recamara-doble-cortina.mp4" type="video/mp4">
-        </video>
-        <figcaption><span class="credit">Obra real</span> Doble cortina en recámara.</figcaption>
-      </figure>
-    </div>
+  <section class="sec faq" id="faq" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas <em>frecuentes</em></h2>
+    <div class="faq-list"><details open><summary>¿Dónde se instala el riel?</summary><p>El riel se instala en el techo y la cortina cae hasta el piso terminado.</p></details>
+<details><summary>¿Puedo combinar una traslúcida con un black out?</summary><p>Sí. Instalamos dos rieles en el mismo muro. La traslúcida queda junto a la ventana y el black out va al frente.</p></details>
+<details><summary>¿Qué tipos de tela puedo elegir?</summary><p>Puedes elegir black out para bloquear la luz exterior, semitraslúcida para matizarla y tener privacidad de día, o traslúcida para dejar pasar la claridad.</p></details>
+<details><summary>¿Mido el muro o solo la ventana?</summary><p>Mide el ancho del muro completo y el alto del techo al piso terminado. Toma el alto en tres puntos y usa la medida menor.</p></details>
+<details><summary>¿Quién toma la medición final?</summary><p>Faro 33 Studio toma la medición final en tu espacio antes de fabricar las cortinas.</p></details>
+<details><summary>¿Qué cambia con la Onda 120?</summary><p>La Onda 120 tiene ondas más grandes y profundas que la Onda perfecta. Lleva más tela y necesita un poco más de espacio.</p></details></div>
   </section>
 
-  <section class="sec linen" aria-labelledby="medidas-titulo">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">05 · Cómo se mide</p>
-        <h2 id="medidas-titulo">Se mide el muro, <em>no la ventana</em></h2>
-      </div>
-      <div class="split">
-        <figure class="diagram">
-          <svg viewBox="0 0 420 300" role="img" aria-labelledby="medidas-svg medidas-desc">
-            <title id="medidas-svg">Diagrama de ancho y alto del muro</title>
-            <desc id="medidas-desc">La cota A va de muro a muro. La cota B va del techo al piso terminado. La ventana punteada queda dentro de las cotas.</desc>
-            <g fill="none" stroke="currentColor">
-              <rect x="24" y="66" width="274" height="186" fill="#f4efe5"/>
-              <path d="M24 54V31m274 0v23M24 40h274m-266-4-8 4 8 4m258-8 8 4-8 4"/>
-              <path d="M308 66h24m-24 186h24M324 66v186m-4-178 4-8 4 8m-8 170 4 8 4-8"/>
-              <path d="M35 84h252" stroke-width="2"/>
-              <rect x="91" y="121" width="140" height="85" stroke-dasharray="5 5"/>
-              <path d="M161 121v85" stroke-dasharray="5 5"/>
-            </g>
-            <path d="M41 99q10-14 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#aa823b" stroke-width="2"/>
-            <g fill="currentColor" font-size="16">
-              <text x="161" y="23" text-anchor="middle">A · Ancho de muro a muro</text>
-              <text x="24" y="62">Techo</text>
-              <text x="24" y="276">Piso</text>
-              <text x="345" y="129"><tspan font-weight="700">B · Alto</tspan><tspan x="345" dy="23">de techo</tspan><tspan x="345" dy="23">a piso</tspan></text>
-            </g>
-          </svg>
-          <figcaption>Toma las medidas del muro completo.</figcaption>
-        </figure>
-
-        <div class="measure-actions">
-          <ol class="measure-steps">
-            <li><div><strong>Ancho (A)</strong><p>Mide el muro completo de extremo a extremo, aunque la ventana sea más chica. Si el muro no termina en esquina, agrega 15 cm por lado.</p></div></li>
-            <li><div><strong>Alto (B)</strong><p>Mide del techo al piso terminado en tres puntos: a la izquierda, al centro y a la derecha. Usa la medida menor.</p></div></li>
-            <li><div><strong>Envíanos tus medidas</strong><p>Con ellas te damos un precio estimado. Antes de fabricar, hacemos la medición final en tu espacio.</p></div></li>
-          </ol>
-          <a class="cortinas-wa" data-ref="cortinas-medidas" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Mis%20medidas%20de%20muro%3A%20ancho%20___%20m%2C%20alto%20___%20m.%20Tela%3A%20%28trasl%C3%BAcida%20%2F%20semitrasl%C3%BAcida%20%2F%20black%20out%29." target="_blank" rel="noopener">Enviar mis medidas por WhatsApp →</a>
-        </div>
-      </div>
+  <section class="sec cierre" id="contacto" aria-labelledby="contacto-titulo">
+    <h2 id="contacto-titulo">Cotiza tus <em>cortinas onduladas.</em></h2>
+    <p>Mándanos las medidas de tu muro y la tela que te late. Respondemos en un día hábil.</p>
+    <!-- CONFIRMAR: banda «Su precio bajó 40 % en los últimos 5 años» (dato del dueño sin verificar). Si se confirma, va aquí como una línea serif en latón sobre el CTA. Versión sin el dato: no se publica. -->
+    <a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F" data-ref="cortinas-cierre" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a>
+    <div class="bro-box" id="brochure">
+      <!-- CONFIRMAR: el brochure solo habla de Onda perfecta. Hasta actualizarlo, el texto dice «Brochure en PDF» sin prometer Onda 120. -->
+      <p><b>Brochure en PDF</b> · 6 páginas, 1 MB. Para compartirlo con quien decide contigo.</p>
+      <div class="bro-acc"><a class="bro" data-brochure="cortinas-brochure" href="/assets/brochure/faro33-cortinas-onda-perfecta.pdf" download="Faro33-Cortinas-Onda-Perfecta.pdf" type="application/pdf">Descargar brochure ↓</a><a class="bro-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Ya%20revis%C3%A9%20el%20brochure%20y%20quiero%20cotizar." data-ref="cortinas-brochure" target="_blank" rel="noopener">¿Ya lo viste? Cotiza →</a></div>
     </div>
+    <p class="fine">Faro 33 Studio · Blv. Pedro María Anaya 1142-E, Col. Chapultepec, 80040 Culiacán · Lun–Vie 10:00–17:00 · Sáb 10:00–14:00</p>
   </section>
 
-  <section class="sec linen" aria-labelledby="galeria-titulo">
-    <div class="wrap gallery">
-      <div class="section-head"><h2 id="galeria-titulo">Obra <em>real</em></h2></div>
-      <div class="scroller" role="region" aria-label="Galería de cortinas instaladas" tabindex="0">
-        <figure>
-          <div class="img cortina-photo" style="--photo-jpg:url('/assets/cortinas/sala-translucida-ancha.jpg');--photo-set:image-set(url('/assets/cortinas/sala-translucida-ancha.webp') type('image/webp'),url('/assets/cortinas/sala-translucida-ancha.jpg') type('image/jpeg'));" aria-label="Obra real · Cortina traslúcida de muro a muro"></div>
-          <figcaption><span class="credit">Obra real</span> Cortina traslúcida de muro a muro.</figcaption>
-        </figure>
-        <figure>
-          <div class="img cortina-photo" style="--photo-jpg:url('/assets/cortinas/sala-vertical-ancha.jpg');--photo-set:image-set(url('/assets/cortinas/sala-vertical-ancha.webp') type('image/webp'),url('/assets/cortinas/sala-vertical-ancha.jpg') type('image/jpeg'));" aria-label="Obra real · Cortina traslúcida de piso a techo"></div>
-          <figcaption><span class="credit">Obra real</span> Cortina traslúcida de piso a techo.</figcaption>
-        </figure>
-        <figure>
-          <div class="img cortina-photo" style="--photo-jpg:url('/assets/cortinas/sala-ceiling-slots.jpg');--photo-set:image-set(url('/assets/cortinas/sala-ceiling-slots.webp') type('image/webp'),url('/assets/cortinas/sala-ceiling-slots.jpg') type('image/jpeg'));" aria-label="Obra real · Cortina traslúcida junto a las ranuras del techo"></div>
-          <figcaption><span class="credit">Obra real</span> Cortina traslúcida junto a las ranuras del techo.</figcaption>
-        </figure>
-        <figure>
-          <div class="img cortina-photo" style="--photo-jpg:url('/assets/cortinas/ventanal-muro-piedra.jpg');--photo-set:image-set(url('/assets/cortinas/ventanal-muro-piedra.webp') type('image/webp'),url('/assets/cortinas/ventanal-muro-piedra.jpg') type('image/jpeg'));" aria-label="Obra real · Cortina traslúcida en ventanal junto a un muro de piedra"></div>
-          <figcaption><span class="credit">Obra real</span> Cortina traslúcida en ventanal junto a un muro de piedra.</figcaption>
-        </figure>
-        <figure>
-          <div class="img cortina-photo" style="--photo-jpg:url('/assets/cortinas/ventanal-vertical-sillones.jpg');--photo-set:image-set(url('/assets/cortinas/ventanal-vertical-sillones.webp') type('image/webp'),url('/assets/cortinas/ventanal-vertical-sillones.jpg') type('image/jpeg'));" aria-label="Obra real · Cortina traslúcida detrás de los sillones"></div>
-          <figcaption><span class="credit">Obra real</span> Cortina traslúcida detrás de los sillones.</figcaption>
-        </figure>
-        <figure>
-          <div class="img cortina-photo" style="--photo-jpg:url('/assets/cortinas/sala-gris-opaca.jpg');--photo-set:image-set(url('/assets/cortinas/sala-gris-opaca.webp') type('image/webp'),url('/assets/cortinas/sala-gris-opaca.jpg') type('image/jpeg'));" aria-label="Obra real · Cortina gris de tela black out"></div>
-          <figcaption><span class="credit">Obra real</span> Cortina gris de tela black out.</figcaption>
-        </figure>
-      </div>
+  <section class="otros" aria-labelledby="otros-titulo">
+    <h2 class="eb" id="otros-titulo">Otros proyectos del estudio</h2>
+    <div class="otros-row" data-current="cortinas">
+      <a href="/un-rincon-cerca-del-cielo/"><picture><source type="image/webp" srcset="/assets/thumbs/rincon-1-900.webp"><img src="/assets/thumbs/rincon-1-900.jpg" width="900" height="675" loading="lazy" alt=""></picture><span>Un rincón cerca del cielo</span></a>
+      <a href="/casa-quintas/"><picture><source type="image/webp" srcset="/assets/thumbs/quintas-1-sala-900.webp"><img src="/assets/thumbs/quintas-1-sala-900.jpg" width="900" height="675" loading="lazy" alt=""></picture><span>Casa Quintas</span></a>
+      <a href="/centros-de-entretenimiento/"><picture><source type="image/webp" srcset="/assets/thumbs/centro-real-1-900.webp"><img src="/assets/thumbs/centro-real-1-900.jpg" width="900" height="675" loading="lazy" alt=""></picture><span>Centros de entretenimiento</span></a>
     </div>
   </section>
-
-  <aside class="price-note">
-    <div class="wrap"><p>Su precio bajó <em>40 %</em> en los últimos 5 años. Nunca habían estado tan al alcance.</p></div>
-  </aside>
-
-  <section class="sec" aria-labelledby="faq-titulo">
-    <div class="wrap">
-      <div class="section-head"><h2 id="faq-titulo">Preguntas <em>frecuentes</em></h2></div>
-      <div class="faq-list">
-        <details>
-          <summary>¿Dónde se instala el riel?</summary>
-          <p>El riel se instala en el techo y la cortina cae hasta el piso terminado.</p>
-        </details>
-        <details>
-          <summary>¿Puedo combinar una traslúcida con un black out?</summary>
-          <p>Sí. Instalamos dos rieles en el mismo muro. La traslúcida queda junto a la ventana y el black out va al frente.</p>
-        </details>
-        <details>
-          <summary>¿Qué tipos de tela puedo elegir?</summary>
-          <p>Puedes elegir black out para bloquear la luz exterior, semitraslúcida para matizarla y tener privacidad de día, o traslúcida para dejar pasar la claridad.</p>
-        </details>
-        <details>
-          <summary>¿Mido el muro o solo la ventana?</summary>
-          <p>Mide el ancho del muro completo y el alto del techo al piso terminado. Toma el alto en tres puntos y usa la medida menor.</p>
-        </details>
-        <details>
-          <summary>¿Quién toma la medición final?</summary>
-          <p>Faro 33 Studio toma la medición final en tu espacio antes de fabricar las cortinas.</p>
-        </details>
-        <details>
-          <summary>¿Qué cambia con la Onda 120?</summary>
-          <p>La Onda 120 tiene ondas más grandes y profundas que la Onda perfecta. Lleva más tela y necesita un poco más de espacio.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec linen brochure-sec" id="brochure" aria-labelledby="brochure-titulo">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">06 · Brochure</p>
-        <h2 id="brochure-titulo">Llévate el <em>brochure</em></h2>
-        <p class="lead">Seis páginas con el sistema de piso a techo, los tipos de tela, la doble cortina y cómo medir tu muro. Descárgalo y compártelo con quien decide contigo.</p>
-      </div>
-      <div class="brochure-actions">
-        <a class="bro" data-brochure="cortinas-brochure" href="/assets/brochure/faro33-cortinas-onda-perfecta.pdf" download="Faro33-Cortinas-Onda-Perfecta.pdf" type="application/pdf">Descargar brochure (PDF, 1 MB) ↓</a>
-        <a class="cortinas-wa" data-ref="cortinas-brochure" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Ya%20revis%C3%A9%20el%20brochure%20y%20quiero%20cotizar." target="_blank" rel="noopener">¿Ya lo viste? Cotiza por WhatsApp →</a>
-      </div>
-      <p class="brochure-note">Sin precios: te damos un estimado cuando nos envías las medidas de tu muro.</p>
-    </div>
-  </section>
-
-  <section class="sec deep cierre" id="contacto" aria-labelledby="contacto-titulo">
-    <div class="wrap">
-      <h2 id="contacto-titulo">Cotiza tus <em>cortinas onduladas</em></h2>
-      <p class="lead">Escríbenos para platicar de tu espacio y de la luz que quieres dejar entrar.</p>
-      <a class="cortinas-wa" data-ref="cortinas-cierre" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a>
-      <address>
-        <strong>Faro 33 Studio</strong><br>
-        Blv. Pedro María Anaya 1142-E, Col. Chapultepec, 80040 Culiacán, Sinaloa<br>
-        Lun–Vie 10:00–17:00 · Sáb 10:00–14:00
-        <div class="contact-links">
-          <a href="tel:+526675402559">+52 667 540 2559</a>
-          <a href="mailto:faro33studio@gmail.com">faro33studio@gmail.com</a>
-          <a href="https://www.instagram.com/faro_33studio/">Instagram</a>
-          <a href="https://www.facebook.com/faro33studio">Facebook</a>
-        </div>
-      </address>
-    </div>
-  </section>
-
-  <div class="related-projects" data-current="cortinas">
-  <div class="inner"><div class="section-head"><h2>Otros <em>proyectos</em> del estudio</h2></div>
-    <div class="grid">
-      <a class="card" href="/un-rincon-cerca-del-cielo/"><div class="img" data-bg="background-image:url('/assets/thumbs/rincon-1-900.jpg');background-image:image-set(url('/assets/thumbs/rincon-1-900.webp') type('image/webp'), url('/assets/thumbs/rincon-1-900.jpg') type('image/jpeg'))" role="img" aria-label="Un rincón cerca del cielo"></div><span class="tag">Casa completa · 2023–2024</span><h3 class="name">Un rincón <em>cerca del cielo</em></h3></a>
-      <a class="card" href="/casa-quintas/"><div class="img" data-bg="background-image:url('/assets/thumbs/quintas-1-sala-900.jpg');background-image:image-set(url('/assets/thumbs/quintas-1-sala-900.webp') type('image/webp'), url('/assets/thumbs/quintas-1-sala-900.jpg') type('image/jpeg'))" role="img" aria-label="Casa Quintas"></div><span class="tag">Casa completa · 2024</span><h3 class="name">Casa <em>Quintas</em></h3></a>
-      <a class="card" href="/centros-de-entretenimiento/"><div class="img" data-bg="background-image:url('/assets/thumbs/centro-warm-900.jpg');background-image:image-set(url('/assets/thumbs/centro-warm-900.webp') type('image/webp'), url('/assets/thumbs/centro-warm-900.jpg') type('image/jpeg'))" role="img" aria-label="Centros de entretenimiento"></div><span class="tag">Servicio · A medida</span><h3 class="name">Centros de <em>entretenimiento</em></h3></a>
-    </div></div>
-  </div>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <span>© 2026 Faro 33 Studio · Culiacán, Sin.</span>
-    <span><a href="/aviso-de-privacidad/">Aviso de privacidad</a> · <a href="/aviso-de-privacidad/#cookies" data-cookie-prefs>Cookies</a></span>
-  </div>
+<footer>
+  <div>© 2026 Faro 33 Studio · Culiacán, Sinaloa</div>
+  <div><a href="/aviso-de-privacidad/">Aviso de privacidad</a> · <a href="/aviso-de-privacidad/#cookies" data-cookie-prefs>Cookies</a> · <a href="/">← Volver al estudio</a></div>
 </footer>
 
-<a class="wa-fab" id="wa-fab" data-ref="cortinas-fab" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F" target="_blank" rel="noopener" aria-label="Cotiza tus cortinas por WhatsApp" tabindex="-1" aria-hidden="true">
-  <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm0 23.357h-.004a10.61 10.61 0 01-5.41-1.481l-.387-.23-3.895 1.005 1.04-3.795-.252-.39a10.6 10.6 0 01-1.625-5.66c0-5.866 4.776-10.64 10.642-10.64a10.57 10.57 0 017.527 3.122 10.575 10.575 0 013.115 7.527c-.003 5.866-4.778 10.642-10.751 10.642zm5.84-7.974c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
+<a class="wa-fab" id="wa-fab" data-ref="cortinas-fab" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." target="_blank" rel="noopener" aria-label="Cotiza tus cortinas por WhatsApp" aria-hidden="true" tabindex="-1">
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>
   <span class="lbl">Cotiza tus cortinas</span>
 </a>
 
 <script>
+/* Tira: contador, fin del asomo y eventos de galería (una vez por visita). */
+(function(){
+  var tira = document.querySelector('.tira');
+  if (!tira) return;
+  var stop = function(){ tira.classList.remove('pista'); };
+  ['pointerdown','touchstart','wheel','scroll'].forEach(function(ev){
+    tira.addEventListener(ev, stop, {once:true, passive:true});
+  });
+  if (!('IntersectionObserver' in window)) return;
+  var slides = [].slice.call(tira.querySelectorAll('.sl:not(.fin)'));
+  var fin = tira.querySelector('.sl.fin');
+  var count = document.querySelector('.tira-pie .cuenta');
+  var seen = {};
+  var mobile = window.matchMedia && matchMedia('(max-width:899px)').matches;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.intersectionRatio < .6) return;
+      var i = slides.indexOf(entry.target);
+      if (i > -1 && count) count.textContent = (i + 1) + ' / ' + slides.length + ' · obra real';
+      var foto = i === 1 ? 2 : (entry.target === fin ? 7 : 0);
+      if (!foto || !mobile || seen[foto]) return;
+      seen[foto] = true;
+      if (typeof fbq === 'function') { try { fbq('trackCustom','GaleriaCortinas',{foto:foto}); } catch(e){} }
+      if (typeof gtag === 'function') { try { gtag('event','gallery_swipe',{item_id:'cortinas-tira'}); } catch(e){} }
+    });
+  }, {root: tira, threshold: .6});
+  slides.forEach(function(slide){ io.observe(slide); });
+  if (fin) io.observe(fin);
+})();
+</script>
+
+<script>
+/* WhatsApp flotante: oculto mientras se vea un botón verde y nunca antes de 120 px de scroll. */
 (function(){
   var fab = document.getElementById('wa-fab');
   var buttons = document.querySelectorAll('.cortinas-wa');
@@ -636,78 +478,93 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out),transform .3
     });
     buttons.forEach(function(button){ observer.observe(button); });
   } else {
-    var updateFromBounds = function(){
+    var bounds = function(){
       buttons.forEach(function(button){
-        var bounds = button.getBoundingClientRect();
-        if (bounds.bottom > 0 && bounds.top < window.innerHeight) visible.add(button);
+        var r = button.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) visible.add(button);
         else visible.delete(button);
       });
       update();
     };
-    window.addEventListener('scroll', updateFromBounds, {passive:true});
-    window.addEventListener('resize', updateFromBounds);
-    updateFromBounds();
+    window.addEventListener('scroll', bounds, {passive:true});
+    window.addEventListener('resize', bounds);
+    bounds();
     return;
   }
   window.addEventListener('scroll', update, {passive:true});
 })();
 </script>
+
 <script>
-/* Meta Pixel + GA4 — el clic a WhatsApp es la señal de conversión. */
+/* Medición: un solo Lead por clic a WhatsApp y DescargaBrochure solo en el botón .bro. */
 (function(){
-  function fire(label){
-    var cta=window.__f33cta||label;
-    if(typeof fbq==='function'){try{fbq('track','Lead',{value:1660,currency:'MXN',cta:cta,content_name:'Cortinas onduladas',content_category:'Cortinas onduladas',source_url:location.pathname});}catch(e){}}
-    if(typeof gtag==='function'){try{gtag('event','generate_lead',{event_category:'WhatsApp',event_label:'Cortinas onduladas: '+(label||'WhatsApp'),cta:cta});}catch(e){}}
-  }
-  document.addEventListener('click',function(e){
-    var a=e.target&&e.target.closest?e.target.closest('a[data-brochure]'):null; if(!a)return;
-    var src=(a.getAttribute('data-brochure')||'brochure').slice(0,40);
-    if(typeof fbq==='function'){try{fbq('trackCustom','DescargaBrochure',{content_name:'Brochure cortinas onduladas',content_category:'Cortinas onduladas',src:src,source_url:location.pathname});}catch(x){}}
-    if(typeof gtag==='function'){try{gtag('event','brochure_download',{event_category:'Brochure',event_label:'Cortinas onduladas: '+src,file_name:'faro33-cortinas-onda-perfecta.pdf',src:src});}catch(x){}}
-  },true);
-  document.addEventListener('click',function(e){
-    var a=e.target&&e.target.closest?e.target.closest('a[href*="wa.me"]'):null;
-    if(a)fire((a.getAttribute('data-ref')||'wa').slice(0,40));
-  },true);
+  function meta(){ try { if (typeof fbq === 'function') fbq.apply(null, arguments); } catch(e){} }
+  function ga(){ try { if (typeof gtag === 'function') gtag.apply(null, arguments); } catch(e){} }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[data-brochure]') : null;
+    if (!a) return;
+    var src = (a.getAttribute('data-brochure') || 'brochure').slice(0,40);
+    meta('trackCustom','DescargaBrochure',{content_name:'Brochure cortinas onduladas',content_category:'Cortinas onduladas',src:src,source_url:location.pathname});
+    ga('event','brochure_download',{event_category:'Brochure',event_label:'Cortinas onduladas: '+src,file_name:'faro33-cortinas-onda-perfecta.pdf',src:src});
+  }, true);
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+    if (!a) return;
+    var cta = window.__f33cta || a.getAttribute('data-ref') || 'wa';
+    meta('track','Lead',{value:1660,currency:'MXN',cta:cta,content_name:'Cortinas onduladas',content_category:'Cortinas onduladas',source_url:location.pathname});
+    ga('event','generate_lead',{event_category:'WhatsApp',event_label:'Cortinas onduladas: '+(a.getAttribute('data-ref')||'WhatsApp'),cta:cta});
+  }, true);
 })();
 </script>
 
 <script>
-/* Otros proyectos: shared component */
+/* Otros proyectos: mismo componente ALL/render; en móvil, fila deslizable. */
 (function(){
   var ALL = [
-    { id:'cortinas', tag:'Servicio · A medida', name:'Cortinas <em>onduladas</em>', img:'/assets/cortinas/sala-translucida-ancha.jpg', href:'/cortinas/' },
-    { id:'pedacito',   tag:'Recámara · 2025',      name:'Un <em>pedacito</em> de cielo',       img:'/assets/thumbs/pedacito-3-900.jpg',  href:'/un-pedacito-de-cielo/' },
-    { id:'rincon',     tag:'Casa completa · 2023–2024', name:'Un rincón <em>cerca del cielo</em>',  img:'/assets/thumbs/rincon-1-900.jpg', href:'/un-rincon-cerca-del-cielo/' },
-    { id:'colina',     tag:'Renovación · 2023–2024',    name:'Casa en <em>la colina</em>',          img:'/assets/thumbs/colina-2-sala-900.jpg',  href:'/casa-en-la-colina/' },
-    { id:'oshio',      tag:'Comercial · Ejemplo oct. 2026', name:'<em>OSHIO</em> · restaurante',  img:'/assets/thumbs/oshio-hero-900.jpg', href:'/caso-oshio/' },
-    { id:'quintas',    tag:'Casa completa · 2024', name:'Casa <em>Quintas</em>',               img:'/assets/thumbs/quintas-1-sala-900.jpg',      href:'/casa-quintas/' },
-    { id:'delicias',  tag:'Cocina · A medida',        name:'Rincón de <em>delicias</em>',              img:'/assets/thumbs/delicias-900.jpg', href:'/rincon-de-delicias/' },
-    { id:'oxford',     tag:'Cocina · A medida',         name:'Cocina <em>Oxford</em>',                   img:'/assets/thumbs/cocina-oxford-900.jpg', href:'/cocina-oxford/' },
-    { id:'cocinas',    tag:'Servicio · A medida',  name:'Cocinas',                              img:'/assets/thumbs/cocina-hero-900.jpg',              href:'/cocinas/' },
-    { id:'centros',    tag:'Servicio · A medida',  name:'Centros de <em>entretenimiento</em>', img:'/assets/thumbs/centro-warm-900.jpg', href:'/centros-de-entretenimiento/' }
+    { id:'cortinas', tag:'Servicio · A medida', name:'Cortinas onduladas', img:'/assets/cortinas/sala-translucida-ancha.jpg', href:'/cortinas/' },
+    { id:'pedacito', tag:'Recámara · 2025', name:'Un pedacito de cielo', img:'/assets/thumbs/pedacito-3-900.jpg', href:'/un-pedacito-de-cielo/' },
+    { id:'rincon', tag:'Casa completa · 2023–2024', name:'Un rincón cerca del cielo', img:'/assets/thumbs/rincon-1-900.jpg', href:'/un-rincon-cerca-del-cielo/' },
+    { id:'colina', tag:'Renovación · 2023–2024', name:'Casa en la colina', img:'/assets/thumbs/colina-2-sala-900.jpg', href:'/casa-en-la-colina/' },
+    { id:'oshio', tag:'Comercial · Ejemplo oct. 2026', name:'OSHIO · restaurante · Ejemplo', img:'/assets/thumbs/oshio-hero-900.jpg', href:'/caso-oshio/', w:675, h:900 },
+    { id:'quintas', tag:'Casa completa · 2024', name:'Casa Quintas', img:'/assets/thumbs/quintas-1-sala-900.jpg', href:'/casa-quintas/' },
+    { id:'delicias', tag:'Cocina · A medida', name:'Rincón de delicias', img:'/assets/thumbs/delicias-900.jpg', href:'/rincon-de-delicias/' },
+    { id:'oxford', tag:'Cocina · A medida', name:'Cocina Oxford', img:'/assets/thumbs/cocina-oxford-900.jpg', href:'/cocina-oxford/' },
+    { id:'cocinas', tag:'Servicio · A medida', name:'Cocinas', img:'/assets/thumbs/cocina-hero-900.jpg', href:'/cocinas/' },
+    { id:'centros', tag:'Servicio · A medida', name:'Centros de entretenimiento', img:'/assets/thumbs/centro-real-1-900.jpg', href:'/centros-de-entretenimiento/' }
   ];
-  function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-  function render(host){
-    var current = host.dataset.current || '';
-    var pool = ALL.filter(function(p){ return p.id !== current; });
-    var picks = shuffle(pool).slice(0, 3);
-    var html = '<div class="inner"><div class="section-head">' +
-      '<h2>Otros <em>proyectos</em> del estudio</h2></div>' +
-      '<div class="grid">' +
-      picks.map(function(p){
-        return '<a class="card" href="' + p.href + '">' +
-          '<div class="img" data-bg="background-image:url(\''+p.img+'\');background-image:image-set(url(\''+p.img.replace(/\.jpg$/,'.webp')+'\') type(\'image/webp\'), url(\''+p.img+'\') type(\'image/jpeg\'));" role="img" aria-label="' + p.name.replace(/<[^>]+>/g,'') + '"></div>' +
-          '<span class="tag">' + p.tag + '</span>' +
-          '<h3 class="name">' + p.name + '</h3>' +
-          '</a>';
-      }).join('') +
-      '</div></div>';
-    host.innerHTML = html;
+  function shuffle(a){
+    a = a.slice();
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
   }
-  function init(){ document.querySelectorAll('.related-projects').forEach(render); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  function render(host){
+    var current = host.getAttribute('data-current') || '';
+    var picks = shuffle(ALL.filter(function(p){ return p.id !== current; })).slice(0, 3);
+    var frag = document.createDocumentFragment();
+    picks.forEach(function(p){
+      var a = document.createElement('a');
+      a.href = p.href;
+      var pic = document.createElement('picture');
+      var webp = document.createElement('source');
+      webp.type = 'image/webp';
+      webp.srcset = p.img.replace(/\.jpg$/, '.webp');
+      var img = document.createElement('img');
+      img.src = p.img;
+      img.width = p.w || 900;
+      img.height = p.h || 675;
+      img.loading = 'lazy';
+      img.alt = '';
+      pic.appendChild(webp);
+      pic.appendChild(img);
+      var span = document.createElement('span');
+      span.textContent = p.name;
+      a.appendChild(pic);
+      a.appendChild(span);
+      frag.appendChild(a);
+    });
+    host.replaceChildren(frag);
+  }
+  document.querySelectorAll('[data-current]').forEach(render);
 })();
 </script>
 
