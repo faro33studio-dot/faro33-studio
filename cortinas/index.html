@@ -146,6 +146,7 @@ img,video{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 .sec.claro :focus-visible,.sec.faq :focus-visible,.otros :focus-visible{outline-color:var(--brass-700)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{position:fixed;top:8px;left:8px;z-index:210;display:flex;align-items:center;min-height:44px;padding:0 16px;background:var(--navy-800);color:#fff;transform:translateY(-160%)}
 .skip-link:focus{transform:none}
 #main,section[id]{scroll-margin-top:16px}
@@ -171,27 +172,33 @@ a{color:inherit;text-decoration:none}
 .sl img{width:100%;height:100%;object-fit:cover;display:block}
 .sl video{width:100%;height:100%;object-fit:cover;object-position:55% 50%;display:block}
 .sl .vid{position:absolute;left:10px;bottom:10px}
-.sl-ui{position:absolute;left:16px;top:0;width:calc(100% - 80px);height:var(--ph);pointer-events:none;z-index:2}
-.chip{position:absolute;left:10px;bottom:10px;background:rgba(10,27,54,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
+.sl-ui{position:absolute;left:16px;top:0;width:calc(100% - 48px);height:var(--ph);pointer-events:none;z-index:2}
+.chip{position:absolute;left:10px;bottom:10px;background:rgba(10,27,54,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
 .chip.top{top:10px;bottom:auto}
-.vid{position:absolute;left:10px;bottom:10px;background:rgba(10,27,54,.74);color:#fff;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-weight:600}
-.swipe{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;background:rgba(10,27,54,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:10px 14px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+figcaption.chip{margin:0}
+.vid{position:absolute;left:10px;bottom:10px;background:rgba(10,27,54,.82);color:#fff;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-weight:600}
+.swipe{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;background:rgba(10,27,54,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:10px 14px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
 .swipe .flecha{display:inline-block}
 .tira.pista .flecha{animation:flecha 1.1s ease-in-out infinite}
 @keyframes flecha{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 @media(max-width:899px){
-  .tira.pista .sl,.tira.pista .sl-ui{animation:asomo 1.6s cubic-bezier(.3,.7,.3,1) .9s 2 both}
+  .tira.pista .sl{animation:asomo 1.6s cubic-bezier(.3,.7,.3,1) .9s 2 both}
 }
 @keyframes asomo{0%,100%{transform:translateX(0)}45%{transform:translateX(-64px)}}
-.sl.fin{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px;background:var(--navy-900);border:1px solid rgba(244,239,229,.14)}
-.sl.fin p{font-family:var(--serif);font-size:28px;line-height:1.1;margin:0}
-.sl.fin em,h1 em,h2 em,.tag{color:var(--brass);font-style:italic}
+.precio{position:absolute;left:0;right:0;bottom:0;z-index:1;background:#0A1B36;color:#fff;padding:10px 12px 11px;font-size:15px;line-height:1.2;letter-spacing:.005em;font-weight:600}
+.tira > .sl:nth-of-type(2){display:flex;flex-direction:column;height:auto;min-height:var(--ph)}
+.tira > .sl:nth-of-type(2) picture{position:relative;flex:1 1 0;min-height:56px;overflow:hidden;order:1}
+.tira > .sl:nth-of-type(2) img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tira > .sl:nth-of-type(2) .precio{position:relative;left:auto;right:auto;bottom:auto;order:2;margin-top:0}
+.sl-cta{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid rgba(226,201,154,.65);border-radius:999px;background:rgba(10,27,54,.9);color:var(--linen-50);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .tira-pie{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,239,229,.72)}
 .desliza{color:var(--brass);font-weight:600}
+.cuenta{white-space:nowrap}
 
 .hero-txt{padding:12px 16px 0}
 h1{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
-.tag{font-family:var(--serif);font-size:17px;line-height:24px;margin:4px 0 0}
+h1 em{color:var(--brass);font-style:italic}
+.tag{font-family:var(--serif);font-size:17px;line-height:24px;margin:4px 0 0;color:var(--brass);font-style:italic}
 .trust{list-style:none;margin:12px 0 0;padding:8px 0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(244,239,229,.2);border-bottom:1px solid rgba(244,239,229,.2)}
 .trust li{font-size:10.5px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,239,229,.88);padding:0 6px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:28px}
 .trust li+li{border-left:1px solid rgba(244,239,229,.2)}
@@ -206,39 +213,63 @@ h1{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.08;lett
 .sec.claro{background:var(--linen-50);color:var(--navy-900)}
 .sec.claro em{color:var(--brass-700);font-style:italic}
 .sec.claro .eb{color:var(--brass-700)}
+.sec.claro .intro,.sec.claro .pliegue,.sec.claro .nota-onda{color:var(--stone-700)}
 .sec:not(.claro) h2 em{color:var(--brass);font-style:italic}
 .eb{font-family:var(--sans);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin:0 0 10px;font-weight:600}
 h2{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin:0 0 14px;text-wrap:balance}
 .intro{font-size:15.5px;line-height:1.55;margin:0;color:var(--stone-700)}
+.pliegue{font-size:15px;line-height:1.55;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--sand-300)}
+.pliegue b{font-family:var(--serif);font-weight:400;font-size:19px}
 .ondas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
-.ondas article{border:1px solid var(--sand-300);padding:12px;background:#fff}
-.ondas h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0 0 6px}
+.ondas article{border:1px solid var(--sand-300);padding:12px;background:#fff;color:var(--navy-900);border-radius:4px}
+.ondas h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0 0 8px}
 .ondas svg{display:block;width:100%;height:auto}
-.ondas p{font-size:13px;line-height:1.45;color:var(--stone-700);margin:6px 0 0}
-.nota-onda{font-size:13.5px;color:var(--stone-700);margin:10px 0 0;font-style:italic}
-.telas{list-style:none;padding:0;margin:20px 0 0}
-.telas li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--sand-300)}
-.telas b{display:block;font-family:var(--serif);font-weight:400;font-size:19px}
-.telas li span:not(.sw){font-size:13.5px;line-height:1.4;color:var(--stone-700)}
-.sw{flex:none;width:52px;height:52px;border-radius:3px}
+.ondas p{font-size:13px;line-height:1.45;color:var(--stone-700);margin:8px 0 0}
+.nota-onda{font-size:13.5px;color:rgba(244,239,229,.88);margin:14px 0 0;font-style:italic}
+
+/* telas */
+.telas-grid{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.telas-grid li{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--sand-300);border-radius:4px;padding:10px 9px;min-width:0}
+.telas-grid b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.1}
+.telas-grid li span:not(.sw){font-size:12px;line-height:1.35;color:var(--stone-700)}
+.sw{flex:none;width:100%;height:40px;border-radius:3px;border:1px solid rgba(19,48,92,.16)}
 .sw.blackout{background:repeating-linear-gradient(90deg,#fff0 0 6px,#ffffff10 11px,#0003 18px),#0a1830}
 .sw.semi{background:repeating-linear-gradient(90deg,#fff0 0 6px,#ffffff20 11px,#0002 18px),linear-gradient(100deg,#b3a78f,#8a7d68)}
-.sw.sheer{background:repeating-linear-gradient(90deg,#fff0 0 6px,#fff7 11px,#8a7d6818 18px),linear-gradient(100deg,#faf6ee,#e9dfcd);border:1px solid #e0d6c2}
+.sw.sheer{background:repeating-linear-gradient(90deg,#fff0 0 6px,#fff7 11px,#8a7d6818 18px),linear-gradient(100deg,#faf6ee,#e9dfcd)}
+.telas-foto{margin:14px 0 0}
+.telas-foto img{width:100%;height:170px;object-fit:cover;border-radius:4px;background:var(--linen-100)}
+.telas-foto figcaption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-700);padding-top:7px}
+.gal-2 figcaption{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);padding-top:7px}
 
-.doble{display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center}
-.doble figure{margin:0;position:relative;width:128px}
-.doble video{width:128px;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:6px;display:block;background:var(--navy-900)}
+/* doble cortina */
+.doble{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start}
+.doble figure{margin:0;position:relative;width:132px}
+.doble video{width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;border-radius:6px;display:block;background:var(--navy-900)}
 .doble .vid{bottom:8px;left:8px}
 .h2s{font-size:25px;margin-bottom:10px}
-.doble p:not(.eb){font-size:14.5px;line-height:1.5;color:rgba(244,239,229,.85);margin:0}
-
+.doble p:not(.eb){font-size:14.5px;line-height:1.5;color:rgba(244,239,229,.88);margin:0}
+.rails{margin-top:20px;border-top:1px solid rgba(226,201,154,.4);border-bottom:1px solid rgba(226,201,154,.4)}
+.rails summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--linen-50);padding:6px 0}
+.rails summary::-webkit-details-marker{display:none}
+.rails summary::after{content:"+";font-family:var(--serif);font-size:24px;color:var(--brass);font-weight:400;line-height:1}
+.rails[open] summary::after{content:"–"}
+.rails .diag{margin:4px 0 16px;background:var(--linen-50)}
 .diag{margin:6px 0 0;padding:8px;border:1px solid var(--sand-300);background:var(--linen-50)}
 .diag svg{display:block;width:100%;height:auto}
+.diag figcaption,.rails p{font-size:12.5px;line-height:1.5;color:var(--stone-700);margin:6px 2px 0}
+
+/* medidas */
 .pasos{list-style:none;padding:0;margin:12px 0 0}
 .pasos li{padding:10px 0;border-top:1px solid var(--sand-300);display:flex;flex-direction:column;gap:2px}
 .pasos b{font-family:var(--serif);font-weight:400;font-size:19px}
 .pasos span{font-size:14px;line-height:1.45;color:var(--stone-700)}
 
+/* obra real */
+.gal-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.gal-2 figure{margin:0;min-width:0}
+.gal-2 img{width:100%;height:170px;object-fit:cover;border-radius:4px;background:var(--navy-900)}
+
+/* faq */
 .faq{background:var(--linen-100);color:var(--navy-900)}
 .faq h2 em{color:var(--brass-700);font-style:italic}
 .sec.faq h2 em{color:var(--brass-700)}
@@ -250,6 +281,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;marg
 .faq-list details[open] summary::after{content:"–"}
 .faq-list p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--stone-700)}
 
+/* cierre */
 .cierre h2{margin-bottom:12px}
 .cierre p{font-size:15px;line-height:1.55;color:rgba(244,239,229,.85);margin:0}
 .bro-box{margin-top:24px;padding-top:16px;border-top:1px solid rgba(226,201,154,.35)}
@@ -282,21 +314,23 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
 
 @media(min-width:900px){
   .top,.hero,.sec,.otros,footer{padding-inline:max(24px,calc((100% - 1240px)/2))}
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:28px;align-items:center;padding-top:24px;padding-bottom:28px}
-  .tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;overflow:visible}
-  .sl{width:auto;height:150px}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:28px;align-items:center;padding-top:24px;padding-bottom:24px}
+  .tira{padding:0;scroll-padding-left:0}
+  .sl{flex:0 0 min(330px,46%);height:240px}
+  .tira > .sl:nth-of-type(2){min-height:240px}
   .sl-ui{display:none}
-  .sl.fin{gap:6px;padding:8px;text-align:center}
-  .sl.fin p{font-size:19px}
-  .sl.fin .cta{font-size:10px;letter-spacing:.06em;margin-top:0;min-height:44px}
-  .sl.fin .cta svg{display:none}
+  .sl.fin{display:none}
   .chip{max-width:calc(100% - 20px)}
-  .swipe,.tira-pie{display:none}
+  .tira-pie{padding:0;height:32px}
   .hero-txt{padding:0}
   h1{font-size:clamp(30px,3.2vw,48px)}
   .doble{grid-template-columns:180px 1fr;gap:28px}
   .doble figure,.doble video{width:180px}
   .ondas{grid-template-columns:1fr 1fr;gap:16px}
+  .telas-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+  .telas-foto img{height:280px}
+  .gal-2{grid-template-columns:1fr 1fr;gap:16px}
+  .gal-2 img{height:280px}
   .otros{padding-top:44px;padding-bottom:36px}
   .otros-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible;padding:0}
   .otros-row a{flex:none;font-size:17px}
@@ -323,19 +357,13 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
 <main id="main">
   <section class="hero" aria-label="Cortinas onduladas en Culiacán">
     <div class="tira pista" tabindex="0" role="region" aria-label="Fotos y video de obra real, desliza para ver más">
-<figure class="sl"><video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/sala-onda-luz-poster.webp" width="720" height="404" aria-label="Video de obra real: la cámara avanza hacia cortinas traslúcidas de piso a techo en una sala con ventanal"><source src="/assets/cortinas/sala-onda-luz.mp4" type="video/mp4"></video><span aria-hidden="true"><span class="chip top">Obra real · Traslúcida</span><span class="vid">▶ video</span><span class="swipe">Desliza · obra real <span class="flecha">→</span></span></span></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-beige-720.webp 720w, /assets/cortinas/sala-semi-beige.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/sala-semi-beige.jpg" srcset="/assets/cortinas/sala-semi-beige-720.jpg 720w, /assets/cortinas/sala-semi-beige.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Sala con cortina ondulada semitraslúcida de piso a techo frente a la ventana, sillones claros y lámpara"></picture><figcaption class="chip">Obra real · Semitraslúcida</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/recamara-semi-rosa-720.webp 720w, /assets/cortinas/recamara-semi-rosa.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/recamara-semi-rosa.jpg" srcset="/assets/cortinas/recamara-semi-rosa-720.jpg 720w, /assets/cortinas/recamara-semi-rosa.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Recámara con cortina ondulada semitraslúcida de muro a muro, de piso a techo"></picture><figcaption class="chip">Obra real · Semitraslúcida</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-ventana-720.webp 720w, /assets/cortinas/sala-semi-ventana.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/sala-semi-ventana.jpg" srcset="/assets/cortinas/sala-semi-ventana-720.jpg 720w, /assets/cortinas/sala-semi-ventana.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 50%" alt="Cortina ondulada semitraslúcida que matiza la luz de una ventana doble en una sala"></picture><figcaption class="chip">Obra real · Semitraslúcida</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-gris-opaca-720.webp 720w, /assets/cortinas/sala-gris-opaca.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/sala-gris-opaca.jpg" srcset="/assets/cortinas/sala-gris-opaca-720.jpg 720w, /assets/cortinas/sala-gris-opaca.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 40%" alt="Sala con cortina ondulada gris de tela black out en dos muros, de piso a techo"></picture><figcaption class="chip">Obra real · Black out</figcaption></figure>
-<figure class="sl"><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" width="576" height="1024" loading="lazy" style="object-position:50% 38%" alt="Recámara con doble cortina: traslúcida junto a la ventana y black out al frente"><figcaption class="chip">Doble cortina</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/ventanal-muro-piedra.webp 1200w"><img src="/assets/cortinas/ventanal-muro-piedra.jpg" srcset="/assets/cortinas/ventanal-muro-piedra.jpg 1200w" width="1200" height="1600" loading="lazy" style="object-position:50% 45%" alt="Cortina traslúcida en un ventanal junto a un muro de piedra, de piso a techo"></picture><figcaption class="chip">Muro a muro</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-translucida-ancha-720.webp 720w, /assets/cortinas/sala-translucida-ancha.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/sala-translucida-ancha.jpg" srcset="/assets/cortinas/sala-translucida-ancha-720.jpg 720w, /assets/cortinas/sala-translucida-ancha.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Cortina traslúcida de muro a muro en una sala con comedor"></picture><figcaption class="chip">Piso a techo</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/ventanal-vertical-sillones-720.webp 720w, /assets/cortinas/ventanal-vertical-sillones.webp 1600w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/ventanal-vertical-sillones.jpg" srcset="/assets/cortinas/ventanal-vertical-sillones-720.jpg 720w, /assets/cortinas/ventanal-vertical-sillones.jpg 1600w" sizes="(max-width:899px) 88vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:45% 45%" alt="Cortina traslúcida detrás de los sillones, en un ventanal de esquina"></picture><figcaption class="chip">Traslúcida · ventanal</figcaption></figure>
-<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/tela-semi-detalle-720.webp 720w, /assets/cortinas/tela-semi-detalle.webp 1500w" sizes="(max-width:899px) 88vw, 600px"><img src="/assets/cortinas/tela-semi-detalle.jpg" srcset="/assets/cortinas/tela-semi-detalle-720.jpg 720w, /assets/cortinas/tela-semi-detalle.jpg 1500w" sizes="(max-width:899px) 88vw, 600px" width="1500" height="1125" loading="lazy" style="object-position:50% 50%" alt="Detalle de la tela semitraslúcida a contraluz: matiza la luz sin perder la vista"></picture><figcaption class="chip">Tela semitraslúcida</figcaption></figure>
-<div class="sl fin"><p>¿Unas así para <em>tu casa</em>?</p><a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Vi%20las%20fotos%20de%20obra%20real%20y%20quiero%20unas%20as%C3%AD.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." data-ref="cortinas-tira" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a></div>
+<figure class="sl"><video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/sala-onda-luz-poster.webp" width="720" height="404" aria-label="Video de obra real: la cámara avanza hacia cortinas traslúcidas de piso a techo en una sala con ventanal"><source src="/assets/cortinas/sala-onda-luz.mp4" type="video/mp4"></video><figcaption class="sr-only">Video de obra real: cortinas traslúcidas de piso a techo en una sala con ventanal.</figcaption><span aria-hidden="true"><span class="chip top">Obra real · Traslúcida</span><span class="vid">▶ video</span><span class="swipe">Desliza · obra real <span class="flecha">→</span></span></span></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-beige-720.webp 720w, /assets/cortinas/sala-semi-beige.webp 1600w" sizes="(max-width:899px) 88vw, 330px"><img src="/assets/cortinas/sala-semi-beige.jpg" srcset="/assets/cortinas/sala-semi-beige-720.jpg 720w, /assets/cortinas/sala-semi-beige.jpg 1600w" sizes="(max-width:899px) 88vw, 330px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Sala con cortina ondulada semitraslúcida de piso a techo frente a la ventana, sillones claros y lámpara"></picture><div class="precio">Nunca han estado tan económicas, con hasta 40 % de reducción del precio en los últimos 5 años.</div><!-- CONFIRMAR: fuente del 40 % --><figcaption class="chip top">Obra real · Semitraslúcida</figcaption></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-gris-opaca-720.webp 720w, /assets/cortinas/sala-gris-opaca.webp 1600w" sizes="(max-width:899px) 88vw, 330px"><img src="/assets/cortinas/sala-gris-opaca.jpg" srcset="/assets/cortinas/sala-gris-opaca-720.jpg 720w, /assets/cortinas/sala-gris-opaca.jpg 1600w" sizes="(max-width:899px) 88vw, 330px" width="1600" height="1200" loading="lazy" style="object-position:50% 40%" alt="Sala con cortina ondulada gris de tela black out en dos muros, de piso a techo"></picture><figcaption class="chip">Obra real · Black out</figcaption></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/sala-translucida-ancha-720.webp 720w, /assets/cortinas/sala-translucida-ancha.webp 1600w" sizes="(max-width:899px) 88vw, 330px"><img src="/assets/cortinas/sala-translucida-ancha.jpg" srcset="/assets/cortinas/sala-translucida-ancha-720.jpg 720w, /assets/cortinas/sala-translucida-ancha.jpg 1600w" sizes="(max-width:899px) 88vw, 330px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Cortina traslúcida de muro a muro en una sala con comedor"></picture><figcaption class="chip">Obra real · Traslúcida</figcaption></figure>
+<figure class="sl"><picture><source type="image/webp" srcset="/assets/cortinas/ventanal-muro-piedra.webp 1200w"><img src="/assets/cortinas/ventanal-muro-piedra.jpg" srcset="/assets/cortinas/ventanal-muro-piedra.jpg 1200w" width="1200" height="1600" loading="lazy" style="object-position:50% 45%" alt="Cortina traslúcida en un ventanal junto a un muro de piedra, de piso a techo"></picture><figcaption class="chip top">Obra real · Traslúcida</figcaption><a class="sl-cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Vi%20las%20fotos%20de%20obra%20real%20y%20quiero%20unas%20as%C3%AD.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." data-ref="cortinas-tira" target="_blank" rel="noopener" aria-label="Cotizar por WhatsApp las cortinas de la foto">Cotizar <span aria-hidden="true">→</span></a></figure>
     </div>
-    <div class="tira-pie"><span class="desliza">Desliza <span aria-hidden="true">→</span></span><span class="cuenta">1 / 10 · obra real</span></div>
+    <div class="tira-pie"><span class="desliza">Desliza <span aria-hidden="true">→</span></span><span class="cuenta" aria-live="polite">1 / 5 · obra real</span></div>
     <div class="hero-txt">
       <!-- CONFIRMAR: pieza exacta del anuncio. Versión sin el dato: la diapositiva 1 es el video sala-onda-luz. -->
       <h1>Cortinas onduladas <em>de piso a techo</em>, en Culiacán.</h1>
@@ -347,47 +375,94 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
     </div>
   </section>
 
-  <section class="sec claro" id="onda" aria-labelledby="onda-titulo">
-    <p class="eb">Onda y tela</p>
-    <h2 id="onda-titulo">Elige la onda <em>y la luz.</em></h2>
-    <p class="intro">Riel de techo, tela hasta el piso y de muro a muro. El pliegue se mantiene igual abierta o cerrada.</p>
+  <section class="sec claro" id="sistema" aria-labelledby="sistema-titulo">
+    <p class="eb">01 · El sistema</p>
+    <h2 id="sistema-titulo">De piso a techo, <em>de muro a muro.</em></h2>
+    <p class="intro">La cortina se instala en un riel de techo y cae hasta el piso. En un ventanal, la ventana desaparece detrás de un plano continuo de tela y tu espacio se percibe más alto y amplio.</p>
+    <p class="pliegue"><b>Pliegue uniforme.</b> La onda se conserva igual con la cortina abierta o cerrada.</p>
+  </section>
+
+  <section class="sec" id="onda" aria-labelledby="onda-titulo">
+    <p class="eb">02 · Dos ondas, dos presencias</p>
+    <h2 id="onda-titulo">Onda perfecta y <em>Onda 120.</em></h2>
     <div class="ondas">
-      <article><h3>Onda perfecta</h3><svg viewBox="0 0 320 88" role="img" aria-label="Perfil con ondas pequeñas y regulares" fill="none"><path d="M6 44H314" stroke="#d8cdb7" stroke-dasharray="4 5"/><path d="M8 44c10-22 28-22 38 0s28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0" stroke="#B8924A" stroke-width="3" stroke-linecap="round"/></svg><p>Pliegue continuo, sobrio y regular.</p></article>
-      <article><h3>Onda 120</h3><svg viewBox="0 0 320 88" role="img" aria-label="Perfil con ondas más grandes y profundas" fill="none"><path d="M6 44H314" stroke="#d8cdb7" stroke-dasharray="4 5"/><path d="M8 44c21-45 55-45 76 0s55 45 76 0 55-45 76 0 55 45 76 0" stroke="#B8924A" stroke-width="3" stroke-linecap="round"/></svg><p>Más profunda: ondas más grandes, más tela y un poco más de espacio.</p></article>
+      <article><h3>Onda perfecta</h3><svg viewBox="0 0 320 88" role="img" aria-labelledby="onda-perfecta-t" fill="none"><title id="onda-perfecta-t">Onda perfecta: El pliegue continuo, sobrio y regular.</title><path d="M6 44H314" stroke="#d8cdb7" stroke-dasharray="4 5"/><path d="M8 44c10-22 28-22 38 0s28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0 28-22 38 0 28 22 38 0" stroke="#B8924A" stroke-width="3" stroke-linecap="round"/></svg><p>El pliegue continuo, sobrio y regular.</p></article>
+      <article><h3>Onda 120</h3><svg viewBox="0 0 320 88" role="img" aria-labelledby="onda-120-t" fill="none"><title id="onda-120-t">Onda 120: Es más profunda que la Onda perfecta. Sus ondas son más grandes, así que lleva más tela y necesita un poco más de espacio.</title><path d="M6 44H314" stroke="#d8cdb7" stroke-dasharray="4 5"/><path d="M8 44c21-45 55-45 76 0s55 45 76 0 55-45 76 0 55 45 76 0" stroke="#B8924A" stroke-width="3" stroke-linecap="round"/></svg><p>Es más profunda que la Onda perfecta. Sus ondas son más grandes, así que lleva más tela y necesita un poco más de espacio.</p></article>
     </div>
     <p class="nota-onda">¿Cuál va en tu espacio? Te lo confirmamos al medir.</p>
-    <ul class="telas">
-      <li><span class="sw blackout" aria-hidden="true"></span><div><b>Black out</b><span>Bloquea la luz y la vista desde fuera. Recámaras, salas de TV, consultorios.</span></div></li>
-      <li><span class="sw semi" aria-hidden="true"></span><div><b>Semitraslúcida</b><span>Matiza la luz y da privacidad de día. Salas, comedores, oficinas.</span></div></li>
-      <li><span class="sw sheer" aria-hidden="true"></span><div><b>Traslúcida</b><span>Deja pasar la claridad y suaviza la vista. Ventanales y estancias.</span></div></li>
+  </section>
+
+  <section class="sec claro" id="telas" aria-labelledby="telas-titulo">
+    <p class="eb">03 · Tipos de tela</p>
+    <h2 id="telas-titulo">Tú decides <em>cuánta luz entra.</em></h2>
+    <p class="intro">Tres muestras ilustrativas de cada nivel de luz.</p>
+    <ul class="telas-grid">
+      <li><span class="sw blackout" aria-hidden="true"></span><div><b>Black out</b><span>Bloquea la luz exterior y la vista desde fuera. Para recámaras, salas de TV y consultorios.</span></div></li>
+      <li><span class="sw semi" aria-hidden="true"></span><div><b>Semitraslúcida</b><span>Matiza la luz y te da privacidad de día sin oscurecer. Para salas, comedores y oficinas.</span></div></li>
+      <li><span class="sw sheer" aria-hidden="true"></span><div><b>Traslúcida</b><span>Deja pasar la claridad del día y suaviza la vista. Para ventanales, estancias y espacios con jardín.</span></div></li>
     </ul>
+    <figure class="telas-foto"><picture><source type="image/webp" srcset="/assets/cortinas/tela-semi-detalle-720.webp 720w, /assets/cortinas/tela-semi-detalle.webp 1500w" sizes="(max-width:899px) 100vw, 900px"><img src="/assets/cortinas/tela-semi-detalle.jpg" srcset="/assets/cortinas/tela-semi-detalle-720.jpg 720w, /assets/cortinas/tela-semi-detalle.jpg 1500w" sizes="(max-width:899px) 100vw, 900px" width="1500" height="1125" loading="lazy" alt="Detalle de la tela semitraslúcida a contraluz: matiza la luz sin perder la vista"></picture><figcaption>Obra real · Semitraslúcida</figcaption></figure>
   </section>
 
   <section class="sec" id="doble" aria-labelledby="doble-titulo">
     <div class="doble">
-      <figure><video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/recamara-jalon-poster.jpg" width="576" height="1024" aria-label="Una mujer corre la cortina traslúcida con el cordón y el pliegue se mantiene uniforme"><source src="/assets/cortinas/recamara-jalon.mp4" type="video/mp4"></video><span class="vid" aria-hidden="true">▶</span></figure>
-      <div><p class="eb">Doble cortina</p><h2 class="h2s" id="doble-titulo">Luz de día, <em>oscuridad de noche.</em></h2><p>Dos rieles en el mismo muro: la traslúcida junto a la ventana y el black out al frente, para la noche.</p></div>
+      <figure><video muted loop playsinline preload="none" data-autoplay poster="/assets/cortinas/recamara-doble-cortina-poster.jpg" width="576" height="1024" aria-label="Video de obra real: recámara con cortina traslúcida junto a la ventana y black out gris al frente"><source src="/assets/cortinas/recamara-doble-cortina.mp4" type="video/mp4"></video><span class="vid" aria-hidden="true">▶</span></figure>
+      <div><p class="eb">04 · Doble cortina</p><h2 class="h2s" id="doble-titulo">Luz de día, <em>oscuridad de noche.</em></h2><p>Dos rieles en el mismo muro. La traslúcida va atrás, junto a la ventana, para darte privacidad con luz natural. El black out va al frente y lo corres de noche.</p></div>
     </div>
+    <details class="rails">
+      <summary>Ver cómo se colocan los rieles</summary>
+      <figure class="diag">
+        <svg viewBox="0 0 360 210" role="img" aria-labelledby="rieles-t" aria-describedby="rieles-d">
+          <title id="rieles-t">Esquema de dos rieles: traslúcido junto a la ventana y black out al interior</title>
+          <desc id="rieles-d">Vista de canto: al fondo la ventana; junto a ella corre el riel de la cortina traslúcida y, hacia el interior, el riel de la cortina black out.</desc>
+          <rect x="20" y="24" width="320" height="162" rx="3" fill="#f4efe5" stroke="#c9bca1"/>
+          <rect x="54" y="56" width="92" height="104" fill="#dce8ec" stroke="#13305C" stroke-width="2"/>
+          <path d="M54 108h92M100 56v104" stroke="#13305C" stroke-width="1" opacity=".5"/>
+          <path d="M146 38h188" stroke="#13305C" stroke-width="2"/>
+          <path d="M28 100h304" stroke="#856628" stroke-width="3"/>
+          <path d="M28 140h304" stroke="#0A1B36" stroke-width="3"/>
+          <path d="M42 52q9 12 0 24t0 24 0 24" fill="none" stroke="#B8924A" stroke-width="2.5"/>
+          <path d="M150 52q9 12 0 24t0 24 0 24" fill="none" stroke="#B8924A" stroke-width="2.5"/>
+          <path d="M330 60q-11 16 0 32t0 32 0 32" fill="none" stroke="#0A1B36" stroke-width="3"/>
+          <g fill="currentColor" font-family="-apple-system,Arial,sans-serif" font-size="12">
+            <text x="62" y="48">Ventana</text>
+            <text x="196" y="34">Riel traslúcido</text>
+            <text x="196" y="96">Riel black out</text>
+            <text x="62" y="202">Interior</text>
+            <text x="252" y="160">Black out al frente</text>
+          </g>
+        </svg>
+        <figcaption>La traslúcida queda junto a la ventana; el black out, al frente, hacia el interior.</figcaption>
+      </figure>
+    </details>
   </section>
 
   <section class="sec claro" id="medir" aria-labelledby="medir-titulo">
-    <p class="eb">Cómo se mide</p>
+    <p class="eb">05 · Cómo se mide</p>
     <h2 id="medir-titulo">Se mide el muro, <em>no la ventana.</em></h2>
     <figure class="diag"><svg viewBox="0 0 420 300" role="img" aria-label="Diagrama: la cota A va de muro a muro y la cota B del techo al piso terminado; la ventana punteada queda dentro" style="color:#13305C">
 <g fill="none" stroke="currentColor"><rect x="24" y="66" width="274" height="186" fill="#f4efe5"/><path d="M24 54V31m274 0v23M24 40h274m-266-4-8 4 8 4m258-8 8 4-8 4"/><path d="M308 66h24m-24 186h24M324 66v186m-4-178 4-8 4 8m-8 170 4 8 4-8"/><path d="M35 84h252" stroke-width="2"/><rect x="91" y="121" width="140" height="85" stroke-dasharray="5 5"/><path d="M161 121v85" stroke-dasharray="5 5"/></g>
 <path d="M41 99q10-14 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#aa823b" stroke-width="2"/>
 <g fill="currentColor" font-size="17" font-family="-apple-system,Arial,sans-serif"><text x="161" y="23" text-anchor="middle">A · Ancho de muro a muro</text><text x="24" y="62">Techo</text><text x="24" y="276">Piso</text><text x="345" y="129"><tspan font-weight="700">B · Alto</tspan><tspan x="345" dy="23">de techo</tspan><tspan x="345" dy="23">a piso</tspan></text></g></svg></figure>
     <ol class="pasos">
-      <li><b>A · Ancho</b><span>El muro completo, de extremo a extremo. Si no termina en esquina, agrega 15 cm por lado.</span></li>
-      <li><b>B · Alto</b><span>Del techo al piso terminado, en tres puntos (izquierda, centro, derecha). Usa la menor.</span></li>
-      <li><b>Envíalas</b><span>Te damos un precio estimado. Antes de fabricar, medimos en tu espacio.</span></li>
+      <li><b>Ancho (A)</b><span>Mide el muro completo de extremo a extremo, aunque la ventana sea más chica. Si el muro no termina en esquina, agrega 15 cm por lado.</span></li>
+      <li><b>Alto (B)</b><span>Mide del techo al piso terminado en tres puntos: a la izquierda, al centro y a la derecha. Usa la medida menor.</span></li>
+      <li><b>Envíanos tus medidas</b><span>Con ellas te damos un precio estimado. Antes de fabricar, hacemos la medición final en tu espacio.</span></li>
     </ol>
     <a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Mis%20medidas%20de%20muro%3A%20ancho%20___%20m%2C%20alto%20___%20m.%20Tela%3A%20%28trasl%C3%BAcida%20%2F%20semitrasl%C3%BAcida%20%2F%20black%20out%29." data-ref="cortinas-medidas" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Enviar mis medidas</a>
   </section>
 
+  <section class="sec" id="obra" aria-labelledby="obra-titulo">
+    <h2 id="obra-titulo">Obra <em>real.</em></h2>
+    <div class="gal-2">
+      <figure><picture><source type="image/webp" srcset="/assets/cortinas/recamara-semi-rosa-720.webp 720w, /assets/cortinas/recamara-semi-rosa.webp 1600w" sizes="(max-width:899px) 46vw, 600px"><img src="/assets/cortinas/recamara-semi-rosa.jpg" srcset="/assets/cortinas/recamara-semi-rosa-720.jpg 720w, /assets/cortinas/recamara-semi-rosa.jpg 1600w" sizes="(max-width:899px) 46vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 45%" alt="Recámara con cortina ondulada semitraslúcida de muro a muro, de piso a techo"></picture><figcaption>Obra real · Semitraslúcida</figcaption></figure>
+      <figure><picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-ventana-720.webp 720w, /assets/cortinas/sala-semi-ventana.webp 1600w" sizes="(max-width:899px) 46vw, 600px"><img src="/assets/cortinas/sala-semi-ventana.jpg" srcset="/assets/cortinas/sala-semi-ventana-720.jpg 720w, /assets/cortinas/sala-semi-ventana.jpg 1600w" sizes="(max-width:899px) 46vw, 600px" width="1600" height="1200" loading="lazy" style="object-position:50% 50%" alt="Cortina ondulada semitraslúcida que matiza la luz de una ventana doble en una sala"></picture><figcaption>Obra real · Semitraslúcida</figcaption></figure>
+    </div>
+  </section>
+
   <section class="sec faq" id="faq" aria-labelledby="faq-titulo">
     <h2 id="faq-titulo">Preguntas <em>frecuentes</em></h2>
-    <div class="faq-list"><details open><summary>¿Dónde se instala el riel?</summary><p>El riel se instala en el techo y la cortina cae hasta el piso terminado.</p></details>
+    <div class="faq-list"><details><summary>¿Dónde se instala el riel?</summary><p>El riel se instala en el techo y la cortina cae hasta el piso terminado.</p></details>
 <details><summary>¿Puedo combinar una traslúcida con un black out?</summary><p>Sí. Instalamos dos rieles en el mismo muro. La traslúcida queda junto a la ventana y el black out va al frente.</p></details>
 <details><summary>¿Qué tipos de tela puedo elegir?</summary><p>Puedes elegir black out para bloquear la luz exterior, semitraslúcida para matizarla y tener privacidad de día, o traslúcida para dejar pasar la claridad.</p></details>
 <details><summary>¿Mido el muro o solo la ventana?</summary><p>Mide el ancho del muro completo y el alto del techo al piso terminado. Toma el alto en tres puntos y usa la medida menor.</p></details>
@@ -398,11 +473,10 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
   <section class="sec cierre" id="contacto" aria-labelledby="contacto-titulo">
     <h2 id="contacto-titulo">Cotiza tus <em>cortinas onduladas.</em></h2>
     <p>Mándanos las medidas de tu muro y la tela que te late. Respondemos en un día hábil.</p>
-    <!-- CONFIRMAR: banda «Su precio bajó 40 % en los últimos 5 años» (dato del dueño sin verificar). Si se confirma, va aquí como una línea serif en latón sobre el CTA. Versión sin el dato: no se publica. -->
     <a class="cta cortinas-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20%C2%BFMe%20ayudan%20a%20cotizar%3F" data-ref="cortinas-cierre" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a>
     <div class="bro-box" id="brochure">
       <!-- CONFIRMAR: el brochure solo habla de Onda perfecta. Hasta actualizarlo, el texto dice «Brochure en PDF» sin prometer Onda 120. -->
-      <p><b>Brochure en PDF</b> · 6 páginas, 1 MB. Para compartirlo con quien decide contigo.</p>
+      <p><b>Brochure en PDF</b> · Para compartirlo con quien decide contigo.</p>
       <div class="bro-acc"><a class="bro" data-brochure="cortinas-brochure" href="/assets/brochure/faro33-cortinas-onda-perfecta.pdf" download="Faro33-Cortinas-Onda-Perfecta.pdf" type="application/pdf">Descargar brochure ↓</a><a class="bro-wa" href="https://wa.me/526675402559?text=Hola%2C%20me%20interesan%20las%20cortinas%20onduladas%20%28Onda%20perfecta%20%2F%20Onda%20120%29.%20Ya%20revis%C3%A9%20el%20brochure%20y%20quiero%20cotizar." data-ref="cortinas-brochure" target="_blank" rel="noopener">¿Ya lo viste? Cotiza →</a></div>
     </div>
     <p class="fine">Faro 33 Studio · Blv. Pedro María Anaya 1142-E, Col. Chapultepec, 80040 Culiacán · Lun–Vie 10:00–17:00 · Sáb 10:00–14:00</p>
@@ -429,7 +503,7 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
 </a>
 
 <script>
-/* Tira: contador, fin del asomo y eventos de galería (una vez por visita). */
+/* Tira: contador derivado de la diapositiva visible, fin del asomo y eventos de galería (una vez por visita). */
 (function(){
   var tira = document.querySelector('.tira');
   if (!tira) return;
@@ -437,18 +511,35 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
   ['pointerdown','touchstart','wheel','scroll'].forEach(function(ev){
     tira.addEventListener(ev, stop, {once:true, passive:true});
   });
-  if (!('IntersectionObserver' in window)) return;
-  var slides = [].slice.call(tira.querySelectorAll('.sl:not(.fin)'));
-  var fin = tira.querySelector('.sl.fin');
+  var slides = [].slice.call(tira.querySelectorAll('.sl'));
   var count = document.querySelector('.tira-pie .cuenta');
+  var base = slides.length ? slides[0].offsetLeft : 0;
+  function updateCount(){
+    if (!count || !slides.length) return;
+    var x = tira.scrollLeft + 8;
+    var index = 0;
+    var max = tira.scrollWidth - tira.clientWidth;
+    if (max > 0 && tira.scrollLeft >= max - 2) {
+      index = slides.length - 1;
+    } else {
+      slides.forEach(function(slide, i){
+        if (slide.offsetLeft - base <= x) index = i;
+      });
+    }
+    count.textContent = (index + 1) + ' / ' + slides.length + ' · obra real';
+  }
+  updateCount();
+  tira.addEventListener('scroll', updateCount, {passive:true});
+  window.addEventListener('resize', updateCount);
+  if (!('IntersectionObserver' in window)) return;
   var seen = {};
   var mobile = window.matchMedia && matchMedia('(max-width:899px)').matches;
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(entry){
       if (entry.intersectionRatio < .6) return;
       var i = slides.indexOf(entry.target);
-      if (i > -1 && count) count.textContent = (i + 1) + ' / ' + slides.length + ' · obra real';
-      var foto = i === 1 ? 2 : (entry.target === fin ? 7 : 0);
+      if (i < 0) return;
+      var foto = i === 1 ? 2 : (i === 4 ? 5 : 0);
       if (!foto || !mobile || seen[foto]) return;
       seen[foto] = true;
       if (typeof fbq === 'function') { try { fbq('trackCustom','GaleriaCortinas',{foto:foto}); } catch(e){} }
@@ -456,7 +547,6 @@ html body .wa-fab.wa-fab.on{transition:opacity .35s var(--ease-out,cubic-bezier(
     });
   }, {root: tira, threshold: .6});
   slides.forEach(function(slide){ io.observe(slide); });
-  if (fin) io.observe(fin);
 })();
 </script>
 
