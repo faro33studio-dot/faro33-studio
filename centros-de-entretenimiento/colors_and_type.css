@@ -6,70 +6,80 @@
 /* --- Bodoni MT (provided weights) -------------------------------------- */
 @font-face {
   font-family: "Bodoni MT";
-  src: url("fonts/BOD_R.TTF") format("truetype");
+  src: url("fonts/BOD_R.woff2") format("woff2"),
+       url("fonts/BOD_R.TTF") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT";
-  src: url("fonts/BOD_I.TTF") format("truetype");
+  src: url("fonts/BOD_I.woff2") format("woff2"),
+       url("fonts/BOD_I.TTF") format("truetype");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT";
-  src: url("fonts/BOD_B.TTF") format("truetype");
+  src: url("fonts/BOD_B.woff2") format("woff2"),
+       url("fonts/BOD_B.TTF") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT";
-  src: url("fonts/BOD_BI.TTF") format("truetype");
+  src: url("fonts/BOD_BI.woff2") format("woff2"),
+       url("fonts/BOD_BI.TTF") format("truetype");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT Condensed";
-  src: url("fonts/BOD_CR.TTF") format("truetype");
+  src: url("fonts/BOD_CR.woff2") format("woff2"),
+       url("fonts/BOD_CR.TTF") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT Condensed";
-  src: url("fonts/BOD_CI.TTF") format("truetype");
+  src: url("fonts/BOD_CI.woff2") format("woff2"),
+       url("fonts/BOD_CI.TTF") format("truetype");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT Condensed";
-  src: url("fonts/BOD_CB.TTF") format("truetype");
+  src: url("fonts/BOD_CB.woff2") format("woff2"),
+       url("fonts/BOD_CB.TTF") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT Condensed";
-  src: url("fonts/BOD_CBI.TTF") format("truetype");
+  src: url("fonts/BOD_CBI.woff2") format("woff2"),
+       url("fonts/BOD_CBI.TTF") format("truetype");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT Black";
-  src: url("fonts/BOD_BLAR.TTF") format("truetype");
+  src: url("fonts/BOD_BLAR.woff2") format("woff2"),
+       url("fonts/BOD_BLAR.TTF") format("truetype");
   font-weight: 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni MT Black";
-  src: url("fonts/BOD_BLAI.TTF") format("truetype");
+  src: url("fonts/BOD_BLAI.woff2") format("woff2"),
+       url("fonts/BOD_BLAI.TTF") format("truetype");
   font-weight: 900;
   font-style: italic;
   font-display: swap;
