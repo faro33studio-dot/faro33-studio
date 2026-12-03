@@ -1785,6 +1785,32 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
   var total = slides.length;
   var i = 0, settle = null, interacted = false;
 
+  /* Medición del hero: diapositivas 2 y 6, solo en móvil y una vez cada una. */
+  var vistos = {};
+  var movil = window.matchMedia && matchMedia('(max-width:899px)');
+  function medirDiapositiva(n){
+    var foto = n === 1 ? 2 : (n === total - 1 ? 6 : 0);
+    if (!foto || vistos[foto] || !movil || !movil.matches) return;
+    vistos[foto] = true;
+    var variante = window.f33Variante || 'base';
+    if (typeof fbq === 'function'){
+      try { fbq('trackCustom', 'GaleriaInicio', { foto: foto, variante: variante }); } catch(e){}
+    }
+    if (typeof gtag === 'function'){
+      try { gtag('event', 'gallery_swipe', { item_id: 'inicio-tira', foto: foto, variante: variante }); } catch(e){}
+    }
+  }
+  if ('IntersectionObserver' in window){
+    var galeria = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.intersectionRatio < .6) return;
+        var n = slides.indexOf(entry.target);
+        if (n >= 0) medirDiapositiva(n);
+      });
+    }, { root: rail, threshold: .6 });
+    slides.forEach(function(slide){ galeria.observe(slide); });
+  }
+
   function stopHint(){ rail.classList.remove('pista'); }
   function markInteraction(){
     if (interacted) return;
