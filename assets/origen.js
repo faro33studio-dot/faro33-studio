@@ -167,7 +167,12 @@
       return orig.apply(this, a);
     };
     for (var k in orig) { try { wrapped[k] = orig[k]; } catch (e) {} }
+    /* fbevents.js puede llegar DESPUÉS y asigna callMethod en window.fbq (este envoltorio): hay que pasarlo al
+       original, o las llamadas se quedan en una cola que ya nadie lee. */
+    Object.defineProperty(wrapped, 'callMethod', { configurable: true, enumerable: true,
+      get: function () { return orig.callMethod; }, set: function (v) { orig.callMethod = v; } });
     wrapped.__f33capi = true;
+    if (window._fbq === orig) window._fbq = wrapped;
     window.fbq = wrapped;
   }
   install();
@@ -273,6 +278,11 @@
     return orig.apply(this, a);
   };
   for (var k in orig) { try { wrapped[k] = orig[k]; } catch (e) {} }
+  /* fbevents.js puede llegar DESPUÉS y asigna callMethod en window.fbq (este envoltorio): hay que pasarlo al
+     original, o las llamadas se quedan en una cola que ya nadie lee. */
+  Object.defineProperty(wrapped, 'callMethod', { configurable: true, enumerable: true,
+    get: function () { return orig.callMethod; }, set: function (v) { orig.callMethod = v; } });
   wrapped.__f33tt = true;
+  if (window._fbq === orig) window._fbq = wrapped;
   window.fbq = wrapped;
 })();
