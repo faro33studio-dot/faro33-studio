@@ -878,6 +878,13 @@ footer a {
 .sl.split img {
   object-fit: contain;
 }
+/* Foto apaisada que se ve completa en celular (el vanity queda a un lado). */
+.sl.entero {
+  background: #0d0c0a;
+}
+.sl.entero img {
+  object-fit: contain;
+}
 html .tira .sl.split .chip.ref {
   top: 10px;
   left: 10px;
@@ -1057,6 +1064,21 @@ html body .wa-fab.wa-fab.on {
     padding-top: 0;
     border-top: 0;
   }
+  .caso.ancho {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+    gap: 24px;
+    align-items: center;
+  }
+  .sl.entero {
+    grid-column: span 2;
+    grid-row: span 2;
+    height: auto;
+  }
+  .sl.entero img {
+    object-fit: cover;
+  }
   .ad img {
     aspect-ratio: 4/5;
   }
@@ -1114,6 +1136,7 @@ html body .wa-fab.wa-fab.on {
       <section aria-label="Foto de referencia y fotos de obra real">
       <div class="tira pista" tabindex="0" role="group" aria-label="Tira de fotos">
         <figure class="sl split"><picture><source type="image/webp" srcset="assets/campaign/centro-tv-madera.webp"><img src="assets/campaign/centro-tv-madera.jpg" width="736" height="736" fetchpriority="high" style="object-position:50% 45%" alt="Foto de referencia de un muro de TV con madera, listones y repisas iluminadas"></picture><span class="swipe" aria-hidden="true">Desliza · obra real <span class="flecha">→</span></span><figcaption class="chip ref">Tu referencia</figcaption></figure>
+        <figure class="sl entero"><picture><source type="image/webp" srcset="assets/campaign/centro-vanity-1.webp"><img src="assets/campaign/centro-vanity-1.jpg" width="1600" height="1200" alt="Obra real de Faro 33: centro de entretenimiento con vanity flotante, panel tipo mármol, listones en tono nogal y luz LED"></picture><figcaption class="chip lg">Centro + vanity</figcaption></figure>
         <!-- CONFIRMAR: tratamiento del contenido visible en la pantalla de la sala. -->
         <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-real-1.webp"><img src="assets/campaign/centro-real-1.jpg" width="1600" height="1200" style="object-position:40% 50%" alt="Centro de entretenimiento entregado en Culiacán: muro de listones con marco de piedra natural, luz de cornisa y gabinete flotante"></picture><figcaption class="chip lg">Obra real · Culiacán</figcaption></figure>
         <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-hab-final-1.webp"><img src="assets/campaign/centro-hab-final-1.jpg" width="1600" height="1200" loading="lazy" style="object-position:58% 55%" alt="Obra real de Faro 33: muro de TV con listones oscuros, panel claro tipo travertino, gabinete flotante y torre con repisas iluminadas"></picture><figcaption class="chip lg">Obra real · Recámara</figcaption></figure>
@@ -1124,7 +1147,7 @@ html body .wa-fab.wa-fab.on {
         <figure class="sl"><picture><source type="image/webp" srcset="assets/campaign/centro-hab-final-2.webp"><img src="assets/campaign/centro-hab-final-2.jpg" width="1600" height="1200" loading="lazy" style="object-position:45% 50%" alt="El mismo muro después: listones oscuros, panel claro, luz cálida, gabinete flotante y torre"></picture><figcaption class="chip lg">Después</figcaption></figure>
         <div class="sl fin"><p>¿Uno así para <em>tu casa</em>?</p><a class="cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20las%20fotos%20de%20sus%20centros%20de%20entretenimiento%20y%20quiero%20uno%20as%C3%AD.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." target="_blank" rel="noopener" data-ref="centros-tira" data-wa-label="Centros: tira de fotos"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Cotizar por WhatsApp</a></div>
       </div>
-      <div class="tira-pie"><span class="desliza">Desliza <span aria-hidden="true">→</span></span><span class="cuenta"><span id="foto-actual">1</span> / 7 · referencia y obra real</span></div>
+      <div class="tira-pie"><span class="desliza">Desliza <span aria-hidden="true">→</span></span><span class="cuenta"><span id="foto-actual">1</span> / 8 · referencia y obra real</span></div>
       </section>
 
       <div class="hero-txt">
@@ -1143,9 +1166,19 @@ html body .wa-fab.wa-fab.on {
 
     <section class="sec" id="caso">
       <p class="eb">Obra entregada</p>
-      <h2>Dos muros, <em>de la obra a la sala.</em></h2>
+      <h2>Tres muros, <em>de la obra a la sala.</em></h2>
 
       <div class="casos">
+      <article class="caso ancho" id="caso-vanity">
+        <div class="ph"><picture><source type="image/webp" srcset="assets/campaign/centro-vanity-1.webp"><img src="assets/campaign/centro-vanity-1.jpg" width="1600" height="1200" loading="lazy" alt="Obra real de Faro 33: centro de entretenimiento con vanity flotante, panel tipo mármol, listones en tono nogal y luz LED"></picture><span class="badge">Obra real</span></div>
+        <div class="txt">
+        <h3>Centro de entretenimiento + vanity</h3>
+        <p>Un solo mueble para dos usos: gabinete flotante de cuatro puertas bajo la pantalla y, a un lado, un vanity flotante con dos cajones. Atrás, panel tipo mármol, listones en tono nogal y luz LED.</p>
+        <ul class="chips"><li>Vanity integrado</li><li>Panel tipo mármol</li><li>Listones tono nogal</li><li>Luz LED</li></ul>
+        <a class="cta" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20su%20centro%20de%20entretenimiento%20con%20vanity%20y%20quiero%20algo%20as%C3%AD.%20Les%20mando%20foto%20y%20medidas%20de%20mi%20muro." target="_blank" rel="noopener" data-ref="centros-vanity" data-wa-label="Centros: centro con vanity"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2C8.9 3.2 3.2 8.9 3.2 16c0 2.3.6 4.5 1.7 6.4L3.2 28.8l6.6-1.7c1.9 1 4 1.6 6.2 1.6 7.1 0 12.8-5.7 12.8-12.8S23.1 3.2 16 3.2zm5.8 16.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-.9-.8-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.3 3.4 5.5 4.8 2.6 1.1 3.1.9 3.7.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>Quiero uno así</a>
+        </div>
+      </article>
+
       <article class="caso">
         <div class="ph"><picture><source type="image/webp" srcset="assets/campaign/centro-real-1.webp"><img src="assets/campaign/centro-real-1.jpg" width="1600" height="1200" loading="lazy" style="object-position:45% 50%" alt="Centro de entretenimiento entregado: listones, marco de piedra, luz de cornisa y gabinete flotante"></picture><span class="badge">Recién entregado · Culiacán · 2026</span></div>
         <h3>Sala: listones, piedra y luz de cornisa</h3>
@@ -1270,7 +1303,7 @@ html body .wa-fab.wa-fab.on {
   if (!('IntersectionObserver' in window)) return;
 
   const slides = [...tira.children];
-  const counts = ['1', '2', '3', '4', '5', '6', '7', '7'];
+  const counts = ['1', '2', '3', '4', '5', '6', '7', '8', '8'];
   const count = document.getElementById('foto-actual');
   const reported = new Set();
   const gallery = new IntersectionObserver(entries => {
@@ -1278,7 +1311,7 @@ html body .wa-fab.wa-fab.on {
       if (entry.intersectionRatio < .6 || !matchMedia('(max-width:899px)').matches) continue;
       const index = slides.indexOf(entry.target);
       count.textContent = counts[index];
-      const foto = index === 1 ? 2 : index === slides.length - 1 ? 7 : 0;
+      const foto = index === 1 ? 2 : index === slides.length - 1 ? 8 : 0;
       if (!foto || reported.has(foto)) continue;
       reported.add(foto);
       if (typeof fbq === 'function') fbq('trackCustom', 'GaleriaCentros', {foto});
