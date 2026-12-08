@@ -209,6 +209,21 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   .aviso-error { color: var(--rojo); font-weight: 700; }
   .aviso-ok { color: var(--verde); font-weight: 700; }
   .pie { color: var(--tenue); font-size: .82rem; text-align: center; padding: 0 1rem 2rem; }
+  .fotos { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .fotos button { width: 104px; height: 104px; padding: 0; overflow: hidden; background: var(--crema-2); color: var(--navy); }
+  .fotos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #visor img { display: block; max-width: 100%; max-height: 70vh; margin: .75rem auto 0; }
+  .guardar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .6rem 1rem;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #fffdf7;
+    font-weight: 700;
+    text-decoration: none;
+  }
   @media (min-width: 640px) {
     .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto; align-items: end; }
   }
@@ -317,6 +332,10 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   </div>
   <p id="detalle-meta" class="meta"></p>
   <div id="detalle-campos"></div>
+  <section id="detalle-fotos" class="grupo" hidden>
+    <h3>Fotos</h3>
+    <div id="fotos-lista" class="fotos"></div>
+  </section>
 
   <div class="detalle-estado">
     <label for="nuevo-estado">Estado del envío</label>
@@ -335,7 +354,7 @@ export const HTML_ADMIN = `<!DOCTYPE html>
 
   <div class="detalle-borrar">
     <h3>Borrar (ARCO)</h3>
-    <p>El borrado es definitivo y no se puede deshacer. Para confirmarlo, escribe el folio exacto de este envío.</p>
+    <p>El borrado es definitivo, incluye las fotos y no se puede deshacer. Para confirmarlo, escribe el folio exacto de este envío.</p>
     <label for="confirmar-folio">Folio de confirmación</label>
     <input id="confirmar-folio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="acciones">
@@ -344,6 +363,17 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   </div>
 
   <p id="detalle-aviso" role="status"></p>
+</dialog>
+
+<dialog id="visor" aria-labelledby="visor-titulo">
+  <div class="detalle-cabecera">
+    <h2 id="visor-titulo">Foto</h2>
+    <button type="button" id="visor-cerrar" class="secundario">Cerrar</button>
+  </div>
+  <img id="visor-imagen" alt="">
+  <div class="acciones">
+    <a id="visor-guardar" class="guardar">Guardar foto</a>
+  </div>
 </dialog>
 
 <script>
@@ -522,6 +552,51 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     return grupos;
   }
 
+  function abrirFoto(url, folio, n) {
+    var visor = porId('visor');
+    porId('visor-titulo').textContent = 'Foto ' + n;
+    porId('visor-imagen').src = url;
+    porId('visor-imagen').alt = 'Foto ' + n + ' del envío ' + folio;
+    porId('visor-guardar').href = url;
+    porId('visor-guardar').setAttribute('download', folio + '-foto-' + n + '.jpg');
+    if (typeof visor.showModal === 'function') {
+      if (!visor.open) visor.showModal();
+    } else {
+      visor.setAttribute('open', 'open');
+    }
+  }
+
+  function cerrarFoto() {
+    var visor = porId('visor');
+    if (typeof visor.close === 'function' && visor.open) {
+      visor.close();
+    } else {
+      visor.removeAttribute('open');
+    }
+  }
+
+  function pintarFotos(folio, fotos) {
+    var lista = porId('fotos-lista');
+    limpiar(lista);
+    porId('detalle-fotos').hidden = fotos.length === 0;
+    fotos.forEach(function (foto) {
+      var n = Number(foto.n);
+      var url = '/api/envios/' + encodeURIComponent(folio) + '/fotos/' + n;
+      var boton = crear('button', '', '');
+      boton.type = 'button';
+      boton.setAttribute('aria-label', 'Abrir foto ' + n);
+      var imagen = document.createElement('img');
+      imagen.alt = 'Foto ' + n;
+      imagen.addEventListener('error', function () {
+        boton.textContent = 'Foto ' + n + ' no disponible';
+      });
+      imagen.src = url;
+      boton.appendChild(imagen);
+      boton.addEventListener('click', function () { abrirFoto(url, folio, n); });
+      lista.appendChild(boton);
+    });
+  }
+
   function pintarDetalle(datos) {
     var envio = datos.envio || {};
     porId('detalle-titulo').textContent = 'Envío ' + (envio.folio || '');
@@ -551,6 +626,8 @@ export const HTML_ADMIN = `<!DOCTYPE html>
       });
     }
 
+    pintarFotos(envio.folio || '', Array.isArray(datos.fotos) ? datos.fotos : []);
+
     estadoActual = envio.estado || 'nuevo';
     porId('nuevo-estado').value = estadoActual;
     porId('confirmar-folio').value = '';
@@ -564,6 +641,7 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     porId('detalle-titulo').textContent = 'Envío ' + folio;
     porId('detalle-meta').textContent = '';
     limpiar(porId('detalle-campos'));
+    pintarFotos(folio, []);
 
     pedir('/api/envios/' + encodeURIComponent(folio), { headers: { Accept: 'application/json' } })
       .then(function (datos) {
@@ -694,6 +772,7 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   porId('cerrar').addEventListener('click', cerrarDetalle);
   porId('guardar-estado').addEventListener('click', guardarEstado);
   porId('borrar').addEventListener('click', borrarEnvio);
+  porId('visor-cerrar').addEventListener('click', cerrarFoto);
 
   porId('detalle').addEventListener('click', function (evento) {
     if (evento.target === porId('detalle')) cerrarDetalle();

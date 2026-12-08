@@ -1458,7 +1458,7 @@
           "etiqueta": "Enlaces de referencia (Pinterest, Instagram…)",
           "requerido": false,
           "max": 500,
-          "ayuda": "Si tienes fotos o planos, mándalos por WhatsApp después."
+          "ayuda": "Enlaces que te gusten. Las fotos las puedes anexar abajo."
         },
         {
           "id": "comentarios",

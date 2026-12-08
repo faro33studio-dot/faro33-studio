@@ -43,3 +43,19 @@ CREATE TABLE IF NOT EXISTS audit (
 
 CREATE INDEX IF NOT EXISTS idx_audit_folio ON audit (folio);
 CREATE INDEX IF NOT EXISTS idx_audit_at    ON audit (at);
+
+-- Fotos anexas al cuestionario. `datos` es el JPEG cifrado con AES-GCM-256
+-- (AAD = folio:n); `bytes` es el tamaño original, para el tope de almacenamiento.
+CREATE TABLE IF NOT EXISTS adjuntos (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  folio       TEXT    NOT NULL,
+  n           INTEGER NOT NULL,
+  created_at  TEXT    NOT NULL,
+  bytes       INTEGER NOT NULL,
+  key_version INTEGER NOT NULL,
+  iv          TEXT    NOT NULL,
+  datos       BLOB    NOT NULL,
+  UNIQUE(folio, n)
+);
+
+CREATE INDEX IF NOT EXISTS idx_adjuntos_folio ON adjuntos (folio);

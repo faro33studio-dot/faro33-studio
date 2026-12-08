@@ -323,6 +323,266 @@
       alfabeto[Math.floor(numero * alfabeto.length / 256)]).join('');
   }
 
+  /* ---- Fotos opcionales: se reducen en el teléfono y se suben tras el envío. ----
+     Nada de esto entra en `respuestas`, ni se registra, ni dispara eventos. */
+  const MAX_FOTOS = 5;
+  const MAX_BYTES_FOTO = 600 * 1024;
+  const LADOS_FOTO = [1600, 1280, 1024, 800, 640];
+  const CALIDADES_FOTO = [0.8, 0.7, 0.6, 0.5];
+
+  // Quita APP1 (Exif y XMP) y APP13 (IPTC) de un JPEG. Algunos navegadores
+  // escriben un Exif propio al exportar el canvas y el receptor lo rechazaría.
+  // Devuelve las partes a conservar, o null si el JPEG no se puede recorrer.
+  function quitarMetadatos(bytes) {
+    if (bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+    const partes = [bytes.subarray(0, 2)];
+    let i = 2;
+    while (i < bytes.length) {
+      if (bytes[i] !== 0xFF) return null;
+      while (bytes[i + 1] === 0xFF) i += 1;
+      const marca = bytes[i + 1];
+      if (marca === 0xDA) {
+        partes.push(bytes.subarray(i));
+        return partes;
+      }
+      if (marca === 0x01 || (marca >= 0xD0 && marca <= 0xD7)) {
+        partes.push(bytes.subarray(i, i + 2));
+        i += 2;
+        continue;
+      }
+      const tramo = bytes[i + 2] * 256 + bytes[i + 3];
+      if (!(tramo >= 2) || i + 2 + tramo > bytes.length) return null;
+      if (marca !== 0xE1 && marca !== 0xED) partes.push(bytes.subarray(i, i + 2 + tramo));
+      i += 2 + tramo;
+    }
+    return null;
+  }
+
+  // Respeta la orientación EXIF del original: createImageBitmap y, si no, <img>.
+  async function decodificarFoto(archivo) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const mapa = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+        return { fuente: mapa, ancho: mapa.width, alto: mapa.height, liberar: () => mapa.close && mapa.close() };
+      } catch (e) { /* se intenta con <img> */ }
+    }
+    const url = URL.createObjectURL(archivo);
+    const imagen = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        imagen.onload = resolve;
+        imagen.onerror = reject;
+        imagen.src = url;
+      });
+    } catch (e) {
+      URL.revokeObjectURL(url);
+      throw e;
+    }
+    return {
+      fuente: imagen, ancho: imagen.naturalWidth, alto: imagen.naturalHeight,
+      liberar: () => URL.revokeObjectURL(url)
+    };
+  }
+
+  // JPEG de lado mayor 1600 px y calidad 0.8; baja calidad y tamaño hasta 600 KB.
+  async function reducirFoto(archivo) {
+    const imagen = await decodificarFoto(archivo);
+    const lienzo = document.createElement('canvas');
+    try {
+      const { ancho, alto } = imagen;
+      if (!ancho || !alto) throw new Error('imagen vacía');
+      for (const lado of LADOS_FOTO) {
+        const escala = Math.min(1, lado / Math.max(ancho, alto));
+        lienzo.width = Math.max(1, Math.round(ancho * escala));
+        lienzo.height = Math.max(1, Math.round(alto * escala));
+        const contexto = lienzo.getContext('2d');
+        contexto.fillStyle = '#fff'; // las transparencias no deben salir negras
+        contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+        contexto.drawImage(imagen.fuente, 0, 0, lienzo.width, lienzo.height);
+        for (const calidad of CALIDADES_FOTO) {
+          const salida = await new Promise(resolve => lienzo.toBlob(resolve, 'image/jpeg', calidad));
+          if (!salida) throw new Error('no se pudo convertir');
+          const partes = quitarMetadatos(new Uint8Array(await salida.arrayBuffer()));
+          if (!partes) throw new Error('no se pudo convertir');
+          const limpia = new Blob(partes, { type: 'image/jpeg' });
+          if (limpia.size <= MAX_BYTES_FOTO) return limpia;
+        }
+      }
+      throw new Error('demasiado grande');
+    } finally {
+      lienzo.width = 0;
+      lienzo.height = 0;
+      imagen.liberar();
+    }
+  }
+
+  function conLimite(promesa, ms) {
+    return new Promise((resolve, reject) => {
+      const reloj = setTimeout(() => reject(new Error('tiempo')), ms);
+      promesa.then(resolve, reject).finally(() => clearTimeout(reloj));
+    });
+  }
+
+  function prepararFotos(contenedor, idForm) {
+    const caja = elemento('div', 'q-photos');
+    const titulo = elemento('p', 'q-label', 'Fotos de tu espacio (opcional)');
+    titulo.id = idForm + '-fotos-titulo';
+    const ayuda = elemento('p', 'q-help',
+      'Hasta 5 fotos. Evita que salgan personas o documentos. Planos en PDF: mándalos por WhatsApp.');
+    ayuda.id = idForm + '-fotos-ayuda';
+    const lista = elemento('ul', 'q-thumbs');
+    const boton = elemento('label', 'q-btn q-photo-add');
+    const entrada = elemento('input', 'q-sr');
+    entrada.type = 'file';
+    entrada.accept = 'image/*';
+    entrada.multiple = true;
+    entrada.setAttribute('aria-describedby', ayuda.id);
+    boton.append(elemento('span', '', 'Agregar fotos'), entrada);
+    const aviso = elemento('p', 'q-error');
+    aviso.setAttribute('aria-live', 'polite');
+    caja.setAttribute('role', 'group');
+    caja.setAttribute('aria-labelledby', titulo.id);
+    caja.append(titulo, ayuda, lista, boton, aviso);
+    contenedor.append(caja);
+
+    let fotos = [];
+    let turno = Promise.resolve(); // una a la vez: cuida la memoria del teléfono
+
+    function repintar() {
+      fotos.forEach((foto, indice) => {
+        foto.quitar.setAttribute('aria-label', 'Quitar foto ' + (indice + 1));
+      });
+      entrada.disabled = fotos.length >= MAX_FOTOS;
+      boton.classList.toggle('q-photo-full', entrada.disabled);
+      lista.hidden = !fotos.length;
+    }
+
+    function retirar(foto) {
+      foto.retirada = true;
+      if (foto.url) URL.revokeObjectURL(foto.url);
+      foto.nodo.remove();
+      fotos = fotos.filter(otra => otra !== foto);
+      repintar();
+    }
+
+    function agregar(archivo) {
+      const foto = { url: '', retirada: false };
+      foto.nodo = elemento('li', 'q-thumb');
+      const vista = elemento('span', 'q-thumb-view', 'Preparando…');
+      foto.quitar = elemento('button', 'q-thumb-remove', 'Quitar');
+      foto.quitar.type = 'button';
+      foto.quitar.addEventListener('click', () => {
+        retirar(foto);
+        aviso.textContent = '';
+        if (!entrada.disabled) entrada.focus();
+      });
+      foto.nodo.append(vista, foto.quitar);
+      lista.append(foto.nodo);
+      fotos.push(foto);
+      // La promesa nunca se rechaza: null significa «no se pudo leer».
+      foto.lista = turno.then(() => foto.retirada ? null : conLimite(reducirFoto(archivo), 30000))
+        .then(blob => {
+          if (!blob || foto.retirada || foto.soltada) return blob;
+          foto.url = URL.createObjectURL(blob);
+          const miniatura = elemento('img');
+          miniatura.alt = 'Foto elegida';
+          miniatura.src = foto.url;
+          vista.textContent = '';
+          vista.append(miniatura);
+          return blob;
+        })
+        .catch(() => {
+          if (!foto.retirada) {
+            retirar(foto);
+            aviso.textContent = 'No pudimos leer una de las fotos. Elige otra o mándala por WhatsApp; tu cuestionario se puede enviar igual.';
+          }
+          return null;
+        });
+      turno = foto.lista;
+    }
+
+    entrada.addEventListener('change', () => {
+      const archivos = Array.from(entrada.files || []);
+      entrada.value = '';
+      const libres = MAX_FOTOS - fotos.length;
+      aviso.textContent = archivos.length > libres ? 'Solo se pueden anexar hasta 5 fotos.' : '';
+      archivos.slice(0, libres).forEach(agregar);
+      repintar();
+    });
+
+    repintar();
+    return {
+      elegidas: () => fotos.map(foto => foto.lista),
+      // Tras el envío: limpia la pantalla sin cancelar las que aún se preparan.
+      vaciar() {
+        fotos.forEach(foto => {
+          foto.soltada = true;
+          if (foto.url) URL.revokeObjectURL(foto.url);
+          foto.nodo.remove();
+        });
+        fotos = [];
+        aviso.textContent = '';
+        repintar();
+      }
+    };
+  }
+
+  // Un reintento, y sólo si falló la red, venció la espera o respondió 5xx.
+  async function subirFoto(url, blob, token) {
+    for (let vez = 0; vez < 2; vez += 1) {
+      const solicitud = new AbortController();
+      const reloj = setTimeout(() => solicitud.abort(), 60000);
+      try {
+        const respuesta = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'image/jpeg', 'X-F33-Subida': token },
+          body: blob, signal: solicitud.signal
+        });
+        if (respuesta.ok) return true;
+        if (respuesta.status < 500) return false;
+      } catch (e) {
+        /* se reintenta una vez */
+      } finally {
+        clearTimeout(reloj);
+      }
+    }
+    return false;
+  }
+
+  async function subirFotos({ endpoint, folio, token, elegidas, avisar }) {
+    const total = elegidas.length;
+    let fallidas = 0;
+    const alSalir = evento => {
+      evento.preventDefault();
+      evento.returnValue = '';
+    };
+    // Sin token (receptor anterior) no hay a dónde subir: se pide WhatsApp.
+    if (!token) {
+      avisar({ fase: 'fin', total, fallidas: total });
+      return;
+    }
+    window.addEventListener('beforeunload', alSalir);
+    try {
+      for (let i = 0; i < total; i += 1) {
+        avisar({ fase: 'subiendo', actual: i + 1, total });
+        let subida = false;
+        try {
+          const blob = await elegidas[i];
+          if (blob) {
+            const url = new URL('/foto', new URL(endpoint, location.href));
+            url.searchParams.set('folio', folio);
+            url.searchParams.set('n', String(i + 1));
+            subida = await subirFoto(url.href, blob, token);
+          }
+        } catch (e) { /* cuenta como fallida */ }
+        if (!subida) fallidas += 1;
+      }
+    } finally {
+      window.removeEventListener('beforeunload', alSalir);
+    }
+    avisar({ fase: 'fin', total, fallidas });
+  }
+
   async function enviar(endpoint, datos) {
     const solicitud = new AbortController();
     const timeout = setTimeout(() => solicitud.abort(), 10000);
@@ -391,6 +651,13 @@
       secciones.set(seccion.id, caja);
       cuerpo.append(caja);
     });
+
+    // Opcional: <form data-fotos="id-de-sección"> añade el bloque al final de ella.
+    const fotos = secciones.has(form.dataset.fotos)
+      ? prepararFotos(secciones.get(form.dataset.fotos), form.id) : null;
+    // Las fotos van antes de la casilla de consentimiento, no después.
+    const antes = campos.get(form.dataset.fotosAntes);
+    if (fotos && antes) antes.caja.before(secciones.get(form.dataset.fotos).querySelector('.q-photos'));
 
     function actualizar(animar) {
       const vista = evaluar(schema, campo => leerCampo(campos.get(campo.id)));
@@ -466,6 +733,10 @@
         meta: config.meta ? config.meta() : { pagina: location.pathname },
         turnstile: verificacion.token()
       };
+      // `fotos` sólo dice cuántas son, para que el receptor firme el token de subida.
+      const elegidas = fotos && !mock && !fingido ? fotos.elegidas() : [];
+      if (elegidas.length) datos.fotos = elegidas.length;
+      let token = '';
       enviando = true;
       cuerpo.disabled = true;
       boton.disabled = true;
@@ -478,6 +749,7 @@
           if (!fingido) console.info('[MOCK cuestionario]', datos);
         } else {
           const confirmacion = await enviar(endpoint, datos);
+          if (confirmacion && typeof confirmacion.subida === 'string') token = confirmacion.subida;
           // El servidor es la fuente de verdad del folio (idempotente por folio).
           if (confirmacion && typeof confirmacion.folio === 'string' && /^F33-[A-Z2-9]{6}$/.test(confirmacion.folio)) {
             folio = confirmacion.folio;
@@ -505,13 +777,21 @@
       trampa.value = '';
       form.hidden = true;
       if (config.alEnviar) config.alEnviar({ datos, mock, fingido });
+      if (fotos) fotos.vaciar();
+      // La confirmación ya está en pantalla: la subida no la retrasa.
+      if (elegidas.length) {
+        subirFotos({
+          endpoint, folio: datos.folio, token, elegidas,
+          avisar: avance => { if (config.alFotos) config.alFotos({ ...avance, folio: datos.folio }); }
+        });
+      }
     });
 
     actualizar(false);
     return { schema, mock };
   }
 
-  const Cuestionario = { visibles, limpiar, payload, validar, montar };
+  const Cuestionario = { visibles, limpiar, payload, validar, montar, quitarMetadatos, reducirFoto };
   if (typeof module !== 'undefined' && module.exports) module.exports = Cuestionario;
   if (typeof window !== 'undefined') window.Cuestionario = Cuestionario;
 })();

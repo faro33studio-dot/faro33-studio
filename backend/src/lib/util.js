@@ -57,7 +57,7 @@ export function cors(origen, permitidos) {
   if (origenPermitido(origen, permitidos)) {
     cabeceras['Access-Control-Allow-Origin'] = origen;
     cabeceras['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
-    cabeceras['Access-Control-Allow-Headers'] = 'Content-Type';
+    cabeceras['Access-Control-Allow-Headers'] = 'Content-Type, X-F33-Subida';
     cabeceras['Access-Control-Max-Age'] = '86400';
   }
   return cabeceras;
@@ -68,4 +68,33 @@ export function limitarTexto(valor, maximo = 120) {
   if (typeof valor !== 'string') return '';
   const limpio = valor.trim();
   return limpio.length > maximo ? limpio.slice(0, maximo) : limpio;
+}
+
+/**
+ * Revisa un JPEG recorriendo sus segmentos hasta SOS, sin copiar el contenido.
+ * Devuelve 'ok', 'no_jpeg' (sin magia FF D8 FF), 'exif' (trae APP1 «Exif») o
+ * 'danado' (estructura que no se puede recorrer: se rechaza por precaución).
+ */
+export function revisarJpeg(bytes) {
+  const largo = bytes.length;
+  if (largo < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8 || bytes[2] !== 0xFF) return 'no_jpeg';
+  let i = 2;
+  while (i < largo) {
+    if (bytes[i] !== 0xFF) return 'danado';
+    while (i < largo && bytes[i] === 0xFF) i += 1; // bytes de relleno
+    const marca = bytes[i];
+    i += 1;
+    if (marca === 0xDA) return 'ok'; // SOS: empiezan los datos de imagen
+    if (marca === 0x01 || (marca >= 0xD0 && marca <= 0xD7)) continue; // sin longitud
+    if (marca === undefined || marca === 0x00 || marca === 0xD8 || marca === 0xD9) return 'danado';
+    if (i + 2 > largo) return 'danado';
+    const tramo = bytes[i] * 256 + bytes[i + 1];
+    if (tramo < 2 || i + tramo > largo) return 'danado';
+    if (marca === 0xE1 && tramo >= 6 && bytes[i + 2] === 0x45 && bytes[i + 3] === 0x78 &&
+        bytes[i + 4] === 0x69 && bytes[i + 5] === 0x66) {
+      return 'exif';
+    }
+    i += tramo;
+  }
+  return 'danado';
 }

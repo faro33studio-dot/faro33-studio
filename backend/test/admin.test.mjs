@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  adminWorker, cuerpo, crearDB, crearEntorno, peticion,
+  adminWorker, cuerpo, crearDB, crearEntorno, jpegPrueba, peticion,
   respuestasComercial, respuestasOficinas, respuestasResidencial,
   simularTurnstile, worker
 } from './soporte.mjs';
 import { verificarAccess } from '../src/lib/access.js';
+import { cifrarBytes } from '../src/lib/cripto.js';
+import { claveActiva } from '../src/lib/llaves.js';
 
 /* ------------------------------------------------------------------------- *
  * Access de prueba: un par RSA, un JWKS simulado y un JWT válido cacheado.
@@ -703,4 +705,98 @@ test('errores y logs no contienen respuestas (cadenas centinela)', async () => {
       'log con claves inesperadas: ' + linea
     );
   }
+});
+
+/* ------------------------------------------------------------------------- *
+ * Fotos anexas.
+ * ------------------------------------------------------------------------- */
+
+async function sembrarFoto(db, env, folio, n, datos = jpegPrueba()) {
+  const { clave, version } = await claveActiva(env);
+  const paquete = await cifrarBytes(clave, datos, folio + ':' + n);
+  db.adjuntos.push({
+    folio, n, created_at: new Date().toISOString(), bytes: datos.length,
+    key_version: version, iv: paquete.iv, datos: paquete.datos
+  });
+}
+
+test('fotos: el detalle las lista y la ruta las descifra, sin caché y con audit', async () => {
+  const db = crearDB();
+  const env = entornoAdmin(db);
+  await sembrar(db, env, datosResidencial('F33-ABC234'));
+  const original = jpegPrueba({ relleno: 3000 });
+  await sembrarFoto(db, env, 'F33-ABC234', 2, original);
+  await sembrarFoto(db, env, 'F33-ABC234', 1);
+
+  const detalle = await ejecutar(peticionAdmin('/api/envios/F33-ABC234'), env);
+  assert.deepEqual(detalle.json.fotos,
+    [{ n: 1, bytes: jpegPrueba().length }, { n: 2, bytes: original.length }]);
+
+  for (const comoArreglo of [false, true]) {
+    db.blobComoArreglo = comoArreglo;
+    const respuesta = await adminWorker.fetch(peticionAdmin('/api/envios/F33-ABC234/fotos/2'), env, {});
+    assert.equal(respuesta.status, 200);
+    assert.equal(respuesta.headers.get('content-type'), 'image/jpeg');
+    revisarCabeceras(respuesta);
+    assert.deepEqual(new Uint8Array(await respuesta.arrayBuffer()), original);
+  }
+  assert.equal(db.auditoria.filter(fila => fila.accion === 'foto:2' && fila.folio === 'F33-ABC234').length, 2);
+});
+
+test('fotos: sin JWT 403; inexistente 404; n inválido 400; método 405; AAD cruzado 500', async () => {
+  const db = crearDB();
+  const env = entornoAdmin(db);
+  await sembrar(db, env, datosResidencial('F33-ABC234'));
+  await sembrarFoto(db, env, 'F33-ABC234', 1);
+  const ruta = '/api/envios/F33-ABC234/fotos/';
+
+  const sinJwt = await ejecutar(peticionAdmin(ruta + '1', { jwt: false }), env);
+  assert.equal(sinJwt.respuesta.status, 403);
+  assert.equal(sinJwt.texto, '');
+  assert.equal((await ejecutar(peticionAdmin(ruta + '3'), env)).respuesta.status, 404);
+  assert.equal((await ejecutar(peticionAdmin(ruta + '6'), env)).respuesta.status, 400);
+  assert.equal((await ejecutar(mutacion(ruta + '1', 'POST', {}), env)).respuesta.status, 405);
+
+  db.adjuntos.push({ ...db.adjuntos[0], n: 2 }); // fila movida a otro número
+  assert.equal((await ejecutar(peticionAdmin(ruta + '2'), env)).respuesta.status, 500);
+});
+
+test('borrar un envío borra sus fotos y solo las suyas', async () => {
+  const db = crearDB();
+  const env = entornoAdmin(db);
+  await sembrar(db, env, datosResidencial('F33-ABC234'));
+  await sembrarFoto(db, env, 'F33-ABC234', 1);
+  await sembrarFoto(db, env, 'F33-ABC234', 2);
+  await sembrarFoto(db, env, 'F33-ZZZ999', 1);
+  const borrado = await ejecutar(
+    mutacion('/api/envios/F33-ABC234', 'DELETE', { confirmar: 'F33-ABC234' }), env);
+  assert.equal(borrado.respuesta.status, 200);
+  assert.deepEqual(db.adjuntos.map(fila => fila.folio), ['F33-ZZZ999']);
+});
+
+test('si fallan las fotos al borrar, no se da por borrado el envío', async () => {
+  const db = crearDB();
+  const env = entornoAdmin(db);
+  await sembrar(db, env, datosResidencial('F33-ABC234'));
+  db.falloAdjuntos = true;
+  const borrado = await ejecutar(
+    mutacion('/api/envios/F33-ABC234', 'DELETE', { confirmar: 'F33-ABC234' }), env);
+  assert.equal(borrado.respuesta.status, 500);
+  assert.equal(db.filas.length, 1);
+});
+
+test('panel sin la tabla adjuntos: detalle y borrado funcionan; la foto da 404', async () => {
+  const db = crearDB();
+  const env = entornoAdmin(db);
+  await sembrar(db, env, datosResidencial('F33-ABC234'));
+  db.sinAdjuntos = true;
+  const detalle = await ejecutar(peticionAdmin('/api/envios/F33-ABC234'), env);
+  assert.equal(detalle.respuesta.status, 200);
+  assert.deepEqual(detalle.json.fotos, []);
+  const foto = await ejecutar(peticionAdmin('/api/envios/F33-ABC234/fotos/1'), env);
+  assert.equal(foto.respuesta.status, 404);
+  const borrado = await ejecutar(
+    mutacion('/api/envios/F33-ABC234', 'DELETE', { confirmar: 'F33-ABC234' }), env);
+  assert.equal(borrado.respuesta.status, 200);
+  assert.equal(db.filas.length, 0);
 });

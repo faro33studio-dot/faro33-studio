@@ -231,6 +231,7 @@ define `F33_FORM` **antes** de cargar `cuestionario.js`:
    INSERT INTO audit (at, actor, accion, folio)
    VALUES (datetime('now'), 'prueba', 'borrado_prueba', 'F33-XXXXXX');
 
+   DELETE FROM adjuntos WHERE folio = 'F33-XXXXXX';
    DELETE FROM submissions WHERE folio = 'F33-XXXXXX';
    ```
 
@@ -310,6 +311,7 @@ procedimiento probado, es preferible borrar y pedir un envío nuevo.
 INSERT INTO audit (at, actor, accion, folio)
 VALUES (datetime('now'), 'responsable', 'borrado_arco', 'F33-ABC234');
 
+DELETE FROM adjuntos WHERE folio = 'F33-ABC234';
 DELETE FROM submissions WHERE folio = 'F33-ABC234';
 ```
 
@@ -344,6 +346,11 @@ WHERE status IN ('cerrado', 'descartado', 'no_contactar')
   AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-24 months');
 
 -- Borrar (guarda antes los folios en audit si necesitas evidencia)
+-- Primero las fotos anexas de esos folios
+DELETE FROM adjuntos WHERE folio IN (
+  SELECT folio FROM submissions
+  WHERE status IN ('cerrado', 'descartado', 'no_contactar')
+    AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-24 months'));
 DELETE FROM submissions
 WHERE status IN ('cerrado', 'descartado', 'no_contactar')
   AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-24 months');

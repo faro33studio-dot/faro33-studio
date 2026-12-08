@@ -169,3 +169,16 @@ export function simularTurnstile(exito = true) {
 }
 
 export const ORIGEN_PERMITIDO = ORIGEN;
+
+/** JPEG sintético: SOI, segmentos [marca, texto], SOS, relleno y EOI. */
+export function jpegPrueba({ segmentos = [[0xE0, 'JFIF\0']], relleno = 64 } = {}) {
+  const partes = [Buffer.from([0xFF, 0xD8])];
+  for (const [marca, texto] of segmentos) {
+    const datos = Buffer.from(texto, 'latin1');
+    const largo = datos.length + 2;
+    partes.push(Buffer.from([0xFF, marca, largo >> 8, largo & 0xFF]), datos);
+  }
+  partes.push(Buffer.from([0xFF, 0xDA, 0x00, 0x02]), Buffer.alloc(relleno, 0x11),
+    Buffer.from([0xFF, 0xD9]));
+  return new Uint8Array(Buffer.concat(partes));
+}

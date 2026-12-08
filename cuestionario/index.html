@@ -166,6 +166,16 @@ button,input,select,textarea{font:inherit}
 .q-actions .q-btn,.q-result .q-btn,.q-load-failure .q-btn{margin-top:14px}
 .q-status:not(:empty){margin-top:12px}
 .q-mock{margin-bottom:16px;color:var(--stone-700);font-size:.9rem}
+.q-photos{margin:24px 0}
+.q-thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.q-thumb{display:flex;flex-direction:column;width:104px;border:1px solid var(--brass-700);background:var(--linen-50)}
+.q-thumb-view{display:grid;place-items:center;height:102px;overflow:hidden;color:var(--stone-700);font-size:.8rem}
+.q-thumb-view img{width:100%;height:100%;object-fit:cover}
+.q-thumb-remove{min-height:44px;border:0;border-top:1px solid var(--brass-700);background:transparent;color:var(--navy-900);font-weight:650;cursor:pointer}
+.q-photo-add{position:relative;margin-top:12px;background:var(--linen-50);color:var(--navy-900)}
+.q-photo-add:hover{background:var(--sand-200)}
+.q-photo-add:focus-within{outline:2px solid var(--brass-700);outline-offset:4px}
+.q-photo-full,.q-form fieldset:disabled .q-photo-add{opacity:.5;cursor:default}
 .q-result p+p{margin-top:8px}
 .q-folio{font-weight:700;letter-spacing:.09em;white-space:nowrap}
 .foot{background:var(--navy-950);color:var(--linen-100);padding-block:15px;font-size:.875rem}
@@ -212,7 +222,7 @@ html:not(.js) .q-loading{display:none}
     <p class="q-mock" id="q-mock" hidden>Modo de prueba. Usa datos ficticios. Las respuestas se muestran en la consola y el estudio no las recibe.</p>
 
     <form id="q-proyecto" class="q-form" aria-labelledby="q-titulo" aria-describedby="q-intro"
-          data-schema="./schema.json" data-show-after="tipo" novalidate hidden>
+          data-schema="./schema.json" data-show-after="tipo" data-fotos="cierre" data-fotos-antes="consentimiento" novalidate hidden>
       <fieldset data-form-fields aria-label="Preguntas del proyecto"></fieldset>
       <div class="q-trap" aria-hidden="true">
         <label for="q-sitio-web">Deja este campo vacío</label>
@@ -231,6 +241,7 @@ html:not(.js) .q-loading{display:none}
       <h2 id="q-gracias-titulo" tabindex="-1">Gracias por contarnos de tu proyecto</h2>
       <p>Tu folio es <strong class="q-folio" id="q-folio"></strong>.</p>
       <p id="q-siguiente">Te contactaremos pronto por el medio que elegiste.</p>
+      <p id="q-fotos" role="status"></p>
       <a class="q-btn" id="q-whatsapp" data-ref="cuestionario-gracias" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
     </section>
   </div>
@@ -256,6 +267,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   const carga = document.getElementById('q-carga');
   const whatsapp = document.getElementById('q-whatsapp');
   const urlWhatsApp = 'https://wa.me/526675402559?text=';
+  const mensajeWhatsApp = folio =>
+    'Hola, acabo de llenar el cuestionario de proyecto en su sitio. Mi folio es ' + folio + '.';
   const opciones = Object.assign({}, window.F33_FORM, {
     meta() {
       let origen = '';
@@ -268,9 +281,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       if (mock) {
         document.getElementById('q-siguiente').textContent = 'Este folio es de prueba. Si quieres platicar de tu proyecto, escríbenos por WhatsApp.';
       }
-      whatsapp.href = urlWhatsApp + encodeURIComponent(
-        'Hola, acabo de llenar el cuestionario de proyecto en su sitio. Mi folio es ' + datos.folio + '.'
-      );
+      whatsapp.href = urlWhatsApp + encodeURIComponent(mensajeWhatsApp(datos.folio));
       document.getElementById('q-gracias').hidden = false;
       document.getElementById('q-gracias-titulo').focus();
 
@@ -285,6 +296,21 @@ document.addEventListener('DOMContentLoaded', async function () {
       }
       if (typeof gtag === 'function') {
         try { gtag('event', 'generate_lead', {event_category: 'Cuestionario', cta: 'cuestionario-envio'}); } catch (e) {}
+      }
+    },
+    // Avance de las fotos: sólo texto en pantalla, sin eventos de medición.
+    alFotos({ fase, actual, total, fallidas, folio }) {
+      const aviso = document.getElementById('q-fotos');
+      if (fase === 'subiendo') {
+        aviso.textContent = 'Subiendo fotos ' + actual + ' de ' + total + '… No cierres esta página hasta que terminen.';
+      } else if (!fallidas) {
+        aviso.textContent = total === 1 ? 'Recibimos tu foto.' : 'Recibimos tus ' + total + ' fotos.';
+      } else {
+        aviso.textContent = (fallidas === total
+          ? (total === 1 ? 'No pudimos subir tu foto.' : 'No pudimos subir tus fotos.')
+          : 'No pudimos subir ' + fallidas + ' de tus ' + total + ' fotos.') +
+          ' Mándalas por WhatsApp con el botón de abajo.';
+        whatsapp.href = urlWhatsApp + encodeURIComponent(mensajeWhatsApp(folio) + ' Le mando mis fotos.');
       }
     }
   });

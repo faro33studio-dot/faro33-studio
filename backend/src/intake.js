@@ -11,10 +11,13 @@
 
 const MAX_CUERPO = 32 * 1024; // 32 KB
 const HORA_MS = 60 * 60 * 1000;
+const MAX_FOTO = 700 * 1024; // 700 KB por foto
+const FOTOS_MAX_MB_OMISION = 350;
 
-function registrar(evento, codigo, folio) {
+function registrar(evento, codigo, folio, n) {
   const linea = { evento, codigo };
   if (typeof folio === 'string' && folio !== '') linea.folio = folio;
+  if (Number.isInteger(n)) linea.n = n;
   try {
     console.log(JSON.stringify(linea));
   } catch {
@@ -46,6 +49,80 @@ function tipoJSON(request) {
   const cabecera = request.headers.get('Content-Type');
   if (typeof cabecera !== 'string') return false;
   return cabecera.split(';')[0].trim().toLowerCase() === 'application/json';
+}
+
+/**
+ * POST /foto?folio=F33-XXXXXX&n=1..5 con los bytes crudos del JPEG. El origen ya
+ * se comprobó. No pide Turnstile: lo sustituye el token firmado del envío.
+ * Los logs solo llevan evento, folio, n y código.
+ */
+async function recibirFoto(request, entorno, url, cabecerasCors) {
+  let folio = null;
+  let n = null;
+  const fin = (estado, cuerpo, extra) => {
+    registrar(estado === 200 ? 'foto' : (estado >= 500 ? 'error' : 'rechazo'), estado, folio, n);
+    return respuestaJSON(estado, cuerpo, extra || cabecerasCors);
+  };
+  const rechazar = (estado, error) => fin(estado, { ok: false, error });
+
+  try {
+    if (request.method.toUpperCase() !== 'POST') {
+      return fin(405, { ok: false, error: 'metodo' }, { ...cabecerasCors, Allow: 'POST, OPTIONS' });
+    }
+    const folioPedido = url.searchParams.get('folio');
+    if (!foliosValido(folioPedido)) return rechazar(400, 'folio');
+    folio = folioPedido;
+    const numero = url.searchParams.get('n') || '';
+    if (!/^[1-5]$/.test(numero)) return rechazar(400, 'n');
+    n = Number(numero);
+    const token = request.headers.get('X-F33-Subida');
+    if (!await subidaValida(entorno.HMAC_KEY, folio, token)) return rechazar(403, 'token');
+
+    const tipo = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+    if (tipo !== 'image/jpeg') return rechazar(415, 'contenido');
+    const declarado = Number(request.headers.get('Content-Length'));
+    if (Number.isFinite(declarado) && declarado > MAX_FOTO) return rechazar(413, 'tamano');
+    let cuerpo;
+    try {
+      cuerpo = await request.arrayBuffer();
+    } catch {
+      return rechazar(400, 'cuerpo');
+    }
+    if (cuerpo.byteLength > MAX_FOTO) return rechazar(413, 'tamano');
+
+    const revision = revisarJpeg(new Uint8Array(cuerpo));
+    if (revision === 'exif') return rechazar(422, 'exif');
+    if (revision !== 'ok') return rechazar(415, 'imagen');
+
+    const envio = await entorno.DB.prepare(
+      'SELECT folio FROM submissions WHERE folio = ?'
+    ).bind(folio).first();
+    if (!envio) return rechazar(404, 'folio');
+
+    // Un reintento de una foto ya guardada responde 200 aunque el tope esté lleno.
+    const previa = await entorno.DB.prepare(
+      'SELECT n FROM adjuntos WHERE folio = ? AND n = ?'
+    ).bind(folio, n).first();
+    if (previa) return fin(200, { ok: true, folio, n });
+
+    const suma = await entorno.DB.prepare(
+      'SELECT COALESCE(SUM(bytes),0) AS total FROM adjuntos'
+    ).first();
+    const tope = enteroPositivo(entorno.FOTOS_MAX_MB, FOTOS_MAX_MB_OMISION) * 1024 * 1024;
+    if ((Number(suma && suma.total) || 0) + cuerpo.byteLength > tope) {
+      return rechazar(507, 'espacio');
+    }
+
+    const { version, clave } = await claveActiva(entorno);
+    const { iv, datos } = await cifrarBytes(clave, cuerpo, folio + ':' + n);
+    await entorno.DB.prepare(
+      'INSERT INTO adjuntos (folio, n, created_at, bytes, key_version, iv, datos) ' +
+      'VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(folio, n) DO NOTHING'
+    ).bind(folio, n, ahoraISO(), cuerpo.byteLength, version, iv, datos).run();
+    return fin(200, { ok: true, folio, n });
+  } catch {
+    return rechazar(500, 'interno');
+  }
 }
 
 export default {
@@ -87,6 +164,9 @@ export default {
       }
 
       // 4. Rutas y métodos.
+      if (url.pathname === '/foto') {
+        return await recibirFoto(request, entorno, url, cabecerasCors);
+      }
       if (url.pathname !== '/' && url.pathname !== '/enviar') {
         return responder(404, { ok: false, error: 'ruta' });
       }
@@ -163,17 +243,33 @@ export default {
       }
       const limpias = revision.respuestas;
 
+      // El token de subida solo se firma si el navegador dice que trae fotos
+      // (`fotos`: 1 a 5, fuera de `respuestas`).
+      const traeFotos = Number.isInteger(datos.fotos) && datos.fotos >= 1 && datos.fotos <= 5;
+      const confirmar = async (conSubida) => {
+        const salida = { ok: true, folio };
+        if (conSubida && traeFotos) {
+          try {
+            salida.subida = await crearSubida(entorno.HMAC_KEY, folio);
+          } catch {
+            // Sin token el envío sigue siendo válido: las fotos van por WhatsApp.
+          }
+        }
+        return responder(200, salida);
+      };
+      const ip = ipDe(request);
+      const ipHash = (await hmacHex(entorno.HMAC_KEY, ip)).slice(0, 32);
+
       // 9. Idempotencia por folio: un reintento del navegador no duplica ni cobra tasa.
+      // El token solo se entrega a la misma conexión que creó el envío.
       const existente = await entorno.DB.prepare(
-        'SELECT folio FROM submissions WHERE folio = ?'
+        'SELECT folio, ip_hash FROM submissions WHERE folio = ?'
       ).bind(folio).first();
       if (existente && existente.folio) {
-        return responder(200, { ok: true, folio });
+        return confirmar(existente.ip_hash === ipHash);
       }
 
       // 10. Límite por IP (hash HMAC; nunca la IP en claro).
-      const ip = ipDe(request);
-      const ipHash = (await hmacHex(entorno.HMAC_KEY, ip)).slice(0, 32);
       const limite = enteroPositivo(entorno.RATE_LIMIT_PER_HOUR, 5);
       const desde = new Date(Date.now() - HORA_MS).toISOString();
       const conteo = await entorno.DB.prepare(
@@ -219,9 +315,9 @@ export default {
       // Si otra petición simultánea ganó la carrera, tampoco hay error: es idempotente.
       const cambios = insercion && insercion.meta ? Number(insercion.meta.changes) : 1;
       if (!cambios) {
-        return responder(200, { ok: true, folio });
+        return confirmar(false);
       }
-      return responder(200, { ok: true, folio });
+      return confirmar(true);
     } catch {
       // Nunca se expone el mensaje de la excepción (podría contener datos).
       registrar('error', 500, folio);

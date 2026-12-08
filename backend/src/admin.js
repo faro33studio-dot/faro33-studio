@@ -2,8 +2,8 @@
  *
  * Se concatena al final de src/lib/*.js en dist/admin.worker.js; por eso NO usa
  * `import`: `verificarAccess`, `aCSV`, `abrirFila`, `etiquetar`, `ESTADOS`,
- * `hmacHex`, `normalizarTelefono`, `foliosValido` y `ahoraISO` viven en el mismo
- * ámbito del módulo generado.
+ * `hmacHex`, `normalizarTelefono`, `foliosValido`, `ahoraISO`, `claveDeVersion` y
+ * `descifrarBytes` viven en el mismo ámbito del módulo generado.
  *
  * Seguridad:
  *   - Cloudflare Access es la primera barrera; aquí se verifica el JWT otra vez.
@@ -108,6 +108,19 @@ async function auditar(env, actor, accion, folio) {
   ).bind(ahoraISO(), actor, accion, typeof folio === 'string' ? folio : '').run();
 }
 
+/**
+ * Consultas a `adjuntos` mientras la tabla aún no exista: solo ese caso se
+ * ignora. Cualquier otro fallo se propaga (no se da por borrado lo que no se borró).
+ */
+async function siHayAdjuntos(operacion, porOmision) {
+  try {
+    return await operacion();
+  } catch (error) {
+    if (/no such table:\s*(main\.)?adjuntos/i.test(String(error && error.message))) return porOmision;
+    throw error;
+  }
+}
+
 function entero(valor, porOmision) {
   const numero = Number.parseInt(valor, 10);
   return Number.isInteger(numero) && numero > 0 ? numero : porOmision;
@@ -198,6 +211,12 @@ async function detalleEnvio(env, folio, correo) {
   }
 
   const campos = etiquetar(SCHEMA, abierto.respuestas);
+  const adjuntos = await siHayAdjuntos(() => env.DB.prepare(
+    'SELECT n, bytes FROM adjuntos WHERE folio = ? ORDER BY n'
+  ).bind(folio).all(), null);
+  const fotos = adjuntos && Array.isArray(adjuntos.results)
+    ? adjuntos.results.map(foto => ({ n: foto.n, bytes: foto.bytes }))
+    : [];
   return json(200, {
     ok: true,
     // Campos planos (cómodos para clientes simples) y agrupados (los usa la UI).
@@ -212,7 +231,38 @@ async function detalleEnvio(env, folio, correo) {
     // El detalle completo también va anidado: algunos clientes prefieren
     // `envio.respuestas` y otros los campos planos.
     envio: abierto,
-    campos
+    campos,
+    fotos
+  });
+}
+
+/** Descifra una foto y la entrega como image/jpeg, sin caché. */
+async function verFoto(env, folio, numero, correo) {
+  if (!foliosValido(folio)) return json(400, { ok: false, error: 'folio' });
+  if (!/^[1-5]$/.test(numero)) return json(400, { ok: false, error: 'n' });
+  const n = Number(numero);
+
+  const fila = await siHayAdjuntos(() => env.DB.prepare(
+    'SELECT key_version, iv, datos FROM adjuntos WHERE folio = ? AND n = ?'
+  ).bind(folio, n).first(), null);
+  if (!fila) return json(404, { ok: false, error: 'foto' });
+
+  await auditar(env, correo, 'foto:' + n, folio);
+
+  let bytes;
+  try {
+    const { clave } = await claveDeVersion(env, fila.key_version);
+    bytes = await descifrarBytes(clave, { iv: fila.iv, datos: fila.datos }, folio + ':' + n);
+  } catch {
+    return json(500, { ok: false, error: 'interno' });
+  }
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      ...SEGURIDAD,
+      'Content-Type': 'image/jpeg',
+      'Content-Disposition': 'inline; filename="' + folio + '-foto-' + n + '.jpg"'
+    }
   });
 }
 
@@ -250,6 +300,11 @@ async function borrarEnvio(request, env, folio, correo) {
   if (cuerpo.datos.confirmar !== folio) {
     return json(400, { ok: false, error: 'confirmacion' });
   }
+
+  // Primero las fotos: si fallara, el envío sigue ahí y se puede reintentar.
+  await siHayAdjuntos(() => env.DB.prepare(
+    'DELETE FROM adjuntos WHERE folio = ?'
+  ).bind(folio).run(), null);
 
   const resultado = await env.DB.prepare(
     'DELETE FROM submissions WHERE folio = ?'
@@ -379,7 +434,7 @@ async function manejar(request, env, marcarFolio) {
     return exportarCSV(request, env, correo);
   }
 
-  // /api/envios/:folio y /api/envios/:folio/estado
+  // /api/envios/:folio, /api/envios/:folio/estado y /api/envios/:folio/fotos/:n
   if (partes.length >= 3 && partes[0] === 'api' && partes[1] === 'envios') {
     const folio = partes[2];
     marcarFolio(folio);
@@ -397,6 +452,13 @@ async function manejar(request, env, marcarFolio) {
         cabeceras: { Allow: 'POST' }
       });
       return cambiarEstado(request, env, folio, correo);
+    }
+
+    if (partes.length === 5 && partes[3] === 'fotos') {
+      if (metodo !== 'GET') return responder(405, { ok: false, error: 'metodo' }, {
+        cabeceras: { Allow: 'GET' }
+      });
+      return verFoto(env, folio, partes[4], correo);
     }
   }
 

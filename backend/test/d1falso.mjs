@@ -5,7 +5,9 @@
  * Reconoce las sentencias por patrón (son pocas y fijas). No pretende ser SQL.
  *
  * Además de `submissions`, mantiene `auditoria` (tabla audit) para comprobar
- * que las acciones del panel no guardan PII.
+ * que las acciones del panel no guardan PII, y `adjuntos` (fotos cifradas).
+ * `db.sinAdjuntos = true` simula que esa tabla aún no existe y
+ * `db.blobComoArreglo` entrega el BLOB como lo puede hacer D1 (números).
  */
 
 function normalizar(sql) {
@@ -135,6 +137,46 @@ class Sentencia {
     return { filas, usados: pos };
   }
 
+  _adjuntos() {
+    if (this.db.sinAdjuntos) {
+      throw new Error('D1_ERROR: no such table: adjuntos: SQLITE_ERROR');
+    }
+    if (this.db.falloAdjuntos) throw new Error('D1_ERROR: fallo simulado');
+    const sql = this.normalizada;
+    const [folio, n] = this.args;
+
+    if (sql === 'INSERT INTO ADJUNTOS (FOLIO, N, CREATED_AT, BYTES, KEY_VERSION, IV, DATOS) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(FOLIO, N) DO NOTHING') {
+      if (this.db.adjuntos.some(fila => fila.folio === folio && fila.n === n)) {
+        return { success: true, meta: { changes: 0 } };
+      }
+      const [, , created_at, bytes, key_version, iv, datos] = this.args;
+      this.db.adjuntos.push({ folio, n, created_at, bytes, key_version, iv, datos });
+      return { success: true, meta: { changes: 1 } };
+    }
+    if (sql === 'SELECT COALESCE(SUM(BYTES),0) AS TOTAL FROM ADJUNTOS') {
+      return [{ total: this.db.adjuntos.reduce((suma, fila) => suma + fila.bytes, 0) }];
+    }
+    if (sql === 'DELETE FROM ADJUNTOS WHERE FOLIO = ?') {
+      const antes = this.db.adjuntos.length;
+      this.db.adjuntos = this.db.adjuntos.filter(fila => fila.folio !== folio);
+      return { success: true, meta: { changes: antes - this.db.adjuntos.length } };
+    }
+    const copia = fila => ({
+      ...fila,
+      datos: this.db.blobComoArreglo ? Array.from(new Uint8Array(fila.datos)) : fila.datos
+    });
+    if (/^SELECT .+ FROM ADJUNTOS WHERE FOLIO = \? AND N = \?$/.test(sql)) {
+      return this.db.adjuntos.filter(fila => fila.folio === folio && fila.n === n).map(copia);
+    }
+    if (sql === 'SELECT N, BYTES FROM ADJUNTOS WHERE FOLIO = ? ORDER BY N') {
+      return this.db.adjuntos.filter(fila => fila.folio === folio)
+        .sort((a, b) => a.n - b.n)
+        .map(fila => ({ n: fila.n, bytes: fila.bytes }));
+    }
+    throw new Error('d1falso: sentencia de adjuntos no reconocida: ' + sql);
+  }
+
   _desdeTabla(tabla) {
     const marca = ' FROM ' + tabla;
     const indice = this.normalizada.indexOf(marca);
@@ -148,6 +190,7 @@ class Sentencia {
 
   async run() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bADJUNTOS\b/.test(this.normalizada)) return this._adjuntos();
     if (this.normalizada.startsWith('INSERT INTO SUBMISSIONS')) return this._insertar();
     if (this.normalizada.startsWith('INSERT INTO AUDIT')) return this._insertarAuditoria();
     if (this.normalizada.startsWith('DELETE FROM SUBMISSIONS WHERE FOLIO = ?')) {
@@ -170,6 +213,7 @@ class Sentencia {
 
   async first(columna) {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bADJUNTOS\b/.test(this.normalizada)) return this._adjuntos()[0] || null;
     let fila = null;
 
     if (this.normalizada.startsWith('SELECT COUNT(*) AS TOTAL FROM SUBMISSIONS')) {
@@ -198,6 +242,9 @@ class Sentencia {
 
   async all() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bADJUNTOS\b/.test(this.normalizada)) {
+      return { success: true, results: this._adjuntos() };
+    }
     if (/^SELECT .+ FROM SUBMISSIONS\b/.test(this.normalizada)) {
       const cola = this._desdeSubmissions();
       const { filas } = this._aplicar(cola, this.args);
@@ -216,6 +263,7 @@ export class D1Falso {
   constructor() {
     this.filas = [];
     this.auditoria = [];
+    this.adjuntos = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;
@@ -228,6 +276,7 @@ export class D1Falso {
 
   reiniciar() {
     this.filas = [];
+    this.adjuntos = [];
     this.auditoria = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
