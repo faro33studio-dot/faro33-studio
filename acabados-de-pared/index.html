@@ -278,11 +278,12 @@ p.lead{
 @media (min-width:900px){
   .oficios-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; align-items:start; }
   .oficio-card{ flex-direction:column; align-items:stretch; padding:0; gap:10px; }
-  .oficio-card picture{ width:100%; height:auto; aspect-ratio:4/3; flex:none; }
-  .oficio-card img{ width:100%; height:100%; aspect-ratio:auto; }
+  .oficio-card picture{ width:100%; height:auto; aspect-ratio:4/3; flex:none; position:relative; }
+  .oficio-card img{ position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; }
   .oficio-body{ padding:0 12px 14px; gap:7px; }
   .oficio-title{ font-size:19px; }
 }
+@media (min-width:900px) and (max-width:1099px){ .oficios-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
 /* CÓMO SE COTIZA */
 .cotiza{ background:var(--navy-800); color:#fff; }
