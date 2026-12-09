@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2547">
+<title>Mi proyecto | Faro 33 Studio</title>
+<meta name="description" content="Página privada de avance de tu proyecto en Faro 33 Studio.">
+<link rel="icon" href="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png">
+<link rel="apple-touch-icon" href="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png">
+<link rel="stylesheet" href="/assets/avance.css">
+<script src="/assets/avance.js" defer></script>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<div id="cargando" class="estado cargando" role="status" aria-live="polite">
+  <span class="punto" aria-hidden="true"></span>
+  <p>Cargando tu proyecto…</p>
+</div>
+
+<div id="invalido" class="estado" hidden>
+  <p class="lbl">Enlace privado</p>
+  <h1>Este enlace ya no está activo.</h1>
+  <p>Escríbenos por WhatsApp y con gusto te compartimos uno nuevo.</p>
+  <a id="wa-invalido" class="whatsapp" href="https://wa.me/526675402559" target="_blank" rel="noopener noreferrer">Escribirnos por WhatsApp</a>
+</div>
+
+<div id="error-red" class="estado" hidden>
+  <p class="lbl">Sin conexión</p>
+  <h1>No pudimos cargar tu proyecto.</h1>
+  <p>Revisa tu conexión e inténtalo de nuevo.</p>
+  <button id="reintentar" class="boton" type="button">Reintentar</button>
+</div>
+
+<div id="contenido" hidden>
+  <header class="cabecera">
+    <div class="cabecera-superior">
+      <div class="lbl">Faro 33 · Studio</div>
+      <div class="etiqueta">Mi proyecto</div>
+    </div>
+    <div class="lbl saludo" id="saludo">Hola</div>
+    <h1 id="titulo"></h1>
+    <p class="lugar" id="lugar"></p>
+    <div class="porcentaje" id="porcentaje-caja">
+      <span class="cifra"><span id="porcentaje">0</span><small>%</small></span>
+      <span class="lbl">de avance</span>
+    </div>
+    <div class="regla" id="regla" aria-hidden="true"></div>
+    <div class="regla-texto"><span>Semana 1</span><span id="semana-texto"></span></div>
+  </header>
+
+  <main class="contenido" id="contenido-principal">
+    <section class="seccion" id="bloque-proximo" aria-labelledby="proximo-rotulo" hidden>
+      <div class="proximo">
+        <div class="lbl" id="proximo-rotulo">Lo que sigue</div>
+        <h2 id="proximo-titulo"></h2>
+        <p id="proximo-texto"></p>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="etapas-rotulo">
+      <div class="lbl rotulo" id="etapas-rotulo">Etapas</div>
+      <ol class="etapas" id="etapas" aria-label="Etapas del proyecto"></ol>
+    </section>
+
+    <section class="seccion" aria-labelledby="novedades-rotulo">
+      <div class="lbl rotulo" id="novedades-rotulo">Novedades</div>
+      <div id="novedades"></div>
+    </section>
+
+    <a id="wa-proyecto" class="whatsapp" href="https://wa.me/526675402559" target="_blank" rel="noopener noreferrer">Escribirnos por WhatsApp</a>
+    <p class="pie">Esta página es privada y solo la ves tú.<br>Faro 33 Studio · Blv. Pedro María Anaya 1142-E, Culiacán</p>
+  </main>
+</div>
+
+<dialog id="visor" class="visor" aria-labelledby="visor-titulo">
+  <div class="visor-cabecera">
+    <h2 id="visor-titulo">Foto</h2>
+    <button id="cerrar-visor" class="boton" type="button">Cerrar</button>
+  </div>
+  <img id="visor-imagen" alt="">
+</dialog>
+
+<p id="anuncio" class="sr-only" aria-live="polite"></p>
+</body>
+</html>

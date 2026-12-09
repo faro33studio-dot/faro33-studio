@@ -56,8 +56,8 @@ export function cors(origen, permitidos) {
   const cabeceras = { 'Cache-Control': 'no-store', Vary: 'Origin' };
   if (origenPermitido(origen, permitidos)) {
     cabeceras['Access-Control-Allow-Origin'] = origen;
-    cabeceras['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
-    cabeceras['Access-Control-Allow-Headers'] = 'Content-Type, X-F33-Subida';
+    cabeceras['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    cabeceras['Access-Control-Allow-Headers'] = 'Content-Type, X-F33-Subida, X-F33-Avance';
     cabeceras['Access-Control-Max-Age'] = '86400';
   }
   return cabeceras;

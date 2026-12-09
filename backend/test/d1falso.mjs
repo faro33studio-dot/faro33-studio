@@ -188,8 +188,271 @@ class Sentencia {
     return this._desdeTabla('SUBMISSIONS');
   }
 
+  _actualizar(filas, tabla) {
+    const patron = new RegExp('^UPDATE ' + tabla + ' SET (.+) WHERE ID = \\?$');
+    const coincidencia = this.normalizada.match(patron);
+    if (!coincidencia) {
+      throw new Error('d1falso: UPDATE ' + tabla + ' no reconocido: ' + this.normalizada);
+    }
+    const asignaciones = coincidencia[1].split(',').map(parte => parte.trim());
+    const id = this.args[this.args.length - 1];
+    let cambios = 0;
+    for (const fila of filas) {
+      if (Number(fila.id) !== Number(id)) continue;
+      asignaciones.forEach((asignacion, indice) => {
+        const columna = asignacion.split('=')[0].trim().toLowerCase();
+        fila[columna] = this.args[indice];
+      });
+      cambios += 1;
+    }
+    return { success: true, meta: { changes: cambios } };
+  }
+
+  _proyectos() {
+    if (this.db.sinAvances) {
+      throw new Error('D1_ERROR: no such table: proyectos: SQLITE_ERROR');
+    }
+    const sql = this.normalizada;
+    const args = this.args;
+
+    if (sql === 'INSERT INTO PROYECTOS (CREATED_AT, ACTIVO, TOKEN_HMAC, KEY_VERSION) ' +
+        'VALUES (?, 1, ?, ?)') {
+      const [created_at, token_hmac, key_version] = args;
+      const fila = {
+        id: this.db.siguienteProyecto,
+        created_at,
+        activo: 1,
+        token_hmac,
+        token_iv: null,
+        token_cifrado: null,
+        key_version,
+        datos_iv: null,
+        datos_cifrado: null
+      };
+      this.db.siguienteProyecto += 1;
+      this.db.proyectos.push(fila);
+      return { success: true, meta: { changes: 1, last_row_id: fila.id } };
+    }
+    if (/^UPDATE PROYECTOS SET .+ WHERE ID = \?$/.test(sql)) {
+      return this._actualizar(this.db.proyectos, 'PROYECTOS');
+    }
+    if (sql === 'SELECT * FROM PROYECTOS WHERE TOKEN_HMAC = ?') {
+      return this.db.proyectos.filter(fila => fila.token_hmac === args[0]).map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT * FROM PROYECTOS WHERE ID = ?') {
+      return this.db.proyectos.filter(fila => Number(fila.id) === Number(args[0]))
+        .map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT * FROM PROYECTOS ORDER BY CREATED_AT DESC, ID DESC') {
+      return this.db.proyectos.slice()
+        .sort((a, b) => (a.created_at === b.created_at
+          ? Number(b.id) - Number(a.id)
+          : (a.created_at < b.created_at ? 1 : -1)))
+        .map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT ID FROM PROYECTOS WHERE ID = ?') {
+      return this.db.proyectos.filter(fila => Number(fila.id) === Number(args[0]))
+        .map(fila => ({ id: fila.id }));
+    }
+    if (sql === 'DELETE FROM PROYECTOS WHERE ID = ?') {
+      const antes = this.db.proyectos.length;
+      this.db.proyectos = this.db.proyectos.filter(fila => Number(fila.id) !== Number(args[0]));
+      return { success: true, meta: { changes: antes - this.db.proyectos.length } };
+    }
+    throw new Error('d1falso: sentencia de proyectos no reconocida: ' + sql);
+  }
+
+  _avances() {
+    if (this.db.sinAvances) {
+      throw new Error('D1_ERROR: no such table: avances: SQLITE_ERROR');
+    }
+    const sql = this.normalizada;
+    const args = this.args;
+
+    if (sql === 'INSERT INTO AVANCES (PROYECTO_ID, CREATED_AT, FECHA, KEY_VERSION, PUBLICADO) ' +
+        'VALUES (?, ?, ?, ?, 1)') {
+      const [proyecto_id, created_at, fecha, key_version] = args;
+      const fila = {
+        id: this.db.siguienteAvance,
+        proyecto_id,
+        created_at,
+        fecha,
+        key_version,
+        datos_iv: null,
+        datos_cifrado: null,
+        publicado: 1
+      };
+      this.db.siguienteAvance += 1;
+      this.db.avances.push(fila);
+      return { success: true, meta: { changes: 1, last_row_id: fila.id } };
+    }
+    if (/^UPDATE AVANCES SET .+ WHERE ID = \?$/.test(sql)) {
+      return this._actualizar(this.db.avances, 'AVANCES');
+    }
+    const ordenar = filas => filas.sort((a, b) => (a.fecha === b.fecha
+      ? Number(b.id) - Number(a.id)
+      : (a.fecha < b.fecha ? 1 : -1)));
+
+    if (sql === 'SELECT * FROM AVANCES WHERE ID = ?') {
+      return this.db.avances.filter(fila => Number(fila.id) === Number(args[0]))
+        .map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT ID FROM AVANCES WHERE ID = ?') {
+      return this.db.avances.filter(fila => Number(fila.id) === Number(args[0]))
+        .map(fila => ({ id: fila.id }));
+    }
+    if (sql === 'SELECT * FROM AVANCES WHERE ID = ? AND PROYECTO_ID = ? AND PUBLICADO = 1') {
+      return this.db.avances.filter(fila => Number(fila.id) === Number(args[0]) &&
+        Number(fila.proyecto_id) === Number(args[1]) && Number(fila.publicado) === 1)
+        .map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT * FROM AVANCES WHERE PROYECTO_ID = ? AND PUBLICADO = 1 ' +
+        'ORDER BY FECHA DESC, ID DESC') {
+      return ordenar(this.db.avances.filter(fila =>
+        Number(fila.proyecto_id) === Number(args[0]) && Number(fila.publicado) === 1))
+        .map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT ID, FECHA, KEY_VERSION, DATOS_IV, DATOS_CIFRADO FROM AVANCES ' +
+        'WHERE PROYECTO_ID = ? AND PUBLICADO = 1 ORDER BY FECHA DESC, ID DESC') {
+      return ordenar(this.db.avances.filter(fila =>
+        Number(fila.proyecto_id) === Number(args[0]) && Number(fila.publicado) === 1))
+        .map(fila => ({
+          id: fila.id,
+          fecha: fila.fecha,
+          key_version: fila.key_version,
+          datos_iv: fila.datos_iv,
+          datos_cifrado: fila.datos_cifrado
+        }));
+    }
+    if (sql === 'SELECT ID FROM AVANCES WHERE ID = ? AND PROYECTO_ID = ? AND PUBLICADO = 1') {
+      return this.db.avances.filter(fila => Number(fila.id) === Number(args[0]) &&
+        Number(fila.proyecto_id) === Number(args[1]) && Number(fila.publicado) === 1)
+        .map(fila => ({ id: fila.id }));
+    }
+    if (sql === 'SELECT * FROM AVANCES WHERE PROYECTO_ID = ? ORDER BY FECHA DESC, ID DESC') {
+      return ordenar(this.db.avances.filter(fila =>
+        Number(fila.proyecto_id) === Number(args[0]))).map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT ID FROM AVANCES WHERE PROYECTO_ID = ?') {
+      return this.db.avances.filter(fila => Number(fila.proyecto_id) === Number(args[0]))
+        .map(fila => ({ id: fila.id }));
+    }
+    if (sql === 'SELECT FECHA FROM AVANCES WHERE PROYECTO_ID = ? AND PUBLICADO = 1 ' +
+        'ORDER BY FECHA DESC, ID DESC LIMIT 1') {
+      const filas = ordenar(this.db.avances.filter(fila =>
+        Number(fila.proyecto_id) === Number(args[0]) && Number(fila.publicado) === 1));
+      return filas.length ? [{ fecha: filas[0].fecha }] : [];
+    }
+    if (sql === 'DELETE FROM AVANCES WHERE ID = ?') {
+      const antes = this.db.avances.length;
+      this.db.avances = this.db.avances.filter(fila => Number(fila.id) !== Number(args[0]));
+      return { success: true, meta: { changes: antes - this.db.avances.length } };
+    }
+    if (sql === 'DELETE FROM AVANCES WHERE PROYECTO_ID = ?') {
+      const antes = this.db.avances.length;
+      this.db.avances = this.db.avances.filter(fila =>
+        Number(fila.proyecto_id) !== Number(args[0]));
+      return { success: true, meta: { changes: antes - this.db.avances.length } };
+    }
+    throw new Error('d1falso: sentencia de avances no reconocida: ' + sql);
+  }
+
+  _avanceFotos() {
+    if (this.db.sinAvances) {
+      throw new Error('D1_ERROR: no such table: avance_fotos: SQLITE_ERROR');
+    }
+    const sql = this.normalizada;
+    const args = this.args;
+    const copia = fila => ({
+      ...fila,
+      datos: this.db.blobComoArreglo ? Array.from(new Uint8Array(fila.datos)) : fila.datos
+    });
+
+    if (sql === 'INSERT INTO AVANCE_FOTOS (AVANCE_ID, N, CREATED_AT, BYTES, KEY_VERSION, IV, DATOS, INTERNO) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?)') {
+      const [avance_id, n, created_at, bytes, key_version, iv, datos, interno] = args;
+      if (this.db.avanceFotos.some(fila =>
+        Number(fila.avance_id) === Number(avance_id) && Number(fila.n) === Number(n))) {
+        throw new Error('d1falso: UNIQUE constraint failed: avance_fotos.avance_id, avance_fotos.n');
+      }
+      const fila = {
+        id: this.db.siguienteAvanceFoto,
+        avance_id,
+        n,
+        created_at,
+        bytes,
+        key_version,
+        iv,
+        datos,
+        interno
+      };
+      this.db.siguienteAvanceFoto += 1;
+      this.db.avanceFotos.push(fila);
+      return { success: true, meta: { changes: 1, last_row_id: fila.id } };
+    }
+    if (/^UPDATE AVANCE_FOTOS SET .+ WHERE ID = \?$/.test(sql)) {
+      return this._actualizar(this.db.avanceFotos, 'AVANCE_FOTOS');
+    }
+    if (sql === 'SELECT COALESCE(SUM(BYTES),0) AS TOTAL FROM AVANCE_FOTOS') {
+      return [{ total: this.db.avanceFotos.reduce((suma, fila) => suma + Number(fila.bytes), 0) }];
+    }
+    if (sql === 'SELECT * FROM AVANCE_FOTOS WHERE AVANCE_ID = ? AND N = ?') {
+      return this.db.avanceFotos.filter(fila =>
+        Number(fila.avance_id) === Number(args[0]) && Number(fila.n) === Number(args[1]))
+        .map(copia);
+    }
+    if (sql === 'SELECT * FROM AVANCE_FOTOS WHERE AVANCE_ID = ? AND N = ? AND INTERNO = 0') {
+      return this.db.avanceFotos.filter(fila =>
+        Number(fila.avance_id) === Number(args[0]) && Number(fila.n) === Number(args[1]) &&
+        Number(fila.interno) === 0).map(copia);
+    }
+    if (sql === 'SELECT ID, BYTES FROM AVANCE_FOTOS WHERE AVANCE_ID = ? AND N = ?') {
+      return this.db.avanceFotos.filter(fila =>
+        Number(fila.avance_id) === Number(args[0]) && Number(fila.n) === Number(args[1]))
+        .map(fila => ({ id: fila.id, bytes: fila.bytes }));
+    }
+    if (sql === 'SELECT ID FROM AVANCE_FOTOS WHERE AVANCE_ID = ? AND N = ?') {
+      return this.db.avanceFotos.filter(fila =>
+        Number(fila.avance_id) === Number(args[0]) && Number(fila.n) === Number(args[1]))
+        .map(fila => ({ id: fila.id }));
+    }
+    if (sql === 'SELECT N FROM AVANCE_FOTOS WHERE AVANCE_ID = ? AND INTERNO = 0 ORDER BY N') {
+      return this.db.avanceFotos.filter(fila =>
+        Number(fila.avance_id) === Number(args[0]) && Number(fila.interno) === 0)
+        .sort((a, b) => Number(a.n) - Number(b.n))
+        .map(fila => ({ n: fila.n }));
+    }
+    if (sql === 'SELECT N, BYTES, INTERNO FROM AVANCE_FOTOS WHERE AVANCE_ID = ? ORDER BY N') {
+      return this.db.avanceFotos.filter(fila => Number(fila.avance_id) === Number(args[0]))
+        .sort((a, b) => Number(a.n) - Number(b.n))
+        .map(fila => ({ n: fila.n, bytes: fila.bytes, interno: fila.interno }));
+    }
+    if (sql === 'DELETE FROM AVANCE_FOTOS WHERE AVANCE_ID = ?') {
+      const antes = this.db.avanceFotos.length;
+      this.db.avanceFotos = this.db.avanceFotos.filter(fila =>
+        Number(fila.avance_id) !== Number(args[0]));
+      return { success: true, meta: { changes: antes - this.db.avanceFotos.length } };
+    }
+    if (sql === 'DELETE FROM AVANCE_FOTOS WHERE ID = ?') {
+      const antes = this.db.avanceFotos.length;
+      this.db.avanceFotos = this.db.avanceFotos.filter(fila =>
+        Number(fila.id) !== Number(args[0]));
+      return { success: true, meta: { changes: antes - this.db.avanceFotos.length } };
+    }
+    if (sql === 'DELETE FROM AVANCE_FOTOS WHERE AVANCE_ID = ? AND N = ?') {
+      const antes = this.db.avanceFotos.length;
+      this.db.avanceFotos = this.db.avanceFotos.filter(fila =>
+        !(Number(fila.avance_id) === Number(args[0]) && Number(fila.n) === Number(args[1])));
+      return { success: true, meta: { changes: antes - this.db.avanceFotos.length } };
+    }
+    throw new Error('d1falso: sentencia de avance_fotos no reconocida: ' + sql);
+  }
+
   async run() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos();
+    if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos();
+    if (/\bAVANCES\b/.test(this.normalizada)) return this._avances();
     if (/\bADJUNTOS\b/.test(this.normalizada)) return this._adjuntos();
     if (this.normalizada.startsWith('INSERT INTO SUBMISSIONS')) return this._insertar();
     if (this.normalizada.startsWith('INSERT INTO AUDIT')) return this._insertarAuditoria();
@@ -213,6 +476,9 @@ class Sentencia {
 
   async first(columna) {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos()[0] || null;
+    if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos()[0] || null;
+    if (/\bAVANCES\b/.test(this.normalizada)) return this._avances()[0] || null;
     if (/\bADJUNTOS\b/.test(this.normalizada)) return this._adjuntos()[0] || null;
     let fila = null;
 
@@ -242,6 +508,15 @@ class Sentencia {
 
   async all() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) {
+      return { success: true, results: this._avanceFotos() };
+    }
+    if (/\bPROYECTOS\b/.test(this.normalizada)) {
+      return { success: true, results: this._proyectos() };
+    }
+    if (/\bAVANCES\b/.test(this.normalizada)) {
+      return { success: true, results: this._avances() };
+    }
     if (/\bADJUNTOS\b/.test(this.normalizada)) {
       return { success: true, results: this._adjuntos() };
     }
@@ -264,9 +539,15 @@ export class D1Falso {
     this.filas = [];
     this.auditoria = [];
     this.adjuntos = [];
+    this.proyectos = [];
+    this.avances = [];
+    this.avanceFotos = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;
+    this.siguienteProyecto = 1;
+    this.siguienteAvance = 1;
+    this.siguienteAvanceFoto = 1;
     this.consultas = [];
   }
 
@@ -278,9 +559,15 @@ export class D1Falso {
     this.filas = [];
     this.adjuntos = [];
     this.auditoria = [];
+    this.proyectos = [];
+    this.avances = [];
+    this.avanceFotos = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;
+    this.siguienteProyecto = 1;
+    this.siguienteAvance = 1;
+    this.siguienteAvanceFoto = 1;
     this.consultas = [];
   }
 }

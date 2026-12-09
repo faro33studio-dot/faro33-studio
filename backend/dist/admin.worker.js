@@ -1,8 +1,8 @@
 /*
  * faro33-admin — Worker de administración de envíos (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-08T23:29:03.012Z
- * Fuente: src/lib (6 módulos) + src/admin-ui.js + src/admin.js + ../cuestionario/schema.json
+ * Fecha de generación: 2026-12-09T06:25:02.240Z
+ * Fuente: src/lib (7 módulos) + src/admin-ui.js + src/admin.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
  *           ACCESS_TEAM_DOMAIN, ACCESS_AUD, ADMIN_EMAILS
@@ -284,8 +284,8 @@ function cors(origen, permitidos) {
   const cabeceras = { 'Cache-Control': 'no-store', Vary: 'Origin' };
   if (origenPermitido(origen, permitidos)) {
     cabeceras['Access-Control-Allow-Origin'] = origen;
-    cabeceras['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
-    cabeceras['Access-Control-Allow-Headers'] = 'Content-Type, X-F33-Subida';
+    cabeceras['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    cabeceras['Access-Control-Allow-Headers'] = 'Content-Type, X-F33-Subida, X-F33-Avance';
     cabeceras['Access-Control-Max-Age'] = '86400';
   }
   return cabeceras;
@@ -697,6 +697,213 @@ function etiquetar(schema, respuestas) {
   return campos;
 }
 
+// ---- src/lib/avance.js ----
+/* Piezas compartidas por el receptor y el panel para las páginas de avance.
+ *
+ * Igual que el resto de src/lib, este archivo se concatena en los dos dist y NO
+ * usa imports: `claveDeVersion`, `descifrar`, `descifrarBytes` y `aadDe` viven en
+ * el mismo ámbito del módulo generado.
+ *
+ * Aquí no se registra nada ni se devuelven mensajes con datos personales.
+ */
+
+const ETAPAS = [
+  'Medición',
+  'Diseño y aprobación',
+  'Fabricación en taller',
+  'Instalación',
+  'Entrega y revisión'
+];
+
+/* Nombres cortos que usa el panel, como en la maqueta aprobada. */
+const ETAPAS_CORTAS = ['Medición', 'Diseño', 'Fabricación', 'Instalación', 'Entrega'];
+
+const AVANCE_FOTO_MAX = 700 * 1024;
+const AVANCE_FOTOS_MAX_MB_OMISION = 1200;
+const AVANCE_FOTOS_POR_AVANCE = 6;
+const AVANCE_ENLACE_BASE = 'https://faro33studio.com/avance/#t=';
+const AVANCE_WHATSAPP = '526675402559';
+
+function enteroDeAvance(valor) {
+  const numero = Number(valor);
+  return Number.isInteger(numero) ? numero : null;
+}
+
+/** Etapa válida: entero de 0 a 4. */
+function etapaValida(valor) {
+  const numero = enteroDeAvance(valor);
+  return numero !== null && numero >= 0 && numero < ETAPAS.length;
+}
+
+/** Porcentaje válido: entero de 0 a 100. */
+function porcentajeValido(valor) {
+  const numero = enteroDeAvance(valor);
+  return numero !== null && numero >= 0 && numero <= 100;
+}
+
+/** Estado de una etapa según la etapa actual (0 = primera). */
+function estadoEtapa(indice, etapa) {
+  if (indice < etapa) return 'ok';
+  if (indice === etapa) return 'now';
+  return 'next';
+}
+
+function base64url(bytes) {
+  let binario = '';
+  const bloque = 0x8000;
+  for (let i = 0; i < bytes.length; i += bloque) {
+    binario += String.fromCharCode.apply(null, bytes.subarray(i, i + bloque));
+  }
+  return btoa(binario).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Token del cliente: exactamente 32 bytes aleatorios en base64url (43 letras). */
+function tokenNuevo() {
+  return base64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+/** Formato estricto del token; no comprueba si existe. */
+function tokenFormatoValido(token) {
+  return typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token);
+}
+
+/** AAD de una fila: tabla + id, como exige el diseño. */
+function aadDe(tabla, id) {
+  const numero = enteroDeAvance(id);
+  if (typeof tabla !== 'string' || tabla === '' || numero === null || numero < 1) {
+    throw new Error('aad_invalido');
+  }
+  return tabla + ':' + numero;
+}
+
+/** Enlace completo. El token va en el fragmento: nunca se envía al servidor. */
+function enlaceAvance(token) {
+  if (!tokenFormatoValido(token)) throw new Error('token_invalido');
+  return AVANCE_ENLACE_BASE + token;
+}
+
+/** Comparación en tiempo constante de dos cadenas. */
+function igualConstante(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diferencia = 0;
+  for (let i = 0; i < a.length; i += 1) diferencia |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diferencia === 0;
+}
+
+/** Fecha YYYY-MM-DD real (rechaza 2026-02-31). */
+function esFechaISO(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const [anio, mes, dia] = valor.split('-').map(Number);
+  if (anio < 2000 || anio > 2100 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 &&
+    fecha.getUTCDate() === dia;
+}
+
+/** Fecha de hoy en Culiacán (America/Mazatlan), no en UTC. */
+function fechaHoyISO() {
+  const ahora = new Date();
+  try {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Mazatlan',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(ahora);
+    const valor = {};
+    for (const parte of partes) {
+      if (parte.type === 'year' || parte.type === 'month' || parte.type === 'day') {
+        valor[parte.type] = parte.value;
+      }
+    }
+    if (valor.year && valor.month && valor.day) {
+      return valor.year + '-' + valor.month + '-' + valor.day;
+    }
+  } catch {
+    // Sin Intl se usa la fecha UTC; es solo el valor por omisión de un campo.
+  }
+  return ahora.toISOString().slice(0, 10);
+}
+
+/** Teléfono de avance: solo dígitos (máximo 20, sin inventar prefijos). */
+function soloDigitos(valor, maximo = 20) {
+  if (typeof valor !== 'string' && typeof valor !== 'number') return '';
+  return String(valor).replace(/\D/g, '').slice(0, maximo);
+}
+
+/** Número para wa.me: si son 10 dígitos se asume México (52). */
+function telefonoWhatsApp(telefono) {
+  const digitos = soloDigitos(telefono, 20);
+  if (digitos === '') return '';
+  if (digitos.length === 10) return '52' + digitos;
+  return digitos;
+}
+
+/** Descifra el JSON de un proyecto. Lanza si la llave o el AAD no cuadran. */
+async function abrirProyecto(entorno, fila) {
+  if (!fila || typeof fila !== 'object') throw new Error('proyecto_invalido');
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  const datos = await descifrar(
+    clave,
+    { iv: fila.datos_iv, ciphertext: fila.datos_cifrado },
+    aadDe('proyectos', fila.id)
+  );
+  if (datos === null || typeof datos !== 'object' || Array.isArray(datos)) {
+    throw new Error('proyecto_invalido');
+  }
+  return datos;
+}
+
+/** Recupera el token en claro de un proyecto (solo para el panel). */
+async function tokenDeProyecto(entorno, fila) {
+  if (!fila || typeof fila !== 'object') throw new Error('proyecto_invalido');
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  const abierto = await descifrar(
+    clave,
+    { iv: fila.token_iv, ciphertext: fila.token_cifrado },
+    aadDe('proyectos', fila.id)
+  );
+  if (!abierto || !tokenFormatoValido(abierto.token)) throw new Error('token_invalido');
+  return abierto.token;
+}
+
+/** Descifra el JSON de un avance. */
+async function abrirAvance(entorno, fila) {
+  if (!fila || typeof fila !== 'object') throw new Error('avance_invalido');
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrar(
+    clave,
+    { iv: fila.datos_iv, ciphertext: fila.datos_cifrado },
+    aadDe('avances', fila.id)
+  );
+}
+
+/** Descifra una foto de avance. D1 puede dar el BLOB como números o ArrayBuffer. */
+async function abrirFotoAvance(entorno, fila) {
+  if (!fila || typeof fila !== 'object') throw new Error('foto_invalida');
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrarBytes(
+    clave,
+    { iv: fila.iv, datos: fila.datos },
+    aadDe('avance_fotos', fila.id)
+  );
+}
+
+/**
+ * Construye las 5 etapas con estado ok|now|next y fecha opcional.
+ * `fechas` es un arreglo de 5 valores YYYY-MM-DD o null.
+ */
+function etapasPublicas(etapa, fechas) {
+  const lista = Array.isArray(fechas) ? fechas : [];
+  return ETAPAS.map((nombre, indice) => {
+    const estado = estadoEtapa(indice, etapa);
+    const fecha = typeof lista[indice] === 'string' && esFechaISO(lista[indice])
+      ? lista[indice]
+      : null;
+    return { nombre, estado, fecha };
+  });
+}
+
 // ---- schema embebido (mismo que cuestionario/schema.json) ----
 const SCHEMA = {"id":"cuestionario-proyecto","version":1,"titulo":"Cuéntanos de tu proyecto","intro":"Responde lo que sepas; lo demás lo definimos juntos en la primera visita. Tarda unos 6 minutos y las preguntas de diseño son opcionales.","secciones":[{"id":"tipo","titulo":"Tu proyecto","campos":[{"id":"tipo","tipo":"radio","etiqueta":"¿Qué tipo de proyecto es?","requerido":true,"opciones":[{"valor":"residencial","etiqueta":"Residencial","ayuda":"Casa o departamento"},{"valor":"comercial","etiqueta":"Comercial","ayuda":"Restaurante, tienda, clínica, hotel…"},{"valor":"oficinas","etiqueta":"Oficinas","ayuda":"Oficinas corporativas o de equipo"}]}]},{"id":"contacto","titulo":"Cómo contactarte","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"nombre","tipo":"text","etiqueta":"Tu nombre","requerido":true,"max":80,"autocompletar":"name"},{"id":"telefono","tipo":"tel","etiqueta":"Teléfono / WhatsApp","requerido":true,"max":20,"autocompletar":"tel","ayuda":"10 dígitos"},{"id":"correo","tipo":"email","etiqueta":"Correo (opcional)","requerido":false,"max":120,"autocompletar":"email"},{"id":"ciudad","tipo":"text","etiqueta":"Ciudad del proyecto","requerido":true,"max":80,"valorInicial":"Culiacán"},{"id":"contacto_preferido","tipo":"radio","etiqueta":"¿Cómo prefieres que te contactemos?","requerido":true,"opciones":[{"valor":"whatsapp","etiqueta":"WhatsApp"},{"valor":"llamada","etiqueta":"Llamada"},{"valor":"correo","etiqueta":"Correo"}]}]},{"id":"proyecto","titulo":"Sobre el espacio","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"situacion","tipo":"radio","etiqueta":"¿En qué etapa está el inmueble?","requerido":true,"opciones":[{"valor":"obra_nueva","etiqueta":"Obra nueva o en construcción"},{"valor":"obra_gris","etiqueta":"Construido, sin acabados"},{"valor":"remodelacion","etiqueta":"Remodelación de un espacio en uso"}]},{"id":"m2","tipo":"select","etiqueta":"Superficie aproximada","requerido":true,"opciones":[{"valor":"menos_50","etiqueta":"Menos de 50 m²"},{"valor":"50_100","etiqueta":"50 a 100 m²"},{"valor":"100_150","etiqueta":"100 a 150 m²"},{"valor":"150_250","etiqueta":"150 a 250 m²"},{"valor":"250_500","etiqueta":"250 a 500 m²"},{"valor":"mas_500","etiqueta":"Más de 500 m²"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"alcance","tipo":"checkbox","etiqueta":"¿Qué necesitas?","requerido":true,"opciones":[{"valor":"diseno_planos","etiqueta":"Diseño y planos"},{"valor":"obra_acabados","etiqueta":"Obra y acabados"},{"valor":"carpinteria","etiqueta":"Carpintería a medida"},{"valor":"mobiliario","etiqueta":"Mobiliario y decoración"},{"valor":"iluminacion","etiqueta":"Iluminación"},{"valor":"cortinas","etiqueta":"Cortinas"},{"valor":"llave_en_mano","etiqueta":"Todo, llave en mano"}]},{"id":"plazo","tipo":"radio","etiqueta":"¿Cuándo te gustaría empezar?","requerido":true,"opciones":[{"valor":"ya","etiqueta":"Lo antes posible"},{"valor":"1_3_meses","etiqueta":"En 1 a 3 meses"},{"valor":"3_6_meses","etiqueta":"En 3 a 6 meses"},{"valor":"explorando","etiqueta":"Solo estoy explorando"}]},{"id":"inversion","tipo":"select","etiqueta":"Inversión aproximada (con IVA)","requerido":false,"ayuda":"Es solo para orientarnos; cada proyecto se cotiza sobre su levantamiento.","opciones":[{"valor":"menos_250k","etiqueta":"Menos de $250 mil"},{"valor":"250k_700k","etiqueta":"$250 mil a $700 mil"},{"valor":"700k_1_5m","etiqueta":"$700 mil a $1.5 millones"},{"valor":"1_5m_3_5m","etiqueta":"$1.5 a $3.5 millones"},{"valor":"mas_3_5m","etiqueta":"Más de $3.5 millones"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]}]},{"id":"diseno","titulo":"Tu estilo","descripcion":"Opcional, pero nos ayuda mucho a proponerte algo que sí te represente. Si no sabes, déjalo en blanco.","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"d_ambiente","tipo":"checkbox","etiqueta":"¿Cómo quieres que se sienta el espacio? (elige hasta 3)","requerido":false,"opciones":[{"valor":"calido","etiqueta":"Cálido"},{"valor":"sereno","etiqueta":"Sereno"},{"valor":"elegante","etiqueta":"Elegante"},{"valor":"atrevido","etiqueta":"Atrevido"},{"valor":"minimalista","etiqueta":"Minimalista"},{"valor":"acogedor","etiqueta":"Acogedor"},{"valor":"luminoso","etiqueta":"Luminoso"},{"valor":"sobrio","etiqueta":"Sobrio"}],"maxSeleccion":3},{"id":"d_paleta","tipo":"checkbox","etiqueta":"Paleta de colores que te atrae","requerido":false,"opciones":[{"valor":"neutros_claros","etiqueta":"Neutros claros (blancos, beige, arena)"},{"valor":"tierra","etiqueta":"Tonos tierra (café, terracota, oliva)"},{"valor":"oscuros","etiqueta":"Oscuros con contraste (negro, grafito, azul profundo)"},{"valor":"color_vibrante","etiqueta":"Color vibrante en acentos"},{"valor":"blanco_madera","etiqueta":"Blanco con madera"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_materiales","tipo":"checkbox","etiqueta":"Materiales que te gustan","requerido":false,"opciones":[{"valor":"madera","etiqueta":"Madera"},{"valor":"piedra_marmol","etiqueta":"Piedra o mármol"},{"valor":"concreto","etiqueta":"Concreto o microcemento"},{"valor":"metal","etiqueta":"Metal (latón, negro)"},{"valor":"vidrio_espejo","etiqueta":"Vidrio y espejos"},{"valor":"textiles","etiqueta":"Textiles y tapices"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_luz","tipo":"radio","etiqueta":"Iluminación que prefieres","requerido":false,"opciones":[{"valor":"calida_tenue","etiqueta":"Cálida y tenue"},{"valor":"neutra_clara","etiqueta":"Neutra y clara"},{"valor":"mixta_regulable","etiqueta":"Mixta, con regulación (dimmer)"},{"valor":"acentos_led","etiqueta":"Con acentos LED en muebles y muros"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_prioridad","tipo":"radio","etiqueta":"Lo que más pesa en tu decisión","requerido":false,"opciones":[{"valor":"estetica","etiqueta":"Que se vea espectacular"},{"valor":"funcionalidad","etiqueta":"Que funcione perfecto"},{"valor":"durabilidad","etiqueta":"Que dure muchos años"},{"valor":"rapidez","etiqueta":"Que quede pronto"},{"valor":"costo","etiqueta":"Cuidar el presupuesto"}]},{"id":"d_smart","tipo":"radio","etiqueta":"¿Te interesa automatizar luces y cortinas?","requerido":false,"opciones":[{"valor":"si","etiqueta":"Sí"},{"valor":"quizas","etiqueta":"Quizás más adelante"},{"valor":"no","etiqueta":"No"}]},{"id":"d_evitar","tipo":"textarea","etiqueta":"¿Qué NO te gusta o quieres evitar?","requerido":false,"max":300,"ayuda":"Colores, materiales, formas, estilos…"},{"id":"d_decide","tipo":"radio","etiqueta":"¿Quién toma la decisión final?","requerido":false,"opciones":[{"valor":"yo","etiqueta":"Yo"},{"valor":"pareja_familia","etiqueta":"En pareja o familia"},{"valor":"socios","etiqueta":"Socios o comité"}]}]},{"id":"residencial","titulo":"Tu casa o departamento","mostrarSi":{"campo":"tipo","igual":"residencial"},"campos":[{"id":"res_inmueble","tipo":"radio","etiqueta":"¿Qué tipo de inmueble es?","requerido":true,"opciones":[{"valor":"casa","etiqueta":"Casa"},{"valor":"departamento","etiqueta":"Departamento"},{"valor":"casa_fraccionamiento","etiqueta":"Casa en fraccionamiento privado"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"res_espacios","tipo":"checkbox","etiqueta":"¿Qué espacios quieres trabajar?","requerido":true,"opciones":[{"valor":"sala","etiqueta":"Sala"},{"valor":"comedor","etiqueta":"Comedor"},{"valor":"cocina","etiqueta":"Cocina"},{"valor":"recamara_principal","etiqueta":"Recámara principal"},{"valor":"recamaras","etiqueta":"Otras recámaras"},{"valor":"banos","etiqueta":"Baños"},{"valor":"tv","etiqueta":"Cuarto o muro de TV"},{"valor":"estudio","etiqueta":"Estudio / oficina en casa"},{"valor":"terraza","etiqueta":"Terraza o jardín"},{"valor":"todo","etiqueta":"Toda la casa"}]},{"id":"res_ocupantes","tipo":"select","etiqueta":"¿Cuántas personas viven ahí?","requerido":true,"opciones":[{"valor":"1_2","etiqueta":"1 a 2"},{"valor":"3_4","etiqueta":"3 a 4"},{"valor":"5_mas","etiqueta":"5 o más"}]},{"id":"res_hogar","tipo":"checkbox","etiqueta":"En casa hay…","requerido":false,"opciones":[{"valor":"ninos","etiqueta":"Niños"},{"valor":"adultos_mayores","etiqueta":"Adultos mayores"},{"valor":"mascotas","etiqueta":"Mascotas"}]},{"id":"res_estilo","tipo":"checkbox","etiqueta":"¿Qué estilo te atrae?","requerido":false,"opciones":[{"valor":"contemporaneo","etiqueta":"Contemporáneo"},{"valor":"minimalista","etiqueta":"Minimalista"},{"valor":"calido","etiqueta":"Cálido y orgánico"},{"valor":"clasico","etiqueta":"Clásico"},{"valor":"rustico","etiqueta":"Rústico"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"res_ocupada","tipo":"radio","etiqueta":"Durante la obra, la casa estará…","requerido":true,"mostrarSi":{"campo":"situacion","igual":"remodelacion"},"opciones":[{"valor":"habitada","etiqueta":"Habitada"},{"valor":"desocupada","etiqueta":"Desocupada"}]},{"id":"res_muebles","tipo":"radio","etiqueta":"¿Reutilizarías muebles que ya tienes?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Sí, la mayoría"},{"valor":"algo","etiqueta":"Algunos"},{"valor":"nada","etiqueta":"Casi ninguno"}]},{"id":"res_vida","tipo":"checkbox","etiqueta":"Lo que más haces en casa","requerido":false,"opciones":[{"valor":"recibir","etiqueta":"Recibir invitados"},{"valor":"cocinar","etiqueta":"Cocinar"},{"valor":"home_office","etiqueta":"Trabajar desde casa"},{"valor":"cine","etiqueta":"Ver TV o cine"},{"valor":"ninos","etiqueta":"Que jueguen los niños"},{"valor":"ejercicio","etiqueta":"Ejercicio o yoga"},{"valor":"jardin","etiqueta":"Estar en terraza o jardín"},{"valor":"descanso","etiqueta":"Descansar y leer"}]},{"id":"res_almacenaje","tipo":"radio","etiqueta":"¿Cuánto espacio de guardado necesitas?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Mucho (closets, alacenas, bodega)"},{"valor":"moderado","etiqueta":"Moderado"},{"valor":"poco","etiqueta":"Poco, prefiero lo minimalista"}]},{"id":"res_cocina_tipo","tipo":"radio","etiqueta":"Tu cocina ideal","requerido":false,"opciones":[{"valor":"isla","etiqueta":"Abierta, con isla"},{"valor":"semiabierta","etiqueta":"Semiabierta"},{"valor":"cerrada","etiqueta":"Cerrada"},{"valor":"no_se","etiqueta":"Aún no lo sé"}],"mostrarSi":{"campo":"res_espacios","contiene":"cocina"}},{"id":"res_cocina_uso","tipo":"radio","etiqueta":"¿Qué tanto cocinas?","requerido":false,"opciones":[{"valor":"intenso","etiqueta":"A diario y con ganas"},{"valor":"ligero","etiqueta":"A diario, cosas sencillas"},{"valor":"ocasional","etiqueta":"Ocasionalmente"}],"mostrarSi":{"campo":"res_espacios","contiene":"cocina"}},{"id":"res_recamara","tipo":"checkbox","etiqueta":"En la recámara principal te gustaría…","requerido":false,"opciones":[{"valor":"vestidor","etiqueta":"Vestidor"},{"valor":"closet_medida","etiqueta":"Closet a la medida"},{"valor":"bano_suite","etiqueta":"Baño en suite"},{"valor":"cabecera","etiqueta":"Cabecera de diseño"},{"valor":"escritorio","etiqueta":"Escritorio"}],"mostrarSi":{"campo":"res_espacios","contiene":"recamara_principal"}},{"id":"res_tv_tamano","tipo":"radio","etiqueta":"Tu pantalla de TV","requerido":false,"opciones":[{"valor":"55_65","etiqueta":"55 a 65 pulgadas"},{"valor":"75_mas","etiqueta":"75 pulgadas o más"},{"valor":"proyector","etiqueta":"Proyector"},{"valor":"no_se","etiqueta":"Aún no lo sé"}],"mostrarSi":{"campo":"res_espacios","contiene":"tv"}},{"id":"res_tv_extras","tipo":"checkbox","etiqueta":"En el muro de TV te interesa…","requerido":false,"opciones":[{"valor":"led","etiqueta":"Luz LED"},{"valor":"torres","etiqueta":"Torres con repisas"},{"valor":"cables","etiqueta":"Ocultar cables"},{"valor":"panel_flotante","etiqueta":"Panel flotante"},{"valor":"sonido","etiqueta":"Barra de sonido integrada"}],"mostrarSi":{"campo":"res_espacios","contiene":"tv"}}]},{"id":"comercial","titulo":"Tu negocio","mostrarSi":{"campo":"tipo","igual":"comercial"},"campos":[{"id":"com_giro","tipo":"select","etiqueta":"¿Qué tipo de negocio es?","requerido":true,"opciones":[{"valor":"restaurante","etiqueta":"Restaurante, cafetería o bar"},{"valor":"retail","etiqueta":"Tienda o showroom"},{"valor":"belleza","etiqueta":"Salón, spa o estética"},{"valor":"salud","etiqueta":"Clínica o consultorio"},{"valor":"hospedaje","etiqueta":"Hotel u hospedaje"},{"valor":"gimnasio","etiqueta":"Gimnasio o estudio"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"com_giro_otro","tipo":"text","etiqueta":"Cuéntanos qué giro es","requerido":true,"max":80,"mostrarSi":{"campo":"com_giro","igual":"otro"}},{"id":"com_aforo","tipo":"select","etiqueta":"Personas a la vez en el espacio (aprox.)","requerido":true,"opciones":[{"valor":"menos_20","etiqueta":"Menos de 20"},{"valor":"20_50","etiqueta":"20 a 50"},{"valor":"50_100","etiqueta":"50 a 100"},{"valor":"mas_100","etiqueta":"Más de 100"}]},{"id":"com_marca","tipo":"radio","etiqueta":"¿Tienes identidad de marca?","requerido":true,"opciones":[{"valor":"manual","etiqueta":"Sí, logotipo y manual de marca"},{"valor":"logo","etiqueta":"Tengo logotipo, sin manual"},{"valor":"ninguna","etiqueta":"Todavía no"}]},{"id":"com_apertura","tipo":"radio","etiqueta":"¿Para cuándo necesitas abrir?","requerido":true,"opciones":[{"valor":"menos_3_meses","etiqueta":"En menos de 3 meses"},{"valor":"3_6_meses","etiqueta":"En 3 a 6 meses"},{"valor":"mas_6_meses","etiqueta":"En más de 6 meses"},{"valor":"ya_opera","etiqueta":"Ya opera, es renovación"}]},{"id":"com_cierre","tipo":"radio","etiqueta":"Durante la obra, el negocio…","requerido":true,"mostrarSi":{"campo":"com_apertura","igual":"ya_opera"},"opciones":[{"valor":"cierra","etiqueta":"Puede cerrar"},{"valor":"parcial","etiqueta":"Debe seguir abierto en parte"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"com_permisos","tipo":"radio","etiqueta":"Licencias y permisos del local","requerido":false,"opciones":[{"valor":"listos","etiqueta":"Listos"},{"valor":"tramite","etiqueta":"En trámite"},{"valor":"pendientes","etiqueta":"Aún no los inicio"},{"valor":"no_se","etiqueta":"No sé"}]},{"id":"com_sucursales","tipo":"radio","etiqueta":"¿Será una sola sucursal?","requerido":false,"opciones":[{"valor":"unica","etiqueta":"Sí, única"},{"valor":"varias","etiqueta":"Es la primera de varias"}]},{"id":"com_experiencia","tipo":"checkbox","etiqueta":"¿Qué debe sentir tu cliente al entrar?","requerido":false,"opciones":[{"valor":"rapidez","etiqueta":"Rapidez y orden"},{"valor":"intimidad","etiqueta":"Intimidad"},{"valor":"premium","etiqueta":"Algo premium"},{"valor":"familiar","etiqueta":"Ambiente familiar"},{"valor":"creativo","etiqueta":"Creatividad"},{"valor":"fotos","etiqueta":"Que sea 'fotografiable' para redes"}]},{"id":"com_cliente","tipo":"checkbox","etiqueta":"¿Quién es tu cliente principal?","requerido":false,"opciones":[{"valor":"familias","etiqueta":"Familias"},{"valor":"jovenes","etiqueta":"Jóvenes"},{"valor":"ejecutivos","etiqueta":"Ejecutivos"},{"valor":"turistas","etiqueta":"Turistas"},{"valor":"alto_ingreso","etiqueta":"Clientes de alto ingreso"}]},{"id":"com_zonas","tipo":"checkbox","etiqueta":"Zonas que necesita el espacio","requerido":false,"opciones":[{"valor":"recepcion","etiqueta":"Recepción o mostrador"},{"valor":"barra","etiqueta":"Barra"},{"valor":"cocina_vista","etiqueta":"Cocina a la vista"},{"valor":"mesas","etiqueta":"Zona de mesas"},{"valor":"vitrinas","etiqueta":"Vitrinas o exhibición"},{"valor":"cabinas","etiqueta":"Cabinas o probadores"},{"valor":"espera","etiqueta":"Sala de espera"},{"valor":"fachada","etiqueta":"Fachada y rótulo"}]},{"id":"com_mobiliario","tipo":"radio","etiqueta":"Mobiliario","requerido":false,"opciones":[{"valor":"medida","etiqueta":"A la medida"},{"valor":"comprado","etiqueta":"Comprado"},{"valor":"mixto","etiqueta":"Mezcla de ambos"}]}]},{"id":"oficinas","titulo":"Tus oficinas","mostrarSi":{"campo":"tipo","igual":"oficinas"},"campos":[{"id":"ofi_personas","tipo":"select","etiqueta":"¿Cuántas personas trabajarán ahí?","requerido":true,"opciones":[{"valor":"1_10","etiqueta":"1 a 10"},{"valor":"11_25","etiqueta":"11 a 25"},{"valor":"26_60","etiqueta":"26 a 60"},{"valor":"mas_60","etiqueta":"Más de 60"}]},{"id":"ofi_modelo","tipo":"radio","etiqueta":"¿Cómo trabaja el equipo?","requerido":true,"opciones":[{"valor":"fijos","etiqueta":"Puestos fijos, presencial"},{"valor":"hibrido","etiqueta":"Híbrido, escritorios compartidos"},{"valor":"mixto","etiqueta":"Mixto"}]},{"id":"ofi_espacios","tipo":"checkbox","etiqueta":"¿Qué áreas necesitas?","requerido":true,"opciones":[{"valor":"recepcion","etiqueta":"Recepción y sala de espera"},{"valor":"juntas","etiqueta":"Salas de juntas"},{"valor":"privados","etiqueta":"Oficinas privadas"},{"valor":"operativa","etiqueta":"Área operativa abierta"},{"valor":"cocineta","etiqueta":"Cocineta o comedor"},{"valor":"descanso","etiqueta":"Área de descanso"},{"valor":"capacitacion","etiqueta":"Sala de capacitación"},{"valor":"rack","etiqueta":"Cuarto de servidores o rack"},{"valor":"archivo","etiqueta":"Archivo o bodega"}]},{"id":"ofi_acustica","tipo":"radio","etiqueta":"¿Qué tan importante es el control del ruido?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Muy importante"},{"valor":"moderada","etiqueta":"Moderada"},{"valor":"poco","etiqueta":"Poco"}]},{"id":"ofi_cableado","tipo":"radio","etiqueta":"Cableado de datos y eléctrico","requerido":false,"opciones":[{"valor":"existe","etiqueta":"Ya existe"},{"valor":"nuevo","etiqueta":"Hay que hacerlo nuevo"},{"valor":"no_se","etiqueta":"No sé"}]},{"id":"ofi_inmueble","tipo":"radio","etiqueta":"El espacio es…","requerido":true,"opciones":[{"valor":"propio","etiqueta":"Propio"},{"valor":"rentado","etiqueta":"Rentado"}]},{"id":"ofi_horario","tipo":"radio","etiqueta":"Horario para trabajar en obra","requerido":false,"opciones":[{"valor":"libre","etiqueta":"Podemos entrar de noche o fines de semana"},{"valor":"oficina","etiqueta":"Solo en horario de oficina"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"ofi_cultura","tipo":"radio","etiqueta":"Cultura de la empresa","requerido":false,"opciones":[{"valor":"formal","etiqueta":"Formal y corporativa"},{"valor":"creativa","etiqueta":"Creativa y dinámica"},{"valor":"relajada","etiqueta":"Relajada"},{"valor":"mixta","etiqueta":"Mixta"}]},{"id":"ofi_marca_color","tipo":"radio","etiqueta":"Colores de la marca en la oficina","requerido":false,"opciones":[{"valor":"visibles","etiqueta":"Bien visibles"},{"valor":"sutil","etiqueta":"De forma sutil"},{"valor":"no","etiqueta":"No los usaría"}]},{"id":"ofi_privacidad","tipo":"radio","etiqueta":"Distribución","requerido":false,"opciones":[{"valor":"abierta","etiqueta":"Abierta"},{"valor":"mixta","etiqueta":"Mixta"},{"valor":"privada","etiqueta":"Mayormente privada"}]},{"id":"ofi_visitas","tipo":"radio","etiqueta":"¿Reciben clientes en la oficina?","requerido":false,"opciones":[{"valor":"frecuente","etiqueta":"Con frecuencia"},{"valor":"ocasional","etiqueta":"Ocasionalmente"},{"valor":"casi_nunca","etiqueta":"Casi nunca"}]}]},{"id":"cierre","titulo":"Para terminar","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"referencias","tipo":"textarea","etiqueta":"Enlaces de referencia (Pinterest, Instagram…)","requerido":false,"max":500,"ayuda":"Enlaces que te gusten. Las fotos las puedes anexar abajo."},{"id":"comentarios","tipo":"textarea","etiqueta":"¿Algo más que debamos saber?","requerido":false,"max":800},{"id":"origen","tipo":"select","etiqueta":"¿Cómo nos conociste?","requerido":false,"opciones":[{"valor":"instagram","etiqueta":"Instagram"},{"valor":"facebook","etiqueta":"Facebook o anuncio"},{"valor":"google","etiqueta":"Google"},{"valor":"recomendacion","etiqueta":"Recomendación"},{"valor":"ya_conocia","etiqueta":"Ya los conocía"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"consentimiento","tipo":"consent","etiqueta":"He leído el Aviso de privacidad y acepto que Faro 33 Studio use mis datos para contactarme sobre mi proyecto.","enlace":{"texto":"Aviso de privacidad","href":"/aviso-de-privacidad/"},"requerido":true}]}]};
 
@@ -722,14 +929,14 @@ const HTML_ADMIN = `<!DOCTYPE html>
 <title>Faro 33 · Envíos</title>
 <style>
   :root {
-    --navy: #10263d;
-    --navy-2: #1d3a57;
-    --crema: #f7f1e3;
-    --crema-2: #efe6d2;
-    --blanco: #fffdf7;
-    --texto: #17202a;
-    --tenue: #425466;
-    --linea: #b9ab90;
+    --navy: #13305C;
+    --navy-2: #0E2547;
+    --crema: #FBF8F2;
+    --crema-2: #F4EFE5;
+    --blanco: #ffffff;
+    --texto: #1B1612;
+    --tenue: #54493A;
+    --linea: #C9BCA1;
     --rojo: #8c1d18;
     --verde: #1f5c3a;
     --foco: #0b5cad;
@@ -743,7 +950,13 @@ const HTML_ADMIN = `<!DOCTYPE html>
     font-size: 16px;
     line-height: 1.45;
   }
-  h1, h2, h3, h4 { color: var(--navy); line-height: 1.2; margin: 0 0 .5rem; }
+  h1, h2, h3, h4 {
+    color: var(--navy);
+    line-height: 1.2;
+    margin: 0 0 .5rem;
+    font-family: "Bodoni Moda", "Bodoni 72", "Bodoni MT", Didot, Georgia, serif;
+    font-weight: 400;
+  }
   h1 { font-size: 1.45rem; letter-spacing: .01em; }
   h2 { font-size: 1.15rem; }
   h3 { font-size: 1.05rem; margin-top: 1.1rem; }
@@ -927,6 +1140,157 @@ const HTML_ADMIN = `<!DOCTYPE html>
     font-weight: 700;
     text-decoration: none;
   }
+  .barra { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: flex-end; }
+  .pestanas { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .pestana {
+    background: transparent;
+    color: #e8dfca;
+    border: 1px solid transparent;
+    min-height: 44px;
+  }
+  .pestana[aria-current="page"] { background: #fbf8f2; color: var(--navy); }
+  .pestana:hover { background: #1d3a57; color: #fffdf7; }
+  .pestana[aria-current="page"]:hover { background: #fffdf7; color: var(--navy); }
+  .display {
+    font-family: "Bodoni Moda", "Bodoni 72", "Bodoni MT", Didot, Georgia, serif;
+    font-weight: 400;
+  }
+  .display em { font-style: italic; color: #856628; }
+  .avance-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .rotulo {
+    color: #856628;
+    font-size: 11px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: .7rem 0 .3rem;
+  }
+  .campo-ancho { grid-column: 1 / -1; }
+  .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  textarea {
+    font: inherit;
+    width: 100%;
+    min-height: 96px;
+    padding: .55rem .65rem;
+    border: 1px solid #7b8794;
+    border-radius: 10px;
+    background: #fffefb;
+    color: var(--texto);
+  }
+  textarea:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .etapas-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .3rem; }
+  .etapas-chips button {
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid var(--navy);
+    font-size: .86rem;
+    padding: .45rem .7rem;
+  }
+  .etapas-chips button[aria-pressed="true"] { background: var(--navy); color: #fffdf7; }
+  .porcentaje-linea { display: flex; justify-content: space-between; align-items: center; margin-top: .4rem; }
+  .porcentaje-linea b {
+    font-family: "Bodoni Moda", "Bodoni 72", "Bodoni MT", Didot, Georgia, serif;
+    font-size: 1.4rem;
+    color: var(--navy);
+  }
+  input[type="range"] { width: 100%; min-height: 44px; accent-color: #856628; }
+  .miniaturas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: .5rem; }
+  .miniatura {
+    position: relative;
+    border: 1px solid var(--linea);
+    background: #fff;
+    padding: .25rem;
+    border-radius: 10px;
+  }
+  .miniatura img { display: block; width: 100%; height: 88px; object-fit: cover; border-radius: 6px; }
+  .miniatura .quitar {
+    position: absolute;
+    top: .2rem;
+    right: .2rem;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(16, 38, 61, .88);
+    color: #fff;
+    border: 0;
+    font-size: 1.1rem;
+  }
+  .miniatura label { display: flex; gap: .35rem; align-items: center; font-size: .78rem; min-height: 44px; }
+  .miniatura input { width: auto; min-height: auto; margin: 0; }
+  .boton-foto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .5rem .9rem;
+    border: 2px dashed #856628;
+    border-radius: 10px;
+    color: #856628;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .boton-foto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .casilla { display: flex; gap: .6rem; align-items: center; min-height: 44px; font-size: .92rem; }
+  .casilla input { width: auto; min-height: auto; margin: 0; }
+  .resultado {
+    margin-top: 1rem;
+    padding: .8rem;
+    border-left: 3px solid #b8924a;
+    background: #f4efe5;
+    color: var(--texto);
+  }
+  .resultado p { overflow-wrap: anywhere; }
+  .boton-enlace {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .6rem .9rem;
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .boton-enlace.wa { border-color: #1f5c3a; color: #1f5c3a; }
+  .etapa-pill {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fffdf7;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
+  .etapa-pill.e1 { background: #1d3a57; }
+  .etapa-pill.e2 { background: #54493a; }
+  .etapa-pill.e3 { background: #7a4a12; }
+  .etapa-pill.e4 { background: #1f5c3a; }
+  .acciones-fila { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .acciones-fila button, .acciones-fila a { min-height: 44px; padding: .4rem .6rem; font-size: .78rem; }
+  .acciones-fila a {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: none;
+    background: #fff;
+  }
+  .novedad-admin { border-top: 1px solid var(--crema-2); padding: .7rem 0; }
+  .novedad-admin h4 { margin: 0 0 .2rem; }
+  .novedad-admin p { font-size: .9rem; color: var(--tenue); overflow-wrap: anywhere; }
+  .novedad-fotos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+  .novedad-fotos figure { margin: 0; width: 88px; }
+  .novedad-fotos img { display: block; width: 88px; height: 66px; object-fit: cover; border: 1px solid var(--linea); }
+  .novedad-fotos button { min-height: 44px; width: 88px; font-size: .72rem; padding: .2rem; }
+  .aviso-migracion { background: #fbe9c8; color: #5a3a00; border-left: 3px solid #b07a12; padding: .7rem; font-weight: 700; }
+  @media (min-width: 980px) {
+    .avance-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.6rem; }
+    .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (min-width: 640px) {
     .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto; align-items: end; }
   }
@@ -961,11 +1325,19 @@ const HTML_ADMIN = `<!DOCTYPE html>
 </head>
 <body>
 <header class="cabecera">
-  <h1>Faro 33 · Envíos</h1>
-  <p class="sub">Panel privado de la dueña del estudio. Solo lectura descifrada con su sesión.</p>
+  <div class="barra">
+    <div>
+      <h1>Faro 33 · Envíos</h1>
+      <p class="sub">Panel privado de la dueña del estudio. Solo lectura descifrada con su sesión.</p>
+    </div>
+    <nav class="pestanas" aria-label="Secciones del panel">
+      <button type="button" class="pestana" id="tab-envios" aria-current="page">Cuestionarios</button>
+      <button type="button" class="pestana" id="tab-avances">Avances</button>
+    </nav>
+  </div>
 </header>
 <div class="aviso" role="note">Contiene datos personales: no compartas capturas</div>
-<main class="contenedor">
+<main class="contenedor" id="vista-envios">
   <section class="panel" aria-labelledby="titulo-filtros">
     <h2 id="titulo-filtros">Buscar envíos</h2>
     <form id="filtros" class="filtros">
@@ -1028,6 +1400,102 @@ const HTML_ADMIN = `<!DOCTYPE html>
   <p class="pie">Faro 33 Studio · Los datos se muestran solo en esta sesión y no se guardan en el navegador.</p>
 </main>
 
+<main class="contenedor" id="vista-avances" hidden>
+  <p id="av-migracion" class="aviso-migracion" hidden>Falta aplicar la migración de avances en D1. Los cuestionarios siguen funcionando.</p>
+  <div class="avance-grid">
+    <section class="panel" aria-labelledby="avance-titulo">
+      <h2 class="display" id="avance-titulo">Publicar <em>un avance.</em></h2>
+      <p class="meta">Lo que escribas aquí lo verá el cliente en su página privada.</p>
+
+      <div class="rotulo"><label for="av-proyecto">Proyecto</label></div>
+      <select id="av-proyecto"></select>
+      <p id="av-sin-proyectos" class="vacio" hidden>Agrega un proyecto para publicar su primer avance.</p>
+
+      <div class="rotulo" id="av-etapas-rotulo">Etapa actual</div>
+      <div class="etapas-chips" id="av-etapas" role="group" aria-labelledby="av-etapas-rotulo"></div>
+
+      <div class="porcentaje-linea">
+        <span class="rotulo">Avance</span>
+        <b id="av-porcentaje-valor">0 %</b>
+      </div>
+      <input type="range" id="av-porcentaje" min="0" max="100" step="1" value="0" aria-label="Porcentaje de avance">
+
+      <div class="rotulo"><label for="av-titulo">Título y mensaje</label></div>
+      <input id="av-titulo" type="text" maxlength="160" autocomplete="off" placeholder="Ej. Las puertas ya están enchapadas">
+      <textarea id="av-texto" maxlength="2000" placeholder="Cuenta qué se hizo y qué sigue."></textarea>
+
+      <div class="rotulo"><label for="av-fecha">Fecha del avance</label></div>
+      <input id="av-fecha" type="date">
+
+      <div class="rotulo">Fotos (hasta 6)</div>
+      <div id="av-miniaturas" class="miniaturas"></div>
+      <label class="boton-foto">Agregar fotos
+        <input id="av-fotos" type="file" accept="image/jpeg,image/*" multiple>
+      </label>
+      <p id="av-fotos-aviso" class="ayuda" aria-live="polite"></p>
+
+      <label class="casilla"><input id="av-avisar" type="checkbox"> Avisar al cliente por correo con el enlace</label>
+
+      <div class="acciones">
+        <button type="button" id="av-publicar">Publicar avance</button>
+        <button type="button" id="av-preview" class="secundario">Vista previa</button>
+      </div>
+      <p id="av-aviso" role="status"></p>
+
+      <div id="av-resultado" class="resultado" hidden>
+        <p id="av-resultado-texto"></p>
+        <div class="acciones">
+          <a id="av-wa" class="boton-enlace wa" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+          <a id="av-mail" class="boton-enlace">Abrir correo</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="proyectos-titulo">
+      <h2 class="display" id="proyectos-titulo">Proyectos <em>en marcha</em></h2>
+      <div class="tabla-envoltura">
+        <table class="tabla" id="av-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Cliente</th>
+              <th scope="col">Etapa</th>
+              <th scope="col">Último aviso</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="av-filas"></tbody>
+        </table>
+      </div>
+      <p id="av-vacio" class="vacio" hidden>No hay proyectos todavía.</p>
+
+      <details id="av-nuevo">
+        <summary>Agregar proyecto</summary>
+        <form id="av-form-proyecto" class="form-grid">
+          <label>Cliente <input id="np-cliente" type="text" maxlength="120" required></label>
+          <label>Proyecto <input id="np-titulo" type="text" maxlength="160" required></label>
+          <label>Ciudad <input id="np-ciudad" type="text" maxlength="80"></label>
+          <label>Correo <input id="np-correo" type="email" maxlength="160" autocomplete="off"></label>
+          <label>Teléfono (solo dígitos) <input id="np-telefono" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></label>
+          <label>Semanas <input id="np-semanas" type="number" min="1" max="52" value="8" required></label>
+          <label>Inicio <input id="np-inicio" type="date" required></label>
+          <label>Entrega estimada <input id="np-entrega" type="date" required></label>
+          <div class="acciones campo-ancho">
+            <button type="submit">Crear proyecto y enlace</button>
+            <span id="np-aviso" role="status"></span>
+          </div>
+        </form>
+      </details>
+
+      <section aria-labelledby="av-avances-titulo">
+        <h3 id="av-avances-titulo">Novedades publicadas</h3>
+        <p class="meta" id="av-avances-meta">Elige un proyecto para ver sus avances.</p>
+        <div id="av-avances"></div>
+      </section>
+    </section>
+  </div>
+  <p class="pie">Faro 33 Studio · La página del cliente usa un enlace privado con token. No lo compartas en capturas.</p>
+</main>
+
 <dialog id="detalle" aria-labelledby="detalle-titulo">
   <div class="detalle-cabecera">
     <h2 id="detalle-titulo">Envío</h2>
@@ -1077,6 +1545,73 @@ const HTML_ADMIN = `<!DOCTYPE html>
   <div class="acciones">
     <a id="visor-guardar" class="guardar">Guardar foto</a>
   </div>
+</dialog>
+
+<dialog id="proyecto-dialog" aria-labelledby="proyecto-dialog-titulo">
+  <div class="detalle-cabecera">
+    <h2 class="display" id="proyecto-dialog-titulo">Editar proyecto</h2>
+    <button type="button" id="ed-cerrar" class="secundario">Cerrar</button>
+  </div>
+  <div class="form-grid">
+    <label>Cliente <input id="ed-cliente" type="text" maxlength="120"></label>
+    <label>Proyecto <input id="ed-titulo" type="text" maxlength="160"></label>
+    <label>Ciudad <input id="ed-ciudad" type="text" maxlength="80"></label>
+    <label>Correo <input id="ed-correo" type="email" maxlength="160" autocomplete="off"></label>
+    <label>Teléfono (solo dígitos) <input id="ed-telefono" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></label>
+    <label>Semanas <input id="ed-semanas" type="number" min="1" max="52"></label>
+    <label>Inicio <input id="ed-inicio" type="date"></label>
+    <label>Entrega estimada <input id="ed-entrega" type="date"></label>
+    <label>Etapa
+      <select id="ed-etapa">
+        <option value="0">Medición</option>
+        <option value="1">Diseño y aprobación</option>
+        <option value="2">Fabricación en taller</option>
+        <option value="3">Instalación</option>
+        <option value="4">Entrega y revisión</option>
+      </select>
+    </label>
+    <label>Porcentaje <input id="ed-porcentaje" type="number" min="0" max="100"></label>
+    <label class="campo-ancho">Lo que sigue (título) <input id="ed-proximo-titulo" type="text" maxlength="120"></label>
+    <label class="campo-ancho">Lo que sigue (texto) <textarea id="ed-proximo-texto" maxlength="500"></textarea></label>
+    <label class="casilla campo-ancho"><input id="ed-activo" type="checkbox"> Proyecto activo (si se desmarca, el enlace deja de servir)</label>
+  </div>
+  <div class="acciones">
+    <button type="button" id="ed-guardar">Guardar cambios</button>
+    <button type="button" id="ed-regenerar" class="secundario">Regenerar enlace</button>
+    <button type="button" id="ed-revocar" class="peligro">Revocar</button>
+    <button type="button" id="ed-eliminar" class="peligro">Eliminar proyecto</button>
+  </div>
+  <p id="ed-aviso" role="status"></p>
+</dialog>
+
+<dialog id="avance-dialog" aria-labelledby="avance-dialog-titulo">
+  <div class="detalle-cabecera">
+    <h2 class="display" id="avance-dialog-titulo">Editar avance</h2>
+    <button type="button" id="ea-cerrar" class="secundario">Cerrar</button>
+  </div>
+  <div class="form-grid">
+    <label class="campo-ancho">Título <input id="ea-titulo" type="text" maxlength="160"></label>
+    <label class="campo-ancho">Texto <textarea id="ea-texto" maxlength="2000"></textarea></label>
+    <label>Fecha <input id="ea-fecha" type="date"></label>
+    <label>Etapa
+      <select id="ea-etapa">
+        <option value="0">Medición</option>
+        <option value="1">Diseño y aprobación</option>
+        <option value="2">Fabricación en taller</option>
+        <option value="3">Instalación</option>
+        <option value="4">Entrega y revisión</option>
+      </select>
+    </label>
+    <label>Porcentaje <input id="ea-porcentaje" type="number" min="0" max="100"></label>
+    <label class="casilla"><input id="ea-publicado" type="checkbox"> Publicado en la página del cliente</label>
+  </div>
+  <p class="rotulo">Fotos</p>
+  <div id="ea-fotos" class="novedad-fotos"></div>
+  <div class="acciones">
+    <button type="button" id="ea-guardar">Guardar avance</button>
+    <button type="button" id="ea-borrar" class="peligro">Borrar avance</button>
+  </div>
+  <p id="ea-aviso" role="status"></p>
 </dialog>
 
 <script>
@@ -1481,6 +2016,884 @@ const HTML_ADMIN = `<!DOCTYPE html>
     if (evento.target === porId('detalle')) cerrarDetalle();
   });
 
+  /* ---- Pestaña Avances ---- */
+
+  var WA_BASE = 'https' + '://wa.me/';
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun',
+    'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var NOMBRES_ETAPA = ['Medición', 'Diseño y aprobación', 'Fabricación en taller',
+    'Instalación', 'Entrega y revisión'];
+  var ETAPAS_CORTAS = ['Medición', 'Diseño', 'Fabricación', 'Instalación', 'Entrega'];
+  var avProyectos = [];
+  var avProyectoId = null;
+  var avEtapa = 0;
+  var avProyectoEditando = null;
+  var avAvanceEditando = null;
+  var avFotos = [];
+  var avCargada = false;
+
+  function irA(pestana) {
+    var esAvances = pestana === 'avances';
+    porId('vista-envios').hidden = esAvances;
+    porId('vista-avances').hidden = !esAvances;
+    porId('tab-envios').setAttribute('aria-current', esAvances ? 'false' : 'page');
+    porId('tab-avances').setAttribute('aria-current', esAvances ? 'page' : 'false');
+    if (esAvances) {
+      cargarAvances();
+    } else {
+      cargarLista();
+    }
+  }
+
+  function fechaCorta(valor) {
+    if (!valor || !/^\\d{4}-\\d{2}-\\d{2}$/.test(valor)) return '—';
+    var partes = valor.split('-');
+    return Number(partes[2]) + ' ' + MESES[Number(partes[1]) - 1] + ' ' + partes[0];
+  }
+
+  function fechaRelativa(valor) {
+    if (!valor) return '—';
+    var hoy = new Date();
+    var fecha = new Date(valor + 'T12:00:00');
+    if (isNaN(fecha.getTime())) return fechaCorta(valor);
+    var dias = Math.round((Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) -
+      Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate())) / 86400000);
+    if (dias <= 0) return 'Hoy';
+    if (dias === 1) return 'Ayer';
+    return 'Hace ' + dias + ' días';
+  }
+
+  function etapaCorta(indice) {
+    return ETAPAS_CORTAS[Number(indice)] || ETAPAS_CORTAS[0];
+  }
+
+  function telefonoWa(valor) {
+    var digitos = String(valor || '').replace(/\\D/g, '');
+    if (digitos === '') return '';
+    if (digitos.length === 10) return '52' + digitos;
+    return digitos;
+  }
+
+  function avisarAvance(texto, esError) {
+    var nodo = porId('av-aviso');
+    nodo.textContent = texto || '';
+    nodo.className = esError ? 'aviso-error' : 'aviso-ok';
+  }
+
+  function proyectoSeleccionado() {
+    for (var i = 0; i < avProyectos.length; i += 1) {
+      if (Number(avProyectos[i].id) === Number(avProyectoId)) return avProyectos[i];
+    }
+    return null;
+  }
+
+  function pintarEtapas() {
+    var caja = porId('av-etapas');
+    if (caja.firstChild) return;
+    ETAPAS_CORTAS.forEach(function (nombre, indice) {
+      var boton = crear('button', '', nombre);
+      boton.type = 'button';
+      boton.setAttribute('data-etapa', String(indice));
+      boton.addEventListener('click', function () {
+        avEtapa = indice;
+        marcarEtapa();
+      });
+      caja.appendChild(boton);
+    });
+    marcarEtapa();
+  }
+
+  function marcarEtapa() {
+    var botones = porId('av-etapas').querySelectorAll('button[data-etapa]');
+    for (var i = 0; i < botones.length; i += 1) {
+      var activo = Number(botones[i].getAttribute('data-etapa')) === avEtapa;
+      botones[i].setAttribute('aria-pressed', activo ? 'true' : 'false');
+    }
+  }
+
+  function pintarProyectos() {
+    var cuerpo = porId('av-filas');
+    limpiar(cuerpo);
+    var select = porId('av-proyecto');
+    var anterior = avProyectoId;
+    limpiar(select);
+    porId('av-vacio').hidden = avProyectos.length !== 0;
+    porId('av-sin-proyectos').hidden = avProyectos.length !== 0;
+
+    avProyectos.forEach(function (proyecto) {
+      var opcion = document.createElement('option');
+      opcion.value = String(proyecto.id);
+      opcion.textContent = proyecto.cliente + ' · ' + proyecto.titulo;
+      select.appendChild(opcion);
+
+      var tr = document.createElement('tr');
+      var cliente = document.createElement('td');
+      cliente.setAttribute('data-etiqueta', 'Cliente');
+      var nombre = crear('b', '', proyecto.cliente);
+      cliente.appendChild(nombre);
+      cliente.appendChild(crear('div', 'meta', proyecto.titulo));
+      tr.appendChild(cliente);
+
+      var etapa = document.createElement('td');
+      etapa.setAttribute('data-etiqueta', 'Etapa');
+      var pill = crear('span', 'etapa-pill e' + Number(proyecto.etapa || 0), etapaCorta(proyecto.etapa));
+      etapa.appendChild(pill);
+      if (!proyecto.activo) etapa.appendChild(crear('div', 'meta', 'Revocado'));
+      tr.appendChild(etapa);
+
+      var ultimo = document.createElement('td');
+      ultimo.setAttribute('data-etiqueta', 'Último aviso');
+      ultimo.textContent = fechaRelativa(proyecto.ultimo);
+      tr.appendChild(ultimo);
+
+      var acciones = document.createElement('td');
+      acciones.setAttribute('data-etiqueta', 'Acciones');
+      var caja = crear('div', 'acciones-fila');
+
+      var copiar = crear('button', 'secundario', 'Copiar enlace');
+      copiar.type = 'button';
+      copiar.addEventListener('click', function () { copiarEnlace(proyecto); });
+      caja.appendChild(copiar);
+
+      var ver = crear('a', '', 'Vista previa');
+      ver.href = proyecto.enlace;
+      ver.target = '_blank';
+      ver.rel = 'noopener noreferrer';
+      caja.appendChild(ver);
+
+      var editar = crear('button', 'secundario', 'Editar');
+      editar.type = 'button';
+      editar.addEventListener('click', function () { abrirProyectoEdicion(proyecto); });
+      caja.appendChild(editar);
+
+      if (proyecto.activo) {
+        var revocar = crear('button', 'peligro', 'Revocar');
+        revocar.type = 'button';
+        revocar.addEventListener('click', function () { revocarProyecto(proyecto); });
+        caja.appendChild(revocar);
+      } else {
+        var reactivar = crear('button', 'secundario', 'Reactivar');
+        reactivar.type = 'button';
+        reactivar.addEventListener('click', function () {
+          cambiarActivo(proyecto, 1);
+        });
+        caja.appendChild(reactivar);
+      }
+
+      acciones.appendChild(caja);
+      tr.appendChild(acciones);
+      cuerpo.appendChild(tr);
+    });
+
+    if (avProyectos.length > 0) {
+      var existe = avProyectos.some(function (proyecto) {
+        return Number(proyecto.id) === Number(anterior);
+      });
+      avProyectoId = existe ? anterior : Number(avProyectos[0].id);
+      select.value = String(avProyectoId);
+      seleccionarProyecto(avProyectoId);
+    } else {
+      avProyectoId = null;
+      porId('av-avances-meta').textContent = 'Elige un proyecto para ver sus avances.';
+      limpiar(porId('av-avances'));
+    }
+  }
+
+  function seleccionarProyecto(id) {
+    avProyectoId = Number(id);
+    var proyecto = proyectoSeleccionado();
+    if (!proyecto) return;
+    avEtapa = Number(proyecto.etapa) || 0;
+    porId('av-porcentaje').value = String(Number(proyecto.porcentaje) || 0);
+    porId('av-porcentaje-valor').textContent = String(Number(proyecto.porcentaje) || 0) + ' %';
+    marcarEtapa();
+    cargarNovedades(avProyectoId);
+  }
+
+  function cargarAvances() {
+    if (!avCargada) {
+      porId('av-vacio').hidden = true;
+    }
+    return pedir('/api/avances/proyectos', { headers: { Accept: 'application/json' } })
+      .then(function (datos) {
+        avCargada = true;
+        avProyectos = datos && Array.isArray(datos.proyectos) ? datos.proyectos : [];
+        porId('av-migracion').hidden = !(datos && datos.disponible === false);
+        pintarProyectos();
+      })
+      .catch(function () {
+        avProyectos = [];
+        porId('av-migracion').hidden = true;
+        porId('av-vacio').hidden = false;
+        porId('av-vacio').textContent = 'No se pudieron cargar los proyectos. Vuelve a intentarlo.';
+        pintarProyectos();
+      });
+  }
+
+  function copiarEnlace(proyecto) {
+    var texto = proyecto.enlace;
+    function hecho() { avisarAvance('Enlace copiado.', false); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(texto).then(hecho).catch(function () { copiarManual(texto); });
+    } else {
+      copiarManual(texto);
+    }
+  }
+
+  function copiarManual(texto) {
+    var campo = document.createElement('textarea');
+    campo.value = texto;
+    campo.setAttribute('readonly', 'readonly');
+    campo.style.position = 'fixed';
+    campo.style.left = '-9999px';
+    document.body.appendChild(campo);
+    campo.select();
+    try {
+      document.execCommand('copy');
+      avisarAvance('Enlace copiado.', false);
+    } catch (error) {
+      avisarAvance('No se pudo copiar. Selecciona el enlace y cópialo a mano.', true);
+    }
+    document.body.removeChild(campo);
+  }
+
+  function cambiarActivo(proyecto, activo) {
+    return pedir('/api/avances/proyectos/' + proyecto.id, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({ activo: activo })
+    }).then(function () {
+      return cargarAvances().then(function () { return true; });
+    }).catch(function () {
+      avisarAvance('No se pudo cambiar el estado del proyecto.', true);
+      return false;
+    });
+  }
+
+  function revocarProyecto(proyecto) {
+    if (!window.confirm('¿Revocar el enlace de ' + proyecto.cliente +
+        '? El enlace actual dejará de funcionar.')) return;
+    cambiarActivo(proyecto, 0).then(function (ok) {
+      if (ok) avisarAvance('Proyecto revocado. Puedes regenerar un enlace nuevo.', false);
+    });
+  }
+
+  function cargarNovedades(id) {
+    var caja = porId('av-avances');
+    limpiar(caja);
+    porId('av-avances-meta').textContent = 'Cargando avances…';
+    return pedir('/api/avances/proyectos/' + id + '/avances', {
+      headers: { Accept: 'application/json' }
+    }).then(function (datos) {
+      var avances = datos && Array.isArray(datos.avances) ? datos.avances : [];
+      porId('av-avances-meta').textContent = avances.length === 0
+        ? 'Este proyecto todavía no tiene avances.'
+        : avances.length + (avances.length === 1 ? ' avance publicado' : ' avances publicados');
+      avances.forEach(function (avance) {
+        caja.appendChild(novedadAdmin(avance));
+      });
+    }).catch(function () {
+      porId('av-avances-meta').textContent = 'No se pudieron cargar los avances.';
+    });
+  }
+
+  function novedadAdmin(avance) {
+    var bloque = crear('article', 'novedad-admin');
+    var cabecera = crear('div', 'detalle-cabecera');
+    var titulo = crear('h4', 'display', avance.titulo);
+    cabecera.appendChild(titulo);
+    var acciones = crear('div', 'acciones-fila');
+    var editar = crear('button', 'secundario', 'Editar');
+    editar.type = 'button';
+    editar.addEventListener('click', function () { abrirAvanceEdicion(avance); });
+    acciones.appendChild(editar);
+    var borrar = crear('button', 'peligro', 'Borrar');
+    borrar.type = 'button';
+    borrar.addEventListener('click', function () { borrarAvance(avance); });
+    acciones.appendChild(borrar);
+    cabecera.appendChild(acciones);
+    bloque.appendChild(cabecera);
+    bloque.appendChild(crear('p', 'meta',
+      fechaCorta(avance.fecha) + ' · ' + etapaCorta(avance.etapa) + ' · ' +
+      avance.porcentaje + ' %' + (avance.publicado ? '' : ' · No publicado')));
+    bloque.appendChild(crear('p', '', avance.texto));
+    if (Array.isArray(avance.fotos) && avance.fotos.length > 0) {
+      var fotos = crear('div', 'novedad-fotos');
+      avance.fotos.forEach(function (foto) {
+        var figura = document.createElement('figure');
+        var imagen = document.createElement('img');
+        imagen.alt = 'Foto ' + foto.n + (foto.interno ? ' (solo interna)' : '');
+        imagen.loading = 'lazy';
+        imagen.src = '/api/avances/' + avance.id + '/fotos/' + foto.n;
+        figura.appendChild(imagen);
+        var quitar = crear('button', 'secundario', 'Quitar ' + foto.n);
+        quitar.type = 'button';
+        quitar.addEventListener('click', function () { quitarFotoAvance(avance, foto.n); });
+        figura.appendChild(quitar);
+        fotos.appendChild(figura);
+      });
+      bloque.appendChild(fotos);
+    }
+    return bloque;
+  }
+
+  function abrirProyectoEdicion(proyecto) {
+    avProyectoEditando = proyecto;
+    porId('proyecto-dialog-titulo').textContent = 'Proyecto: ' + proyecto.cliente;
+    porId('ed-cliente').value = proyecto.cliente;
+    porId('ed-titulo').value = proyecto.titulo;
+    porId('ed-ciudad').value = proyecto.ciudad || '';
+    porId('ed-correo').value = proyecto.correo || '';
+    porId('ed-telefono').value = proyecto.telefono || '';
+    porId('ed-semanas').value = String(proyecto.semanas || 1);
+    porId('ed-inicio').value = proyecto.inicio || '';
+    porId('ed-entrega').value = proyecto.entrega || '';
+    porId('ed-etapa').value = String(proyecto.etapa || 0);
+    porId('ed-porcentaje').value = String(proyecto.porcentaje || 0);
+    porId('ed-proximo-titulo').value = proyecto.proximo ? proyecto.proximo.titulo : '';
+    porId('ed-proximo-texto').value = proyecto.proximo ? proyecto.proximo.texto : '';
+    porId('ed-activo').checked = !!proyecto.activo;
+    porId('ed-aviso').textContent = '';
+    abrirDialogo('proyecto-dialog');
+  }
+
+  function cuerpoProyectoFormulario() {
+    return {
+      cliente: porId('ed-cliente').value.trim(),
+      titulo: porId('ed-titulo').value.trim(),
+      ciudad: porId('ed-ciudad').value.trim(),
+      correo: porId('ed-correo').value.trim(),
+      telefono: porId('ed-telefono').value.trim(),
+      semanas: Number(porId('ed-semanas').value),
+      inicio: porId('ed-inicio').value,
+      entrega: porId('ed-entrega').value,
+      etapa: Number(porId('ed-etapa').value),
+      porcentaje: Number(porId('ed-porcentaje').value),
+      proximo_titulo: porId('ed-proximo-titulo').value.trim(),
+      proximo_texto: porId('ed-proximo-texto').value.trim(),
+      activo: porId('ed-activo').checked ? 1 : 0
+    };
+  }
+
+  function guardarProyecto() {
+    if (!avProyectoEditando) return;
+    porId('ed-aviso').textContent = 'Guardando…';
+    porId('ed-aviso').className = '';
+    pedir('/api/avances/proyectos/' + avProyectoEditando.id, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify(cuerpoProyectoFormulario())
+    }).then(function () {
+      porId('ed-aviso').textContent = 'Cambios guardados.';
+      porId('ed-aviso').className = 'aviso-ok';
+      return cargarAvances();
+    }).catch(function () {
+      porId('ed-aviso').textContent = 'No se pudieron guardar los cambios. Revisa los campos.';
+      porId('ed-aviso').className = 'aviso-error';
+    });
+  }
+
+  function regenerarProyecto() {
+    if (!avProyectoEditando) return;
+    if (!window.confirm('¿Generar un enlace nuevo? El enlace anterior dejará de servir.')) return;
+    pedir('/api/avances/proyectos/' + avProyectoEditando.id + '/regenerar', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: '{}'
+    }).then(function (datos) {
+      avProyectoEditando.enlace = datos.enlace;
+      porId('ed-aviso').textContent = 'Enlace regenerado. El anterior ya no funciona.';
+      porId('ed-aviso').className = 'aviso-ok';
+      mostrarResultado(datos.enlace, 'Enlace regenerado.');
+      return cargarAvances();
+    }).catch(function () {
+      porId('ed-aviso').textContent = 'No se pudo regenerar el enlace.';
+      porId('ed-aviso').className = 'aviso-error';
+    });
+  }
+
+  function eliminarProyecto() {
+    if (!avProyectoEditando) return;
+    if (!window.confirm('¿Eliminar el proyecto de ' + avProyectoEditando.cliente +
+        '? Se borran también sus avances y fotos. No se puede deshacer.')) return;
+    pedir('/api/avances/proyectos/' + avProyectoEditando.id, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: '{}'
+    }).then(function () {
+      cerrarDialogo('proyecto-dialog');
+      avProyectoEditando = null;
+      avisarAvance('Proyecto eliminado.', false);
+      return cargarAvances();
+    }).catch(function () {
+      porId('ed-aviso').textContent = 'No se pudo eliminar el proyecto.';
+      porId('ed-aviso').className = 'aviso-error';
+    });
+  }
+
+  function abrirAvanceEdicion(avance) {
+    avAvanceEditando = avance;
+    porId('avance-dialog-titulo').textContent = 'Avance: ' + avance.titulo;
+    porId('ea-titulo').value = avance.titulo;
+    porId('ea-texto').value = avance.texto;
+    porId('ea-fecha').value = avance.fecha;
+    porId('ea-etapa').value = String(avance.etapa);
+    porId('ea-porcentaje').value = String(avance.porcentaje);
+    porId('ea-publicado').checked = !!avance.publicado;
+    porId('ea-aviso').textContent = '';
+    pintarFotosAvance(avance);
+    abrirDialogo('avance-dialog');
+  }
+
+  function pintarFotosAvance(avance) {
+    var caja = porId('ea-fotos');
+    limpiar(caja);
+    var fotos = Array.isArray(avance.fotos) ? avance.fotos : [];
+    if (fotos.length === 0) {
+      caja.appendChild(crear('p', 'meta', 'Sin fotos.'));
+      return;
+    }
+    fotos.forEach(function (foto) {
+      var figura = document.createElement('figure');
+      var imagen = document.createElement('img');
+      imagen.alt = 'Foto ' + foto.n;
+      imagen.src = '/api/avances/' + avance.id + '/fotos/' + foto.n;
+      figura.appendChild(imagen);
+      var quitar = crear('button', 'peligro', 'Quitar ' + foto.n);
+      quitar.type = 'button';
+      quitar.addEventListener('click', function () { quitarFotoAvance(avance, foto.n, true); });
+      figura.appendChild(quitar);
+      caja.appendChild(figura);
+    });
+  }
+
+  function guardarAvance() {
+    if (!avAvanceEditando) return;
+    porId('ea-aviso').textContent = 'Guardando…';
+    porId('ea-aviso').className = '';
+    pedir('/api/avances/' + avAvanceEditando.id, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        titulo: porId('ea-titulo').value.trim(),
+        texto: porId('ea-texto').value.trim(),
+        fecha: porId('ea-fecha').value,
+        etapa: Number(porId('ea-etapa').value),
+        porcentaje: Number(porId('ea-porcentaje').value),
+        publicado: porId('ea-publicado').checked ? 1 : 0
+      })
+    }).then(function () {
+      porId('ea-aviso').textContent = 'Avance guardado.';
+      porId('ea-aviso').className = 'aviso-ok';
+      return cargarNovedades(avProyectoId);
+    }).catch(function () {
+      porId('ea-aviso').textContent = 'No se pudo guardar el avance.';
+      porId('ea-aviso').className = 'aviso-error';
+    });
+  }
+
+  function borrarAvance(avance) {
+    if (!window.confirm('¿Borrar el avance «' + avance.titulo + '» y sus fotos?')) return;
+    pedir('/api/avances/' + avance.id, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: '{}'
+    }).then(function () {
+      cerrarDialogo('avance-dialog');
+      return cargarNovedades(avProyectoId);
+    }).catch(function () {
+      avisarAvance('No se pudo borrar el avance.', true);
+    });
+  }
+
+  function quitarFotoAvance(avance, n, enDialogo) {
+    if (!window.confirm('¿Quitar la foto ' + n + '?')) return;
+    pedir('/api/avances/' + avance.id + '/fotos/' + n, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: '{}'
+    }).then(function () {
+      avance.fotos = (avance.fotos || []).filter(function (foto) { return Number(foto.n) !== n; });
+      if (enDialogo) pintarFotosAvance(avance);
+      return cargarNovedades(avProyectoId);
+    }).catch(function () {
+      avisarAvance('No se pudo quitar la foto.', true);
+    });
+  }
+
+  function abrirDialogo(id) {
+    var dialogo = porId(id);
+    if (typeof dialogo.showModal === 'function') {
+      if (!dialogo.open) dialogo.showModal();
+    } else {
+      dialogo.setAttribute('open', 'open');
+    }
+  }
+
+  function cerrarDialogo(id) {
+    var dialogo = porId(id);
+    if (typeof dialogo.close === 'function' && dialogo.open) dialogo.close();
+    else dialogo.removeAttribute('open');
+  }
+
+  function mostrarResultado(enlace, texto) {
+    var proyecto = proyectoSeleccionado();
+    porId('av-resultado').hidden = false;
+    porId('av-resultado-texto').textContent = texto + ' Enlace: ' + enlace + '.';
+    var mensaje = proyecto
+      ? 'Hola ' + proyecto.cliente + ', hay un avance nuevo de tu proyecto: ' + enlace
+      : 'Hay un avance nuevo en tu proyecto: ' + enlace;
+    var numero = proyecto ? telefonoWa(proyecto.telefono) : '';
+    porId('av-wa').href = WA_BASE + numero + '?text=' + encodeURIComponent(mensaje);
+    var correo = proyecto ? proyecto.correo : '';
+    if (correo) {
+      porId('av-mail').hidden = false;
+      porId('av-mail').href = 'mailto:' + correo +
+        '?subject=' + encodeURIComponent('Hay un avance nuevo en tu proyecto') +
+        '&body=' + encodeURIComponent(mensaje);
+    } else {
+      porId('av-mail').hidden = true;
+      porId('av-mail').removeAttribute('href');
+    }
+  }
+
+  function leerDataURL(blob) {
+    return new Promise(function (resolve, reject) {
+      var lector = new FileReader();
+      lector.onload = function () { resolve(String(lector.result)); };
+      lector.onerror = reject;
+      lector.readAsDataURL(blob);
+    });
+  }
+
+  function quitarMetadatos(bytes) {
+    if (bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+    var partes = [bytes.subarray(0, 2)];
+    var i = 2;
+    while (i < bytes.length) {
+      if (bytes[i] !== 0xFF) return null;
+      while (bytes[i + 1] === 0xFF) i += 1;
+      var marca = bytes[i + 1];
+      if (marca === 0xDA) {
+        partes.push(bytes.subarray(i));
+        return partes;
+      }
+      if (marca === 0x01 || (marca >= 0xD0 && marca <= 0xD7)) {
+        partes.push(bytes.subarray(i, i + 2));
+        i += 2;
+        continue;
+      }
+      var tramo = bytes[i + 2] * 256 + bytes[i + 3];
+      if (!(tramo >= 2) || i + 2 + tramo > bytes.length) return null;
+      if (marca !== 0xE1 && marca !== 0xED) partes.push(bytes.subarray(i, i + 2 + tramo));
+      i += 2 + tramo;
+    }
+    return null;
+  }
+
+  async function decodificarFoto(archivo) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        var mapa = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+        return {
+          fuente: mapa, ancho: mapa.width, alto: mapa.height,
+          liberar: function () { if (mapa.close) mapa.close(); }
+        };
+      } catch (error) { /* se intenta con img */ }
+    }
+    var url = URL.createObjectURL(archivo);
+    var imagen = new Image();
+    try {
+      await new Promise(function (resolve, reject) {
+        imagen.onload = resolve;
+        imagen.onerror = reject;
+        imagen.src = url;
+      });
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      throw error;
+    }
+    return {
+      fuente: imagen, ancho: imagen.naturalWidth, alto: imagen.naturalHeight,
+      liberar: function () { URL.revokeObjectURL(url); }
+    };
+  }
+
+  async function reducirFoto(archivo) {
+    var imagen = await decodificarFoto(archivo);
+    var lienzo = document.createElement('canvas');
+    var lados = [1600, 1280, 1024, 800, 640];
+    var calidades = [0.8, 0.7, 0.6, 0.5];
+    try {
+      if (!imagen.ancho || !imagen.alto) throw new Error('imagen vacía');
+      for (var i = 0; i < lados.length; i += 1) {
+        var escala = Math.min(1, lados[i] / Math.max(imagen.ancho, imagen.alto));
+        lienzo.width = Math.max(1, Math.round(imagen.ancho * escala));
+        lienzo.height = Math.max(1, Math.round(imagen.alto * escala));
+        var contexto = lienzo.getContext('2d');
+        contexto.fillStyle = '#fff';
+        contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+        contexto.drawImage(imagen.fuente, 0, 0, lienzo.width, lienzo.height);
+        for (var j = 0; j < calidades.length; j += 1) {
+          var salida = await new Promise(function (resolve) {
+            lienzo.toBlob(resolve, 'image/jpeg', calidades[j]);
+          });
+          if (!salida) throw new Error('no se pudo convertir');
+          var partes = quitarMetadatos(new Uint8Array(await salida.arrayBuffer()));
+          if (!partes) throw new Error('no se pudo convertir');
+          var limpia = new Blob(partes, { type: 'image/jpeg' });
+          if (limpia.size <= 600 * 1024) return limpia;
+        }
+      }
+      throw new Error('demasiado grande');
+    } finally {
+      lienzo.width = 0;
+      lienzo.height = 0;
+      imagen.liberar();
+    }
+  }
+
+  function agregarFotos(lista) {
+    var archivos = Array.prototype.slice.call(lista || []);
+    var aviso = porId('av-fotos-aviso');
+    if (archivos.length === 0) return;
+    aviso.textContent = 'Preparando fotos…';
+    var pendientes = archivos.slice(0, Math.max(0, 6 - avFotos.length));
+    if (archivos.length > pendientes.length) {
+      aviso.textContent = 'Solo caben 6 fotos por avance.';
+    }
+    var cadena = Promise.resolve();
+    pendientes.forEach(function (archivo) {
+      cadena = cadena.then(function () {
+        if (!/^image\\//.test(archivo.type)) return null;
+        return reducirFoto(archivo).then(function (blob) {
+          return leerDataURL(blob).then(function (url) {
+            avFotos.push({ blob: blob, url: url, interno: false });
+          });
+        }).catch(function () {
+          aviso.textContent = 'Una foto no se pudo preparar; intenta con otra.';
+        });
+      });
+    });
+    cadena.then(function () {
+      porId('av-fotos').value = '';
+      pintarMiniaturas();
+      if (aviso.textContent === 'Preparando fotos…') aviso.textContent = '';
+    });
+  }
+
+  function pintarMiniaturas() {
+    var caja = porId('av-miniaturas');
+    limpiar(caja);
+    avFotos.forEach(function (foto, indice) {
+      var figura = crear('figure', 'miniatura');
+      var imagen = document.createElement('img');
+      imagen.alt = 'Foto ' + (indice + 1) + ' lista para publicar';
+      imagen.src = foto.url;
+      figura.appendChild(imagen);
+      var quitar = crear('button', 'quitar', '×');
+      quitar.type = 'button';
+      quitar.setAttribute('aria-label', 'Quitar foto ' + (indice + 1));
+      quitar.addEventListener('click', function () {
+        avFotos.splice(indice, 1);
+        pintarMiniaturas();
+      });
+      figura.appendChild(quitar);
+      var etiqueta = document.createElement('label');
+      var casilla = document.createElement('input');
+      casilla.type = 'checkbox';
+      casilla.checked = foto.interno;
+      casilla.addEventListener('change', function () { foto.interno = casilla.checked; });
+      etiqueta.appendChild(casilla);
+      etiqueta.appendChild(document.createTextNode('Solo interno'));
+      figura.appendChild(etiqueta);
+      caja.appendChild(figura);
+    });
+  }
+
+  function subirFotos(avanceId) {
+    var fallos = 0;
+    var cadena = Promise.resolve();
+    avFotos.forEach(function (foto, indice) {
+      cadena = cadena.then(function () {
+        var n = indice + 1;
+        return fetch('/api/avances/' + avanceId + '/fotos?n=' + n +
+          (foto.interno ? '&interno=1' : ''), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'image/jpeg',
+            'X-F33-Admin': '1',
+            Accept: 'application/json'
+          },
+          body: foto.blob
+        }).then(function (respuesta) {
+          if (!respuesta.ok) fallos += 1;
+        }).catch(function () { fallos += 1; });
+      });
+    });
+    return cadena.then(function () { return fallos; });
+  }
+
+  function publicarAvance() {
+    var proyecto = proyectoSeleccionado();
+    if (!proyecto) {
+      avisarAvance('Primero agrega o elige un proyecto.', true);
+      return;
+    }
+    var titulo = porId('av-titulo').value.trim();
+    var texto = porId('av-texto').value.trim();
+    if (!titulo || !texto) {
+      avisarAvance('Escribe un título y un mensaje.', true);
+      return;
+    }
+    var boton = porId('av-publicar');
+    boton.disabled = true;
+    avisarAvance('Publicando…', false);
+
+    var datos = {
+      titulo: titulo,
+      texto: texto,
+      etapa: avEtapa,
+      porcentaje: Number(porId('av-porcentaje').value),
+      avisar_correo: porId('av-avisar').checked
+    };
+    if (porId('av-fecha').value) datos.fecha = porId('av-fecha').value;
+
+    pedir('/api/avances/proyectos/' + proyecto.id + '/avances', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify(datos)
+    }).then(function (resultado) {
+      return subirFotos(resultado.id).then(function (fallos) {
+        var mensaje = 'Avance publicado.';
+        if (fallos > 0) mensaje += ' ' + fallos + ' foto(s) no se pudieron subir.';
+        if (resultado.aviso && resultado.aviso.enviado) mensaje += ' Aviso por correo enviado.';
+        avisarAvance(mensaje, fallos > 0);
+        mostrarResultado(resultado.enlace, mensaje);
+        porId('av-titulo').value = '';
+        porId('av-texto').value = '';
+        porId('av-fotos').value = '';
+        avFotos = [];
+        pintarMiniaturas();
+        porId('av-fotos-aviso').textContent = '';
+        return cargarAvances();
+      });
+    }).catch(function () {
+      avisarAvance('No se pudo publicar el avance. Revisa los campos e intenta de nuevo.', true);
+    }).then(function () {
+      boton.disabled = false;
+    });
+  }
+
+  function crearProyectoFormulario(evento) {
+    evento.preventDefault();
+    var aviso = porId('np-aviso');
+    aviso.textContent = 'Creando…';
+    aviso.className = '';
+    var datos = {
+      cliente: porId('np-cliente').value.trim(),
+      titulo: porId('np-titulo').value.trim(),
+      ciudad: porId('np-ciudad').value.trim(),
+      correo: porId('np-correo').value.trim(),
+      telefono: porId('np-telefono').value.trim(),
+      semanas: Number(porId('np-semanas').value),
+      inicio: porId('np-inicio').value,
+      entrega: porId('np-entrega').value
+    };
+    pedir('/api/avances/proyectos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-F33-Admin': '1',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify(datos)
+    }).then(function (resultado) {
+      aviso.textContent = 'Proyecto creado. Enlace listo para copiar.';
+      aviso.className = 'aviso-ok';
+      porId('av-form-proyecto').reset();
+      avProyectoId = Number(resultado.id);
+      porId('av-nuevo').open = false;
+      return cargarAvances().then(function () {
+        mostrarResultado(resultado.enlace, 'Proyecto creado.');
+      });
+    }).catch(function () {
+      aviso.textContent = 'No se pudo crear. Revisa las fechas y el teléfono (solo dígitos).';
+      aviso.className = 'aviso-error';
+    });
+  }
+
+  pintarEtapas();
+
+  porId('tab-envios').addEventListener('click', function () { irA('envios'); });
+  porId('tab-avances').addEventListener('click', function () { irA('avances'); });
+  porId('av-proyecto').addEventListener('change', function () {
+    seleccionarProyecto(porId('av-proyecto').value);
+  });
+  porId('av-porcentaje').addEventListener('input', function () {
+    porId('av-porcentaje-valor').textContent = porId('av-porcentaje').value + ' %';
+  });
+  porId('av-fotos').addEventListener('change', function () {
+    agregarFotos(porId('av-fotos').files);
+  });
+  porId('av-publicar').addEventListener('click', publicarAvance);
+  porId('av-preview').addEventListener('click', function () {
+    var proyecto = proyectoSeleccionado();
+    if (proyecto) window.open(proyecto.enlace, '_blank', 'noopener');
+    else avisarAvance('Primero agrega o elige un proyecto.', true);
+  });
+  porId('av-form-proyecto').addEventListener('submit', crearProyectoFormulario);
+  porId('ed-guardar').addEventListener('click', guardarProyecto);
+  porId('ed-cerrar').addEventListener('click', function () { cerrarDialogo('proyecto-dialog'); });
+  porId('ed-regenerar').addEventListener('click', regenerarProyecto);
+  porId('ed-revocar').addEventListener('click', function () {
+    if (avProyectoEditando) revocarProyecto(avProyectoEditando);
+  });
+  porId('ed-eliminar').addEventListener('click', eliminarProyecto);
+  porId('ea-guardar').addEventListener('click', guardarAvance);
+  porId('ea-cerrar').addEventListener('click', function () { cerrarDialogo('avance-dialog'); });
+  porId('ea-borrar').addEventListener('click', function () {
+    if (avAvanceEditando) borrarAvance(avAvanceEditando);
+  });
+  porId('proyecto-dialog').addEventListener('click', function (evento) {
+    if (evento.target === porId('proyecto-dialog')) cerrarDialogo('proyecto-dialog');
+  });
+  porId('avance-dialog').addEventListener('click', function (evento) {
+    if (evento.target === porId('avance-dialog')) cerrarDialogo('avance-dialog');
+  });
+
   cargarLista();
 })();
 </script>
@@ -1505,6 +2918,7 @@ const HTML_ADMIN = `<!DOCTYPE html>
 
 const POR_PAGINA = 25;
 const MAX_CUERPO = 4 * 1024;
+const MAX_CUERPO_AVANCE = 16 * 1024;
 const MAX_EXPORTACION = 2000;
 
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
@@ -1566,9 +2980,10 @@ function mutacionPermitida(request) {
   }
 }
 
-async function leerCuerpoJSON(request) {
+async function leerCuerpoJSON(request, maximo) {
+  const tope = Number.isSafeInteger(maximo) && maximo > 0 ? maximo : MAX_CUERPO;
   const declarado = Number(request.headers.get('Content-Length'));
-  if (Number.isFinite(declarado) && declarado > MAX_CUERPO) {
+  if (Number.isFinite(declarado) && declarado > tope) {
     return { ok: false, error: 'tamano' };
   }
   let texto;
@@ -1577,7 +2992,7 @@ async function leerCuerpoJSON(request) {
   } catch {
     return { ok: false, error: 'json' };
   }
-  if (new TextEncoder().encode(texto).byteLength > MAX_CUERPO) {
+  if (new TextEncoder().encode(texto).byteLength > tope) {
     return { ok: false, error: 'tamano' };
   }
   let datos;
@@ -1878,6 +3293,658 @@ async function exportarCSV(request, env, correo) {
   });
 }
 
+/* ---- Pestaña «Avances»: proyectos, avances y fotos ---- */
+
+function esSinTablaAvance(error) {
+  return /no such table:\s*(main\.)?(proyectos|avances|avance_fotos)\b/i
+    .test(String(error && error.message));
+}
+
+function mutacionCrudaPermitida(request) {
+  if (request.headers.get('X-F33-Admin') !== '1') return false;
+  const origen = request.headers.get('Origin');
+  if (origen === null || origen === '') return true;
+  try {
+    return new URL(origen).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+function idValido(valor) {
+  return /^\d{1,12}$/.test(String(valor || '')) && Number(valor) > 0;
+}
+
+function correoValido(valor) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor) && valor.length <= 160;
+}
+
+function telefonoValido(valor) {
+  return valor === '' || (valor.length >= 10 && valor.length <= 15);
+}
+
+function proyectoNormalizado(entrada, base) {
+  const datos = { ...base };
+  const tiene = campo => Object.prototype.hasOwnProperty.call(entrada, campo);
+
+  if (tiene('cliente') || datos.cliente === undefined) {
+    datos.cliente = limitarTexto(entrada.cliente, 120);
+  }
+  if (tiene('titulo') || datos.titulo === undefined) {
+    datos.titulo = limitarTexto(entrada.titulo, 160);
+  }
+  if (tiene('ciudad') || datos.ciudad === undefined) {
+    datos.ciudad = limitarTexto(entrada.ciudad, 80);
+  }
+  if (tiene('correo') || datos.correo === undefined) {
+    datos.correo = limitarTexto(entrada.correo, 160).toLowerCase();
+  }
+  if (tiene('telefono') || datos.telefono === undefined) {
+    datos.telefono = soloDigitos(entrada.telefono, 20);
+  }
+  if (tiene('inicio') || datos.inicio === undefined) {
+    datos.inicio = typeof entrada.inicio === 'string' ? entrada.inicio : '';
+  }
+  if (tiene('entrega') || datos.entrega === undefined) {
+    datos.entrega = typeof entrada.entrega === 'string' ? entrada.entrega : '';
+  }
+  if (tiene('semanas') || datos.semanas === undefined) {
+    datos.semanas = Number(entrada.semanas);
+  }
+  if (tiene('etapa') || datos.etapa === undefined) {
+    datos.etapa = Number(entrada.etapa === undefined ? 0 : entrada.etapa);
+  }
+  if (tiene('porcentaje') || datos.porcentaje === undefined) {
+    datos.porcentaje = Number(entrada.porcentaje === undefined ? 0 : entrada.porcentaje);
+  }
+
+  const proximo = entrada.proximo !== null && typeof entrada.proximo === 'object' &&
+    !Array.isArray(entrada.proximo) ? entrada.proximo : {};
+  if (tiene('proximo_titulo') || tiene('proximo') || datos.proximo_titulo === undefined) {
+    datos.proximo_titulo = limitarTexto(
+      tiene('proximo_titulo') ? entrada.proximo_titulo : proximo.titulo, 120);
+  }
+  if (tiene('proximo_texto') || tiene('proximo') || datos.proximo_texto === undefined) {
+    datos.proximo_texto = limitarTexto(
+      tiene('proximo_texto') ? entrada.proximo_texto : proximo.texto, 500);
+  }
+
+  if (!datos.cliente) return { ok: false, error: 'cliente' };
+  if (!datos.titulo) return { ok: false, error: 'titulo' };
+  if (datos.correo && !correoValido(datos.correo)) return { ok: false, error: 'correo' };
+  if (!telefonoValido(datos.telefono)) return { ok: false, error: 'telefono' };
+  if (!esFechaISO(datos.inicio)) return { ok: false, error: 'inicio' };
+  if (!esFechaISO(datos.entrega)) return { ok: false, error: 'entrega' };
+  if (datos.entrega < datos.inicio) return { ok: false, error: 'fechas' };
+  if (!Number.isInteger(datos.semanas) || datos.semanas < 1 || datos.semanas > 52) {
+    return { ok: false, error: 'semanas' };
+  }
+  if (!etapaValida(datos.etapa)) return { ok: false, error: 'etapa' };
+  if (!porcentajeValido(datos.porcentaje)) return { ok: false, error: 'porcentaje' };
+  return { ok: true, datos };
+}
+
+function proyectoParaPanel(fila, datos, token, ultimo) {
+  return {
+    id: Number(fila.id),
+    creado: fila.created_at,
+    activo: Number(fila.activo) === 1 ? 1 : 0,
+    cliente: datos.cliente || '',
+    titulo: datos.titulo || '',
+    ciudad: datos.ciudad || '',
+    correo: datos.correo || '',
+    telefono: datos.telefono || '',
+    inicio: datos.inicio || '',
+    entrega: datos.entrega || '',
+    semanas: Number(datos.semanas) || 1,
+    etapa: etapaValida(datos.etapa) ? Number(datos.etapa) : 0,
+    porcentaje: porcentajeValido(datos.porcentaje) ? Number(datos.porcentaje) : 0,
+    proximo: {
+      titulo: datos.proximo_titulo || '',
+      texto: datos.proximo_texto || ''
+    },
+    enlace: enlaceAvance(token),
+    ultimo: typeof ultimo === 'string' ? ultimo : null
+  };
+}
+
+async function listarProyectos(env) {
+  const consulta = await env.DB.prepare(
+    'SELECT * FROM proyectos ORDER BY created_at DESC, id DESC'
+  ).all();
+  const filas = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  const proyectos = [];
+  for (const fila of filas) {
+    try {
+      const datos = await abrirProyecto(env, fila);
+      const token = await tokenDeProyecto(env, fila);
+      const ultimoFila = await env.DB.prepare(
+        'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
+        'ORDER BY fecha DESC, id DESC LIMIT 1'
+      ).bind(fila.id).first();
+      proyectos.push(proyectoParaPanel(
+        fila, datos, token, ultimoFila ? ultimoFila.fecha : null
+      ));
+    } catch {
+      // Una fila ilegible no debe impedir administrar las demás.
+    }
+  }
+  return proyectos;
+}
+
+async function crearProyecto(request, env, correo) {
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+  const revision = proyectoNormalizado(cuerpo.datos, {});
+  if (!revision.ok) return json(400, { ok: false, error: revision.error });
+
+  const token = tokenNuevo();
+  const tokenHmac = await hmacHex(env.HMAC_KEY, token);
+  const { version, clave } = await claveActiva(env);
+  const insercion = await env.DB.prepare(
+    'INSERT INTO proyectos (created_at, activo, token_hmac, key_version) VALUES (?, 1, ?, ?)'
+  ).bind(ahoraISO(), tokenHmac, version).run();
+  const id = Number(insercion && insercion.meta ? insercion.meta.last_row_id : 0);
+  if (!id) return json(500, { ok: false, error: 'interno' });
+
+  try {
+    const tokenCifrado = await cifrar(clave, { token }, aadDe('proyectos', id));
+    const datosCifrados = await cifrar(clave, revision.datos, aadDe('proyectos', id));
+    await env.DB.prepare(
+      'UPDATE proyectos SET token_iv = ?, token_cifrado = ?, datos_iv = ?, datos_cifrado = ? ' +
+      'WHERE id = ?'
+    ).bind(tokenCifrado.iv, tokenCifrado.ciphertext,
+      datosCifrados.iv, datosCifrados.ciphertext, id).run();
+  } catch (error) {
+    try {
+      await env.DB.prepare('DELETE FROM proyectos WHERE id = ?').bind(id).run();
+    } catch {
+      // Si tampoco se puede limpiar, la fila queda inservible, nunca con PII en claro.
+    }
+    throw error;
+  }
+
+  await auditar(env, correo, 'avance:proyecto:nuevo', 'P' + id);
+  return json(200, {
+    ok: true,
+    id,
+    enlace: enlaceAvance(token),
+    proyecto: {
+      id,
+      cliente: revision.datos.cliente,
+      titulo: revision.datos.titulo
+    }
+  });
+}
+
+async function actualizarProyecto(request, env, id, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+
+  const actuales = await abrirProyecto(env, fila);
+  const revision = proyectoNormalizado(cuerpo.datos, actuales);
+  if (!revision.ok) return json(400, { ok: false, error: revision.error });
+
+  let activo = Number(fila.activo) === 1 ? 1 : 0;
+  if (Object.prototype.hasOwnProperty.call(cuerpo.datos, 'activo')) {
+    const pedido = cuerpo.datos.activo;
+    if (pedido === true || pedido === 1 || pedido === '1') activo = 1;
+    else if (pedido === false || pedido === 0 || pedido === '0') activo = 0;
+    else return json(400, { ok: false, error: 'activo' });
+  }
+
+  const token = await tokenDeProyecto(env, fila);
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrar(clave, revision.datos, aadDe('proyectos', id));
+  const cifradoToken = await cifrar(clave, { token }, aadDe('proyectos', id));
+  await env.DB.prepare(
+    'UPDATE proyectos SET token_iv = ?, token_cifrado = ?, datos_iv = ?, datos_cifrado = ?, ' +
+    'activo = ?, key_version = ? WHERE id = ?'
+  ).bind(cifradoToken.iv, cifradoToken.ciphertext, cifrado.iv, cifrado.ciphertext,
+    activo, version, id).run();
+
+  await auditar(env, correo, 'avance:proyecto:editar', 'P' + id);
+  return json(200, {
+    ok: true,
+    id,
+    activo,
+    enlace: enlaceAvance(token),
+    proyecto: proyectoParaPanel({ ...fila, activo }, revision.datos, token, null)
+  });
+}
+
+async function regenerarProyecto(env, id, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+
+  const datos = await abrirProyecto(env, fila);
+  const token = tokenNuevo();
+  const tokenHmac = await hmacHex(env.HMAC_KEY, token);
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrar(clave, { token }, aadDe('proyectos', id));
+  const cifradoDatos = await cifrar(clave, datos, aadDe('proyectos', id));
+  await env.DB.prepare(
+    'UPDATE proyectos SET token_hmac = ?, token_iv = ?, token_cifrado = ?, datos_iv = ?, ' +
+    'datos_cifrado = ?, key_version = ? WHERE id = ?'
+  ).bind(tokenHmac, cifrado.iv, cifrado.ciphertext, cifradoDatos.iv, cifradoDatos.ciphertext,
+    version, id).run();
+
+  await auditar(env, correo, 'avance:proyecto:regenerar', 'P' + id);
+  return json(200, { ok: true, id, enlace: enlaceAvance(token) });
+}
+
+async function borrarProyecto(env, id, correo) {
+  const fila = await env.DB.prepare('SELECT id FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+
+  const consulta = await env.DB.prepare(
+    'SELECT id FROM avances WHERE proyecto_id = ?'
+  ).bind(id).all();
+  const avances = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  for (const avance of avances) {
+    await env.DB.prepare('DELETE FROM avance_fotos WHERE avance_id = ?').bind(avance.id).run();
+  }
+  await env.DB.prepare('DELETE FROM avances WHERE proyecto_id = ?').bind(id).run();
+  await env.DB.prepare('DELETE FROM proyectos WHERE id = ?').bind(id).run();
+
+  await auditar(env, correo, 'avance:proyecto:borrar', 'P' + id);
+  return json(200, { ok: true, id });
+}
+
+async function listarAvances(env, proyectoId) {
+  const proyecto = await env.DB.prepare(
+    'SELECT id FROM proyectos WHERE id = ?'
+  ).bind(proyectoId).first();
+  if (!proyecto) return json(404, { ok: false, error: 'proyecto' });
+
+  const consulta = await env.DB.prepare(
+    'SELECT * FROM avances WHERE proyecto_id = ? ORDER BY fecha DESC, id DESC'
+  ).bind(proyectoId).all();
+  const filas = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  const avances = [];
+  for (const fila of filas) {
+    try {
+      const datos = await abrirAvance(env, fila);
+      const fotosConsulta = await env.DB.prepare(
+        'SELECT n, bytes, interno FROM avance_fotos WHERE avance_id = ? ORDER BY n'
+      ).bind(fila.id).all();
+      const fotos = fotosConsulta && Array.isArray(fotosConsulta.results)
+        ? fotosConsulta.results.map(foto => ({
+          n: Number(foto.n),
+          bytes: Number(foto.bytes),
+          interno: Number(foto.interno) === 1 ? 1 : 0
+        }))
+        : [];
+      avances.push({
+        id: Number(fila.id),
+        fecha: fila.fecha,
+        publicado: Number(fila.publicado) === 1 ? 1 : 0,
+        titulo: datos.titulo || '',
+        texto: datos.texto || '',
+        etapa: etapaValida(datos.etapa) ? Number(datos.etapa) : 0,
+        porcentaje: porcentajeValido(datos.porcentaje) ? Number(datos.porcentaje) : 0,
+        fotos
+      });
+    } catch {
+      // Se omite la fila ilegible.
+    }
+  }
+  return json(200, { ok: true, avances });
+}
+
+async function avisarClienteAvance(env, datosProyecto, enlace, pedido) {
+  if (!pedido) return { enviado: false, motivo: 'sin_pedido' };
+  if (env.AVISO_CLIENTE !== '1') return { enviado: false, motivo: 'apagado' };
+  if (!datosProyecto || !datosProyecto.correo) return { enviado: false, motivo: 'sin_correo' };
+  if (!env.AVISO || typeof env.AVISO.send !== 'function') {
+    return { enviado: false, motivo: 'sin_binding' };
+  }
+  try {
+    await env.AVISO.send({
+      from: 'avisos@faro33studio.com',
+      to: datosProyecto.correo,
+      subject: 'Hay un avance nuevo en tu proyecto',
+      text: 'Hay un avance nuevo en tu proyecto.\n\n' + enlace
+    });
+    return { enviado: true };
+  } catch {
+    return { enviado: false, motivo: 'fallo' };
+  }
+}
+
+async function crearAvance(request, env, proyectoId, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?')
+    .bind(proyectoId).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  const proyecto = await abrirProyecto(env, fila);
+  const token = await tokenDeProyecto(env, fila);
+  const enlace = enlaceAvance(token);
+
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+  const datos = cuerpo.datos;
+
+  const titulo = limitarTexto(datos.titulo, 160);
+  const texto = limitarTexto(datos.texto, 2000);
+  const etapa = datos.etapa === undefined ? Number(proyecto.etapa) || 0 : Number(datos.etapa);
+  const porcentaje = datos.porcentaje === undefined
+    ? Number(proyecto.porcentaje) || 0
+    : Number(datos.porcentaje);
+  const fecha = datos.fecha === undefined ? fechaHoyISO() : datos.fecha;
+
+  if (!titulo) return json(400, { ok: false, error: 'titulo' });
+  if (!texto) return json(400, { ok: false, error: 'texto' });
+  if (!etapaValida(etapa)) return json(400, { ok: false, error: 'etapa' });
+  if (!porcentajeValido(porcentaje)) return json(400, { ok: false, error: 'porcentaje' });
+  if (!esFechaISO(fecha)) return json(400, { ok: false, error: 'fecha' });
+
+  const { version, clave } = await claveActiva(env);
+  const insercion = await env.DB.prepare(
+    'INSERT INTO avances (proyecto_id, created_at, fecha, key_version, publicado) ' +
+    'VALUES (?, ?, ?, ?, 1)'
+  ).bind(proyectoId, ahoraISO(), fecha, version).run();
+  const id = Number(insercion && insercion.meta ? insercion.meta.last_row_id : 0);
+  if (!id) return json(500, { ok: false, error: 'interno' });
+
+  const contenido = { titulo, texto, etapa, porcentaje, fecha };
+  try {
+    const cifrado = await cifrar(clave, contenido, aadDe('avances', id));
+    await env.DB.prepare(
+      'UPDATE avances SET datos_iv = ?, datos_cifrado = ? WHERE id = ?'
+    ).bind(cifrado.iv, cifrado.ciphertext, id).run();
+  } catch (error) {
+    try {
+      await env.DB.prepare('DELETE FROM avances WHERE id = ?').bind(id).run();
+    } catch {
+      // Sin datos legibles, el avance no se publica.
+    }
+    throw error;
+  }
+
+  // El avance fija la etapa y el porcentaje del proyecto. Sus datos se
+  // re-cifran con la versión de llave de la fila (puede ser anterior a la activa).
+  const actualizado = { ...proyecto, etapa, porcentaje };
+  const { clave: claveProyecto } = await claveDeVersion(env, fila.key_version);
+  const cifradoProyecto = await cifrar(claveProyecto, actualizado, aadDe('proyectos', proyectoId));
+  await env.DB.prepare(
+    'UPDATE proyectos SET datos_iv = ?, datos_cifrado = ? WHERE id = ?'
+  ).bind(cifradoProyecto.iv, cifradoProyecto.ciphertext, proyectoId).run();
+
+  await auditar(env, correo, 'avance:nuevo', 'A' + id);
+  const aviso = await avisarClienteAvance(env, proyecto, enlace,
+    datos.avisar_correo === true || datos.avisar_correo === 1 ||
+    datos.avisar_correo === '1' || datos.avisarCorreo === true);
+
+  return json(200, { ok: true, id, enlace, aviso });
+}
+
+async function actualizarAvance(request, env, id, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM avances WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'avance' });
+  const actual = await abrirAvance(env, fila);
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+  const datos = cuerpo.datos;
+
+  const titulo = Object.prototype.hasOwnProperty.call(datos, 'titulo')
+    ? limitarTexto(datos.titulo, 160) : actual.titulo;
+  const texto = Object.prototype.hasOwnProperty.call(datos, 'texto')
+    ? limitarTexto(datos.texto, 2000) : actual.texto;
+  const etapa = Object.prototype.hasOwnProperty.call(datos, 'etapa')
+    ? Number(datos.etapa) : Number(actual.etapa);
+  const porcentaje = Object.prototype.hasOwnProperty.call(datos, 'porcentaje')
+    ? Number(datos.porcentaje) : Number(actual.porcentaje);
+  const fecha = Object.prototype.hasOwnProperty.call(datos, 'fecha')
+    ? datos.fecha : fila.fecha;
+  let publicado = Number(fila.publicado) === 1 ? 1 : 0;
+  if (Object.prototype.hasOwnProperty.call(datos, 'publicado')) {
+    if (datos.publicado === true || datos.publicado === 1 || datos.publicado === '1') publicado = 1;
+    else if (datos.publicado === false || datos.publicado === 0 || datos.publicado === '0') publicado = 0;
+    else return json(400, { ok: false, error: 'publicado' });
+  }
+
+  if (!titulo) return json(400, { ok: false, error: 'titulo' });
+  if (!texto) return json(400, { ok: false, error: 'texto' });
+  if (!etapaValida(etapa)) return json(400, { ok: false, error: 'etapa' });
+  if (!porcentajeValido(porcentaje)) return json(400, { ok: false, error: 'porcentaje' });
+  if (!esFechaISO(fecha)) return json(400, { ok: false, error: 'fecha' });
+
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrar(clave,
+    { titulo, texto, etapa, porcentaje, fecha }, aadDe('avances', id));
+  await env.DB.prepare(
+    'UPDATE avances SET datos_iv = ?, datos_cifrado = ?, fecha = ?, publicado = ?, key_version = ? ' +
+    'WHERE id = ?'
+  ).bind(cifrado.iv, cifrado.ciphertext, fecha, publicado, version, id).run();
+
+  await auditar(env, correo, 'avance:editar', 'A' + id);
+  return json(200, { ok: true, id });
+}
+
+async function borrarAvance(env, id, correo) {
+  const fila = await env.DB.prepare('SELECT id FROM avances WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'avance' });
+  await env.DB.prepare('DELETE FROM avance_fotos WHERE avance_id = ?').bind(id).run();
+  await env.DB.prepare('DELETE FROM avances WHERE id = ?').bind(id).run();
+  await auditar(env, correo, 'avance:borrar', 'A' + id);
+  return json(200, { ok: true, id });
+}
+
+async function subirFotoAvance(request, env, url, avanceId, correo) {
+  if (!mutacionCrudaPermitida(request)) {
+    return json(403, { ok: false, error: 'origen' });
+  }
+  const numero = url.searchParams.get('n') || '';
+  if (!/^[1-6]$/.test(numero)) return json(400, { ok: false, error: 'n' });
+  const n = Number(numero);
+  const interno = url.searchParams.get('interno') === '1' ? 1 : 0;
+
+  const avance = await env.DB.prepare(
+    'SELECT id FROM avances WHERE id = ?'
+  ).bind(avanceId).first();
+  if (!avance) return json(404, { ok: false, error: 'avance' });
+
+  const tipo = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (tipo !== 'image/jpeg') return json(415, { ok: false, error: 'contenido' });
+  const declarado = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(declarado) && declarado > AVANCE_FOTO_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  let cuerpo;
+  try {
+    cuerpo = await request.arrayBuffer();
+  } catch {
+    return json(400, { ok: false, error: 'cuerpo' });
+  }
+  if (cuerpo.byteLength === 0 || cuerpo.byteLength > AVANCE_FOTO_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  const revision = revisarJpeg(new Uint8Array(cuerpo));
+  if (revision === 'exif') return json(422, { ok: false, error: 'exif' });
+  if (revision !== 'ok') return json(415, { ok: false, error: 'imagen' });
+
+  const previa = await env.DB.prepare(
+    'SELECT id, bytes FROM avance_fotos WHERE avance_id = ? AND n = ?'
+  ).bind(avanceId, n).first();
+  const suma = await env.DB.prepare(
+    'SELECT COALESCE(SUM(bytes),0) AS total FROM avance_fotos'
+  ).first();
+  const usado = Number(suma && suma.total) || 0;
+  const anterior = previa ? Number(previa.bytes) || 0 : 0;
+  const tope = entero(env.AVANCE_FOTOS_MAX_MB, AVANCE_FOTOS_MAX_MB_OMISION) * 1024 * 1024;
+  if (usado - anterior + cuerpo.byteLength > tope) {
+    return json(507, { ok: false, error: 'espacio' });
+  }
+
+  const { version, clave } = await claveActiva(env);
+  if (previa) {
+    const cifrado = await cifrarBytes(clave, cuerpo, aadDe('avance_fotos', previa.id));
+    await env.DB.prepare(
+      'UPDATE avance_fotos SET bytes = ?, key_version = ?, iv = ?, datos = ?, interno = ?, ' +
+      'created_at = ? WHERE id = ?'
+    ).bind(cuerpo.byteLength, version, cifrado.iv, cifrado.datos, interno, ahoraISO(),
+      previa.id).run();
+  } else {
+    const insercion = await env.DB.prepare(
+      'INSERT INTO avance_fotos (avance_id, n, created_at, bytes, key_version, iv, datos, interno) ' +
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).bind(avanceId, n, ahoraISO(), cuerpo.byteLength, version, '', new Uint8Array(0),
+      interno).run();
+    const id = Number(insercion && insercion.meta ? insercion.meta.last_row_id : 0);
+    if (!id) return json(500, { ok: false, error: 'interno' });
+    try {
+      const cifrado = await cifrarBytes(clave, cuerpo, aadDe('avance_fotos', id));
+      await env.DB.prepare(
+        'UPDATE avance_fotos SET bytes = ?, key_version = ?, iv = ?, datos = ?, interno = ?, ' +
+        'created_at = ? WHERE id = ?'
+      ).bind(cuerpo.byteLength, version, cifrado.iv, cifrado.datos, interno, ahoraISO(),
+        id).run();
+    } catch (error) {
+      try {
+        await env.DB.prepare('DELETE FROM avance_fotos WHERE id = ?').bind(id).run();
+      } catch {
+        // La fila queda inservible y sin bytes legibles.
+      }
+      throw error;
+    }
+  }
+
+  await auditar(env, correo, 'avance:foto:' + n + (interno ? ':interno' : ''), 'A' + avanceId);
+  return json(200, { ok: true, n, bytes: cuerpo.byteLength, interno });
+}
+
+async function verFotoAvance(env, avanceId, numero) {
+  if (!/^[1-6]$/.test(String(numero || ''))) return json(400, { ok: false, error: 'n' });
+  const fila = await env.DB.prepare(
+    'SELECT * FROM avance_fotos WHERE avance_id = ? AND n = ?'
+  ).bind(avanceId, Number(numero)).first();
+  if (!fila) return json(404, { ok: false, error: 'foto' });
+  let bytes;
+  try {
+    bytes = await abrirFotoAvance(env, fila);
+  } catch {
+    return json(500, { ok: false, error: 'interno' });
+  }
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      ...SEGURIDAD,
+      'Content-Type': 'image/jpeg',
+      'Content-Disposition': 'inline; filename="avance-' + avanceId + '-foto-' + numero + '.jpg"'
+    }
+  });
+}
+
+async function borrarFotoAvance(request, env, avanceId, numero, correo) {
+  if (!mutacionCrudaPermitida(request)) {
+    return json(403, { ok: false, error: 'origen' });
+  }
+  if (!/^[1-6]$/.test(String(numero || ''))) return json(400, { ok: false, error: 'n' });
+  const fila = await env.DB.prepare(
+    'SELECT id FROM avance_fotos WHERE avance_id = ? AND n = ?'
+  ).bind(avanceId, Number(numero)).first();
+  if (!fila) return json(404, { ok: false, error: 'foto' });
+  await env.DB.prepare('DELETE FROM avance_fotos WHERE id = ?').bind(fila.id).run();
+  await auditar(env, correo, 'avance:foto:quitar:' + numero, 'A' + avanceId);
+  return json(200, { ok: true, n: Number(numero) });
+}
+
+/** Despacha /api/avances/*; si falta la migración responde 503 sin romper el resto. */
+async function manejarAvances(request, env, correo, url, metodo) {
+  const ruta = url.pathname.length > 1 && url.pathname.endsWith('/')
+    ? url.pathname.slice(0, -1)
+    : url.pathname;
+  const partes = ruta.split('/').filter(Boolean);
+
+  try {
+    if (partes.length === 3 && partes[2] === 'proyectos') {
+      if (metodo === 'GET') {
+        try {
+          return json(200, { ok: true, disponible: true, proyectos: await listarProyectos(env) });
+        } catch (error) {
+          if (esSinTablaAvance(error)) {
+            return json(200, { ok: true, disponible: false, proyectos: [] });
+          }
+          throw error;
+        }
+      }
+      if (metodo === 'POST') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await crearProyecto(request, env, correo);
+      }
+      return json(405, { ok: false, error: 'metodo' },
+        { Allow: 'GET, POST' });
+    }
+
+    if (partes.length === 4 && partes[2] === 'proyectos' && idValido(partes[3])) {
+      const id = Number(partes[3]);
+      if (metodo === 'PATCH') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await actualizarProyecto(request, env, id, correo);
+      }
+      if (metodo === 'DELETE') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await borrarProyecto(env, id, correo);
+      }
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'PATCH, DELETE' });
+    }
+
+    if (partes.length === 5 && partes[2] === 'proyectos' && idValido(partes[3])) {
+      const id = Number(partes[3]);
+      if (partes[4] === 'regenerar') {
+        if (metodo !== 'POST') {
+          return json(405, { ok: false, error: 'metodo' }, { Allow: 'POST' });
+        }
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await regenerarProyecto(env, id, correo);
+      }
+      if (partes[4] === 'avances') {
+        if (metodo === 'POST') {
+          if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+          return await crearAvance(request, env, id, correo);
+        }
+        if (metodo === 'GET') return await listarAvances(env, id);
+        return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, POST' });
+      }
+    }
+
+    if (partes.length === 4 && idValido(partes[2]) && partes[3] === 'fotos') {
+      const id = Number(partes[2]);
+      if (metodo !== 'POST') {
+        return json(405, { ok: false, error: 'metodo' }, { Allow: 'POST' });
+      }
+      return await subirFotoAvance(request, env, url, id, correo);
+    }
+
+    if (partes.length === 5 && idValido(partes[2]) && partes[3] === 'fotos') {
+      const id = Number(partes[2]);
+      if (metodo === 'GET') return await verFotoAvance(env, id, partes[4]);
+      if (metodo === 'DELETE') return await borrarFotoAvance(request, env, id, partes[4], correo);
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, DELETE' });
+    }
+
+    if (partes.length === 3 && idValido(partes[2])) {
+      const id = Number(partes[2]);
+      if (metodo === 'PATCH') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await actualizarAvance(request, env, id, correo);
+      }
+      if (metodo === 'DELETE') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await borrarAvance(env, id, correo);
+      }
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'PATCH, DELETE' });
+    }
+
+    return json(404, { ok: false, error: 'ruta' });
+  } catch (error) {
+    if (esSinTablaAvance(error)) return json(503, { ok: false, error: 'migracion' });
+    throw error;
+  }
+}
+
 async function manejar(request, env, marcarFolio) {
   let acceso;
   try {
@@ -1897,6 +3964,11 @@ async function manejar(request, env, marcarFolio) {
     ? url.pathname.slice(0, -1)
     : url.pathname;
   const partes = ruta.split('/').filter(Boolean);
+
+  // Pestaña «Avances». Va antes de la portada y de envíos para no mezclar rutas.
+  if (partes.length >= 2 && partes[0] === 'api' && partes[1] === 'avances') {
+    return manejarAvances(request, env, correo, url, metodo);
+  }
 
   // Portada.
   if (ruta === '/' || ruta === '') {

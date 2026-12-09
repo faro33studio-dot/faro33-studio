@@ -59,3 +59,61 @@ CREATE TABLE IF NOT EXISTS adjuntos (
 );
 
 CREATE INDEX IF NOT EXISTS idx_adjuntos_folio ON adjuntos (folio);
+
+-- ---------------------------------------------------------------------------
+-- Páginas privadas de avance del cliente.
+--
+-- PII = SOLO dentro del ciphertext. proyectos.datos_cifrado guarda el JSON con
+-- cliente, título, ciudad, correo, teléfono, fechas, etapa, porcentaje y «Lo que
+-- sigue». El token del cliente se guarda de dos formas: token_hmac (para
+-- buscarlo sin descifrar nada) y token_cifrado (para que el panel pueda volver a
+-- mostrar el enlace). Nunca se guarda el token en claro.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS proyectos (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at    TEXT    NOT NULL,
+  activo        INTEGER NOT NULL DEFAULT 1,
+  token_hmac    TEXT    UNIQUE NOT NULL,
+  token_iv      TEXT,
+  token_cifrado TEXT,
+  key_version   INTEGER NOT NULL,
+  datos_iv      TEXT,
+  datos_cifrado TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_proyectos_activo    ON proyectos (activo);
+CREATE INDEX IF NOT EXISTS idx_proyectos_created_at ON proyectos (created_at);
+
+-- Avances publicados de un proyecto. `datos` es el JSON cifrado con
+-- AAD = avances:<id>. Solo los avances con publicado=1 salen al cliente.
+CREATE TABLE IF NOT EXISTS avances (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  proyecto_id   INTEGER NOT NULL,
+  created_at    TEXT    NOT NULL,
+  fecha         TEXT    NOT NULL,
+  key_version   INTEGER NOT NULL,
+  datos_iv      TEXT,
+  datos_cifrado TEXT,
+  publicado     INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX IF NOT EXISTS idx_avances_proyecto ON avances (proyecto_id);
+CREATE INDEX IF NOT EXISTS idx_avances_publicado ON avances (proyecto_id, publicado, fecha);
+
+-- Fotos de un avance. `datos` es el JPEG cifrado (AAD = avance_fotos:<id>).
+-- `interno=1` significa que la foto NO se publica en la página del cliente.
+CREATE TABLE IF NOT EXISTS avance_fotos (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  avance_id   INTEGER NOT NULL,
+  n           INTEGER NOT NULL,
+  created_at  TEXT    NOT NULL,
+  bytes       INTEGER NOT NULL,
+  key_version INTEGER NOT NULL,
+  iv          TEXT    NOT NULL,
+  datos       BLOB    NOT NULL,
+  interno     INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(avance_id, n)
+);
+
+CREATE INDEX IF NOT EXISTS idx_avance_fotos_avance ON avance_fotos (avance_id);
