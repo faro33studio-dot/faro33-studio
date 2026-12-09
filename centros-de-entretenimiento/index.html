@@ -796,6 +796,15 @@ h3 {
   line-height: 1.55;
   color: #3d4a5c;
 }
+/* Brochure descargable */
+.brochure { display: grid; gap: 28px; align-items: center; }
+.br-portada { display: block; max-width: 300px; margin: 0 auto; border: 1px solid var(--brass); padding: 8px; background: rgba(236,229,214,.04); }
+.br-portada img { display: block; width: 100%; height: auto; }
+.br-texto h2 { margin-bottom: 14px; }
+.br-texto p:not(.eb) { font-size: 15px; line-height: 1.6; color: rgba(236,229,214,.82); margin: 0 0 22px; max-width: 46ch; }
+.br-dl { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; min-height: 52px; padding: 14px 22px; box-sizing: border-box; border: 1px solid var(--brass); border-radius: 4px; color: #E2C99A; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.br-dl span { font-size: 11px; font-weight: 500; letter-spacing: .12em; color: rgba(236,229,214,.7); }
+@media (min-width:900px) { .brochure { grid-template-columns: minmax(220px,300px) minmax(0,1fr); gap: 56px; } .br-portada { margin: 0; } }
 .cierre {
   text-align: left;
 }
@@ -1211,6 +1220,18 @@ html body .wa-fab.wa-fab.on {
       <!-- CONFIRMAR: garantía de 3 meses para centros de entretenimiento (dato del dueño; en el sitio solo aparece en una maqueta sin publicar). Si se confirma, añadir un 4.º renglón «Garantía de 3 meses». Si no, se queda como está. -->
     </section>
 
+    <section class="sec brochure" id="brochure" aria-labelledby="brochure-title">
+      <a class="br-portada" href="assets/brochure-muebles-tv-flotantes.pdf" download data-content="brochure" data-src="centros-brochure" aria-label="Descargar el brochure en PDF">
+        <picture><source type="image/webp" srcset="assets/brochure-portada.webp"><img src="assets/brochure-portada.jpg" alt="Portada del brochure Muebles de TV flotantes" width="850" height="1100" loading="lazy"></picture>
+      </a>
+      <div class="br-texto">
+        <p class="eb">Catálogo</p>
+        <h2 id="brochure-title">Todo en un solo <em>brochure.</em></h2>
+        <p>Los tres diseños de mueble flotante, los acabados para detrás de la TV, la iluminación, cómo trabajamos y cómo medir tu muro. Siete páginas para ver con calma o compartir.</p>
+        <a class="br-dl" href="assets/brochure-muebles-tv-flotantes.pdf" download data-content="brochure" data-src="centros-brochure">Descargar el brochure <span>PDF · 4.2 MB</span></a>
+      </div>
+    </section>
+
     <section class="sec cierre" id="reservar">
       <p class="eb">Empieza hoy</p>
       <!-- CONFIRMAR: publicación de un precio de referencia. -->
@@ -1251,9 +1272,9 @@ html body .wa-fab.wa-fab.on {
 <script>
 (() => {
   const contentEvents = {
-    configurador: 'IrConfigurador', maqueta3d: 'IrMaqueta3D', cuestionario: 'IrCuestionario'
+    configurador: 'IrConfigurador', maqueta3d: 'IrMaqueta3D', cuestionario: 'IrCuestionario', brochure: 'DescargaBrochure'
   };
-  const origins = ['centros-hero', 'centros-cierre'];
+  const origins = ['centros-hero', 'centros-cierre', 'centros-brochure'];
   function meta(...args) {
     try { if (typeof fbq === 'function') fbq(...args); } catch {}
   }
