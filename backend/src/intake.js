@@ -161,6 +161,241 @@ async function avisarPorCorreo(entorno, folio, tipo, fotos) {
   }
 }
 
+/* ---- Página privada de avance del cliente ---- */
+
+const AVANCE_HORA_MS = 60 * 60 * 1000;
+const AVANCE_RATE_LIMIT_OMISION = 60;
+const visitasAvance = new Map();
+
+function registrarAvance(evento, codigo, id) {
+  const linea = { evento, codigo };
+  if (Number.isInteger(id) && id > 0) linea.id = id;
+  try {
+    console.log(JSON.stringify(linea));
+  } catch {
+    // Un fallo de consola jamás debe tumbar una petición.
+  }
+}
+
+/** Límite por IP en memoria del isolate, con la IP hasheada (nunca en claro). */
+async function avancePermitido(entorno, request) {
+  const limite = enteroPositivo(entorno.AVANCE_RATE_LIMIT_PER_HOUR, AVANCE_RATE_LIMIT_OMISION);
+  const ip = ipDe(request);
+  const clave = await hmacHex(entorno.HMAC_KEY, 'avance:' + ip);
+  const ahora = Date.now();
+  let registro = visitasAvance.get(clave);
+  if (!registro || ahora - registro.inicio >= AVANCE_HORA_MS) {
+    registro = { inicio: ahora, cuenta: 0 };
+    visitasAvance.set(clave, registro);
+  }
+  if (registro.cuenta >= limite) return false;
+  registro.cuenta += 1;
+  // Poda sencilla para que un isolate longevo no acumule hashes sin límite.
+  if (visitasAvance.size > 2000) {
+    for (const [llave, valor] of visitasAvance) {
+      if (ahora - valor.inicio >= AVANCE_HORA_MS) visitasAvance.delete(llave);
+    }
+  }
+  return true;
+}
+
+async function proyectoPorToken(entorno, token) {
+  if (!tokenFormatoValido(token)) return null;
+  const firma = await hmacHex(entorno.HMAC_KEY, token);
+  const fila = await entorno.DB.prepare(
+    'SELECT * FROM proyectos WHERE token_hmac = ?'
+  ).bind(firma).first();
+  if (!fila || Number(fila.activo) !== 1) return null;
+  // Aunque el índice ya encontró la fila, la comparación se repite sin cortes.
+  if (!igualConstante(firma, String(fila.token_hmac || ''))) return null;
+  return fila;
+}
+
+function textoDe(valor, maximo) {
+  return limitarTexto(typeof valor === 'string' ? valor : '', maximo);
+}
+
+function enteroEnRango(valor, minimo, maximo, porOmision) {
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero >= minimo && numero <= maximo ? numero : porOmision;
+}
+
+function fechaONull(valor) {
+  return esFechaISO(valor) ? valor : null;
+}
+
+function sinDatos(estado, cabeceras) {
+  return respuestaJSON(estado, { ok: false, error: 'no_encontrado' }, cabeceras);
+}
+
+/** GET /avance: datos públicos del proyecto, sin correo, teléfono ni fotos internas. */
+async function servirAvance(request, entorno, cabecerasCors) {
+  const cabeceras = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  let idProyecto = null;
+  const responder = (estado, cuerpo, extra) => {
+    registrarAvance(estado === 200 ? 'avance' : 'rechazo', estado, idProyecto);
+    return respuestaJSON(estado, cuerpo, extra || cabeceras);
+  };
+
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabeceras, Allow: 'GET' });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return respuestaJSON(429, { ok: false, error: 'limite' }, cabeceras);
+  }
+
+  const token = request.headers.get('X-F33-Avance');
+  const fila = await proyectoPorToken(entorno, token);
+  if (!fila) {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabeceras);
+  }
+  idProyecto = Number(fila.id);
+
+  const datos = await abrirProyecto(entorno, fila);
+  const etapa = etapaValida(datos.etapa) ? Number(datos.etapa) : 0;
+  const porcentaje = porcentajeValido(datos.porcentaje) ? Number(datos.porcentaje) : 0;
+  const semanas = enteroEnRango(datos.semanas, 1, 52, 1);
+  const inicio = fechaONull(datos.inicio);
+  const entrega = fechaONull(datos.entrega);
+
+  const consulta = await entorno.DB.prepare(
+    'SELECT id, fecha, key_version, datos_iv, datos_cifrado FROM avances ' +
+    'WHERE proyecto_id = ? AND publicado = 1 ORDER BY fecha DESC, id DESC'
+  ).bind(idProyecto).all();
+  const filas = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  const novedades = [];
+  const fechas = [null, null, null, null, null];
+
+  for (const avanceFila of filas) {
+    let abierto;
+    try {
+      abierto = await abrirAvance(entorno, avanceFila);
+    } catch {
+      continue; // una fila dañada no tumba la página completa
+    }
+    const avanceEtapa = etapaValida(abierto.etapa) ? Number(abierto.etapa) : etapa;
+    const avancePorcentaje = porcentajeValido(abierto.porcentaje)
+      ? Number(abierto.porcentaje)
+      : porcentaje;
+    const fecha = fechaONull(avanceFila.fecha) || fechaONull(abierto.fecha);
+    if (fecha && !fechas[avanceEtapa]) fechas[avanceEtapa] = fecha;
+
+    let fotos = [];
+    try {
+      const consultaFotos = await entorno.DB.prepare(
+        'SELECT n FROM avance_fotos WHERE avance_id = ? AND interno = 0 ORDER BY n'
+      ).bind(avanceFila.id).all();
+      const lista = consultaFotos && Array.isArray(consultaFotos.results)
+        ? consultaFotos.results
+        : [];
+      fotos = lista
+        .map(foto => Number(foto.n))
+        .filter(n => Number.isInteger(n) && n >= 1 && n <= AVANCE_FOTOS_POR_AVANCE)
+        .map(n => ({ n }));
+    } catch {
+      fotos = []; // si aún no existe la tabla, el avance sale sin fotos
+    }
+
+    novedades.push({
+      id: Number(avanceFila.id),
+      fecha,
+      titulo: textoDe(abierto.titulo, 160),
+      texto: textoDe(abierto.texto, 2000),
+      etapa: avanceEtapa,
+      porcentaje: avancePorcentaje,
+      fotos
+    });
+  }
+
+  if (!fechas[4] && entrega) fechas[4] = entrega;
+
+  return responder(200, {
+    cliente: textoDe(datos.cliente, 120),
+    titulo: textoDe(datos.titulo, 160),
+    ciudad: textoDe(datos.ciudad, 80),
+    inicio,
+    entrega,
+    semanas,
+    etapa,
+    porcentaje,
+    proximo: {
+      titulo: textoDe(datos.proximo_titulo, 120),
+      texto: textoDe(datos.proximo_texto, 500)
+    },
+    etapas: etapasPublicas(etapa, fechas),
+    novedades
+  });
+}
+
+/** GET /avance/foto?id=&n=: JPEG descifrado, solo de avances publicados y fotos no internas. */
+async function servirFotoAvance(request, entorno, url, cabecerasCors) {
+  const cabecerasBase = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const fallo = () => {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabecerasBase);
+  };
+
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabecerasBase, Allow: 'GET' });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return respuestaJSON(429, { ok: false, error: 'limite' }, cabecerasBase);
+  }
+
+  const token = request.headers.get('X-F33-Avance');
+  const fila = await proyectoPorToken(entorno, token);
+  if (!fila) return fallo();
+
+  const id = Number(url.searchParams.get('id'));
+  const n = Number(url.searchParams.get('n'));
+  if (!Number.isInteger(id) || id < 1 ||
+      !Number.isInteger(n) || n < 1 || n > AVANCE_FOTOS_POR_AVANCE) {
+    return fallo();
+  }
+
+  const avanceFila = await entorno.DB.prepare(
+    'SELECT id FROM avances WHERE id = ? AND proyecto_id = ? AND publicado = 1'
+  ).bind(id, Number(fila.id)).first();
+  if (!avanceFila) return fallo();
+
+  const foto = await entorno.DB.prepare(
+    'SELECT * FROM avance_fotos WHERE avance_id = ? AND n = ? AND interno = 0'
+  ).bind(id, n).first();
+  if (!foto) return fallo();
+
+  let bytes;
+  try {
+    bytes = await abrirFotoAvance(entorno, foto);
+  } catch {
+    registrarAvance('error', 500, id);
+    return respuestaJSON(500, { ok: false, error: 'interno' }, cabecerasBase);
+  }
+
+  registrarAvance('avance-foto', 200, id);
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      ...cabecerasBase,
+      'Cache-Control': 'no-store',
+      'Content-Type': 'image/jpeg',
+      'Content-Disposition': 'inline; filename="avance-' + id + '-' + n + '.jpg"'
+    }
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const entorno = env || {};
@@ -200,6 +435,12 @@ export default {
       }
 
       // 4. Rutas y métodos.
+      if (url.pathname === '/avance') {
+        return await servirAvance(request, entorno, cabecerasCors);
+      }
+      if (url.pathname === '/avance/foto') {
+        return await servirFotoAvance(request, entorno, url, cabecerasCors);
+      }
       if (url.pathname === '/foto') {
         return await recibirFoto(request, entorno, url, cabecerasCors);
       }

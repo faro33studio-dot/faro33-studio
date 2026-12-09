@@ -16,6 +16,7 @@ import * as turnstile from '../src/lib/turnstile.js';
 import * as access from '../src/lib/access.js';
 import * as csv from '../src/lib/csv.js';
 import * as envio from '../src/lib/envio.js';
+import * as avance from '../src/lib/avance.js';
 import { HTML_ADMIN } from '../src/admin-ui.js';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -23,11 +24,11 @@ const RAIZ = join(AQUI, '..', '..');
 
 export const SCHEMA = JSON.parse(readFileSync(join(RAIZ, 'cuestionario', 'schema.json'), 'utf8'));
 
-Object.assign(globalThis, cripto, llaves, validarMod, util, turnstile, access, csv, envio);
+Object.assign(globalThis, cripto, llaves, validarMod, util, turnstile, access, csv, envio, avance);
 globalThis.SCHEMA = SCHEMA;
 globalThis.HTML_ADMIN = HTML_ADMIN;
 
-export { cripto, llaves, validarMod, util, turnstile, access, csv, envio, HTML_ADMIN };
+export { cripto, llaves, validarMod, util, turnstile, access, csv, envio, avance, HTML_ADMIN };
 export { crearDB } from './d1falso.mjs';
 export { hmacHex } from '../src/lib/cripto.js';
 

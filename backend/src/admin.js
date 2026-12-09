@@ -15,6 +15,7 @@
 
 const POR_PAGINA = 25;
 const MAX_CUERPO = 4 * 1024;
+const MAX_CUERPO_AVANCE = 16 * 1024;
 const MAX_EXPORTACION = 2000;
 
 const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
@@ -76,9 +77,10 @@ function mutacionPermitida(request) {
   }
 }
 
-async function leerCuerpoJSON(request) {
+async function leerCuerpoJSON(request, maximo) {
+  const tope = Number.isSafeInteger(maximo) && maximo > 0 ? maximo : MAX_CUERPO;
   const declarado = Number(request.headers.get('Content-Length'));
-  if (Number.isFinite(declarado) && declarado > MAX_CUERPO) {
+  if (Number.isFinite(declarado) && declarado > tope) {
     return { ok: false, error: 'tamano' };
   }
   let texto;
@@ -87,7 +89,7 @@ async function leerCuerpoJSON(request) {
   } catch {
     return { ok: false, error: 'json' };
   }
-  if (new TextEncoder().encode(texto).byteLength > MAX_CUERPO) {
+  if (new TextEncoder().encode(texto).byteLength > tope) {
     return { ok: false, error: 'tamano' };
   }
   let datos;
@@ -388,6 +390,658 @@ async function exportarCSV(request, env, correo) {
   });
 }
 
+/* ---- Pestaña «Avances»: proyectos, avances y fotos ---- */
+
+function esSinTablaAvance(error) {
+  return /no such table:\s*(main\.)?(proyectos|avances|avance_fotos)\b/i
+    .test(String(error && error.message));
+}
+
+function mutacionCrudaPermitida(request) {
+  if (request.headers.get('X-F33-Admin') !== '1') return false;
+  const origen = request.headers.get('Origin');
+  if (origen === null || origen === '') return true;
+  try {
+    return new URL(origen).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+function idValido(valor) {
+  return /^\d{1,12}$/.test(String(valor || '')) && Number(valor) > 0;
+}
+
+function correoValido(valor) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor) && valor.length <= 160;
+}
+
+function telefonoValido(valor) {
+  return valor === '' || (valor.length >= 10 && valor.length <= 15);
+}
+
+function proyectoNormalizado(entrada, base) {
+  const datos = { ...base };
+  const tiene = campo => Object.prototype.hasOwnProperty.call(entrada, campo);
+
+  if (tiene('cliente') || datos.cliente === undefined) {
+    datos.cliente = limitarTexto(entrada.cliente, 120);
+  }
+  if (tiene('titulo') || datos.titulo === undefined) {
+    datos.titulo = limitarTexto(entrada.titulo, 160);
+  }
+  if (tiene('ciudad') || datos.ciudad === undefined) {
+    datos.ciudad = limitarTexto(entrada.ciudad, 80);
+  }
+  if (tiene('correo') || datos.correo === undefined) {
+    datos.correo = limitarTexto(entrada.correo, 160).toLowerCase();
+  }
+  if (tiene('telefono') || datos.telefono === undefined) {
+    datos.telefono = soloDigitos(entrada.telefono, 20);
+  }
+  if (tiene('inicio') || datos.inicio === undefined) {
+    datos.inicio = typeof entrada.inicio === 'string' ? entrada.inicio : '';
+  }
+  if (tiene('entrega') || datos.entrega === undefined) {
+    datos.entrega = typeof entrada.entrega === 'string' ? entrada.entrega : '';
+  }
+  if (tiene('semanas') || datos.semanas === undefined) {
+    datos.semanas = Number(entrada.semanas);
+  }
+  if (tiene('etapa') || datos.etapa === undefined) {
+    datos.etapa = Number(entrada.etapa === undefined ? 0 : entrada.etapa);
+  }
+  if (tiene('porcentaje') || datos.porcentaje === undefined) {
+    datos.porcentaje = Number(entrada.porcentaje === undefined ? 0 : entrada.porcentaje);
+  }
+
+  const proximo = entrada.proximo !== null && typeof entrada.proximo === 'object' &&
+    !Array.isArray(entrada.proximo) ? entrada.proximo : {};
+  if (tiene('proximo_titulo') || tiene('proximo') || datos.proximo_titulo === undefined) {
+    datos.proximo_titulo = limitarTexto(
+      tiene('proximo_titulo') ? entrada.proximo_titulo : proximo.titulo, 120);
+  }
+  if (tiene('proximo_texto') || tiene('proximo') || datos.proximo_texto === undefined) {
+    datos.proximo_texto = limitarTexto(
+      tiene('proximo_texto') ? entrada.proximo_texto : proximo.texto, 500);
+  }
+
+  if (!datos.cliente) return { ok: false, error: 'cliente' };
+  if (!datos.titulo) return { ok: false, error: 'titulo' };
+  if (datos.correo && !correoValido(datos.correo)) return { ok: false, error: 'correo' };
+  if (!telefonoValido(datos.telefono)) return { ok: false, error: 'telefono' };
+  if (!esFechaISO(datos.inicio)) return { ok: false, error: 'inicio' };
+  if (!esFechaISO(datos.entrega)) return { ok: false, error: 'entrega' };
+  if (datos.entrega < datos.inicio) return { ok: false, error: 'fechas' };
+  if (!Number.isInteger(datos.semanas) || datos.semanas < 1 || datos.semanas > 52) {
+    return { ok: false, error: 'semanas' };
+  }
+  if (!etapaValida(datos.etapa)) return { ok: false, error: 'etapa' };
+  if (!porcentajeValido(datos.porcentaje)) return { ok: false, error: 'porcentaje' };
+  return { ok: true, datos };
+}
+
+function proyectoParaPanel(fila, datos, token, ultimo) {
+  return {
+    id: Number(fila.id),
+    creado: fila.created_at,
+    activo: Number(fila.activo) === 1 ? 1 : 0,
+    cliente: datos.cliente || '',
+    titulo: datos.titulo || '',
+    ciudad: datos.ciudad || '',
+    correo: datos.correo || '',
+    telefono: datos.telefono || '',
+    inicio: datos.inicio || '',
+    entrega: datos.entrega || '',
+    semanas: Number(datos.semanas) || 1,
+    etapa: etapaValida(datos.etapa) ? Number(datos.etapa) : 0,
+    porcentaje: porcentajeValido(datos.porcentaje) ? Number(datos.porcentaje) : 0,
+    proximo: {
+      titulo: datos.proximo_titulo || '',
+      texto: datos.proximo_texto || ''
+    },
+    enlace: enlaceAvance(token),
+    ultimo: typeof ultimo === 'string' ? ultimo : null
+  };
+}
+
+async function listarProyectos(env) {
+  const consulta = await env.DB.prepare(
+    'SELECT * FROM proyectos ORDER BY created_at DESC, id DESC'
+  ).all();
+  const filas = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  const proyectos = [];
+  for (const fila of filas) {
+    try {
+      const datos = await abrirProyecto(env, fila);
+      const token = await tokenDeProyecto(env, fila);
+      const ultimoFila = await env.DB.prepare(
+        'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
+        'ORDER BY fecha DESC, id DESC LIMIT 1'
+      ).bind(fila.id).first();
+      proyectos.push(proyectoParaPanel(
+        fila, datos, token, ultimoFila ? ultimoFila.fecha : null
+      ));
+    } catch {
+      // Una fila ilegible no debe impedir administrar las demás.
+    }
+  }
+  return proyectos;
+}
+
+async function crearProyecto(request, env, correo) {
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+  const revision = proyectoNormalizado(cuerpo.datos, {});
+  if (!revision.ok) return json(400, { ok: false, error: revision.error });
+
+  const token = tokenNuevo();
+  const tokenHmac = await hmacHex(env.HMAC_KEY, token);
+  const { version, clave } = await claveActiva(env);
+  const insercion = await env.DB.prepare(
+    'INSERT INTO proyectos (created_at, activo, token_hmac, key_version) VALUES (?, 1, ?, ?)'
+  ).bind(ahoraISO(), tokenHmac, version).run();
+  const id = Number(insercion && insercion.meta ? insercion.meta.last_row_id : 0);
+  if (!id) return json(500, { ok: false, error: 'interno' });
+
+  try {
+    const tokenCifrado = await cifrar(clave, { token }, aadDe('proyectos', id));
+    const datosCifrados = await cifrar(clave, revision.datos, aadDe('proyectos', id));
+    await env.DB.prepare(
+      'UPDATE proyectos SET token_iv = ?, token_cifrado = ?, datos_iv = ?, datos_cifrado = ? ' +
+      'WHERE id = ?'
+    ).bind(tokenCifrado.iv, tokenCifrado.ciphertext,
+      datosCifrados.iv, datosCifrados.ciphertext, id).run();
+  } catch (error) {
+    try {
+      await env.DB.prepare('DELETE FROM proyectos WHERE id = ?').bind(id).run();
+    } catch {
+      // Si tampoco se puede limpiar, la fila queda inservible, nunca con PII en claro.
+    }
+    throw error;
+  }
+
+  await auditar(env, correo, 'avance:proyecto:nuevo', 'P' + id);
+  return json(200, {
+    ok: true,
+    id,
+    enlace: enlaceAvance(token),
+    proyecto: {
+      id,
+      cliente: revision.datos.cliente,
+      titulo: revision.datos.titulo
+    }
+  });
+}
+
+async function actualizarProyecto(request, env, id, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+
+  const actuales = await abrirProyecto(env, fila);
+  const revision = proyectoNormalizado(cuerpo.datos, actuales);
+  if (!revision.ok) return json(400, { ok: false, error: revision.error });
+
+  let activo = Number(fila.activo) === 1 ? 1 : 0;
+  if (Object.prototype.hasOwnProperty.call(cuerpo.datos, 'activo')) {
+    const pedido = cuerpo.datos.activo;
+    if (pedido === true || pedido === 1 || pedido === '1') activo = 1;
+    else if (pedido === false || pedido === 0 || pedido === '0') activo = 0;
+    else return json(400, { ok: false, error: 'activo' });
+  }
+
+  const token = await tokenDeProyecto(env, fila);
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrar(clave, revision.datos, aadDe('proyectos', id));
+  const cifradoToken = await cifrar(clave, { token }, aadDe('proyectos', id));
+  await env.DB.prepare(
+    'UPDATE proyectos SET token_iv = ?, token_cifrado = ?, datos_iv = ?, datos_cifrado = ?, ' +
+    'activo = ?, key_version = ? WHERE id = ?'
+  ).bind(cifradoToken.iv, cifradoToken.ciphertext, cifrado.iv, cifrado.ciphertext,
+    activo, version, id).run();
+
+  await auditar(env, correo, 'avance:proyecto:editar', 'P' + id);
+  return json(200, {
+    ok: true,
+    id,
+    activo,
+    enlace: enlaceAvance(token),
+    proyecto: proyectoParaPanel({ ...fila, activo }, revision.datos, token, null)
+  });
+}
+
+async function regenerarProyecto(env, id, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+
+  const datos = await abrirProyecto(env, fila);
+  const token = tokenNuevo();
+  const tokenHmac = await hmacHex(env.HMAC_KEY, token);
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrar(clave, { token }, aadDe('proyectos', id));
+  const cifradoDatos = await cifrar(clave, datos, aadDe('proyectos', id));
+  await env.DB.prepare(
+    'UPDATE proyectos SET token_hmac = ?, token_iv = ?, token_cifrado = ?, datos_iv = ?, ' +
+    'datos_cifrado = ?, key_version = ? WHERE id = ?'
+  ).bind(tokenHmac, cifrado.iv, cifrado.ciphertext, cifradoDatos.iv, cifradoDatos.ciphertext,
+    version, id).run();
+
+  await auditar(env, correo, 'avance:proyecto:regenerar', 'P' + id);
+  return json(200, { ok: true, id, enlace: enlaceAvance(token) });
+}
+
+async function borrarProyecto(env, id, correo) {
+  const fila = await env.DB.prepare('SELECT id FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+
+  const consulta = await env.DB.prepare(
+    'SELECT id FROM avances WHERE proyecto_id = ?'
+  ).bind(id).all();
+  const avances = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  for (const avance of avances) {
+    await env.DB.prepare('DELETE FROM avance_fotos WHERE avance_id = ?').bind(avance.id).run();
+  }
+  await env.DB.prepare('DELETE FROM avances WHERE proyecto_id = ?').bind(id).run();
+  await env.DB.prepare('DELETE FROM proyectos WHERE id = ?').bind(id).run();
+
+  await auditar(env, correo, 'avance:proyecto:borrar', 'P' + id);
+  return json(200, { ok: true, id });
+}
+
+async function listarAvances(env, proyectoId) {
+  const proyecto = await env.DB.prepare(
+    'SELECT id FROM proyectos WHERE id = ?'
+  ).bind(proyectoId).first();
+  if (!proyecto) return json(404, { ok: false, error: 'proyecto' });
+
+  const consulta = await env.DB.prepare(
+    'SELECT * FROM avances WHERE proyecto_id = ? ORDER BY fecha DESC, id DESC'
+  ).bind(proyectoId).all();
+  const filas = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+  const avances = [];
+  for (const fila of filas) {
+    try {
+      const datos = await abrirAvance(env, fila);
+      const fotosConsulta = await env.DB.prepare(
+        'SELECT n, bytes, interno FROM avance_fotos WHERE avance_id = ? ORDER BY n'
+      ).bind(fila.id).all();
+      const fotos = fotosConsulta && Array.isArray(fotosConsulta.results)
+        ? fotosConsulta.results.map(foto => ({
+          n: Number(foto.n),
+          bytes: Number(foto.bytes),
+          interno: Number(foto.interno) === 1 ? 1 : 0
+        }))
+        : [];
+      avances.push({
+        id: Number(fila.id),
+        fecha: fila.fecha,
+        publicado: Number(fila.publicado) === 1 ? 1 : 0,
+        titulo: datos.titulo || '',
+        texto: datos.texto || '',
+        etapa: etapaValida(datos.etapa) ? Number(datos.etapa) : 0,
+        porcentaje: porcentajeValido(datos.porcentaje) ? Number(datos.porcentaje) : 0,
+        fotos
+      });
+    } catch {
+      // Se omite la fila ilegible.
+    }
+  }
+  return json(200, { ok: true, avances });
+}
+
+async function avisarClienteAvance(env, datosProyecto, enlace, pedido) {
+  if (!pedido) return { enviado: false, motivo: 'sin_pedido' };
+  if (env.AVISO_CLIENTE !== '1') return { enviado: false, motivo: 'apagado' };
+  if (!datosProyecto || !datosProyecto.correo) return { enviado: false, motivo: 'sin_correo' };
+  if (!env.AVISO || typeof env.AVISO.send !== 'function') {
+    return { enviado: false, motivo: 'sin_binding' };
+  }
+  try {
+    await env.AVISO.send({
+      from: 'avisos@faro33studio.com',
+      to: datosProyecto.correo,
+      subject: 'Hay un avance nuevo en tu proyecto',
+      text: 'Hay un avance nuevo en tu proyecto.\n\n' + enlace
+    });
+    return { enviado: true };
+  } catch {
+    return { enviado: false, motivo: 'fallo' };
+  }
+}
+
+async function crearAvance(request, env, proyectoId, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?')
+    .bind(proyectoId).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  const proyecto = await abrirProyecto(env, fila);
+  const token = await tokenDeProyecto(env, fila);
+  const enlace = enlaceAvance(token);
+
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+  const datos = cuerpo.datos;
+
+  const titulo = limitarTexto(datos.titulo, 160);
+  const texto = limitarTexto(datos.texto, 2000);
+  const etapa = datos.etapa === undefined ? Number(proyecto.etapa) || 0 : Number(datos.etapa);
+  const porcentaje = datos.porcentaje === undefined
+    ? Number(proyecto.porcentaje) || 0
+    : Number(datos.porcentaje);
+  const fecha = datos.fecha === undefined ? fechaHoyISO() : datos.fecha;
+
+  if (!titulo) return json(400, { ok: false, error: 'titulo' });
+  if (!texto) return json(400, { ok: false, error: 'texto' });
+  if (!etapaValida(etapa)) return json(400, { ok: false, error: 'etapa' });
+  if (!porcentajeValido(porcentaje)) return json(400, { ok: false, error: 'porcentaje' });
+  if (!esFechaISO(fecha)) return json(400, { ok: false, error: 'fecha' });
+
+  const { version, clave } = await claveActiva(env);
+  const insercion = await env.DB.prepare(
+    'INSERT INTO avances (proyecto_id, created_at, fecha, key_version, publicado) ' +
+    'VALUES (?, ?, ?, ?, 1)'
+  ).bind(proyectoId, ahoraISO(), fecha, version).run();
+  const id = Number(insercion && insercion.meta ? insercion.meta.last_row_id : 0);
+  if (!id) return json(500, { ok: false, error: 'interno' });
+
+  const contenido = { titulo, texto, etapa, porcentaje, fecha };
+  try {
+    const cifrado = await cifrar(clave, contenido, aadDe('avances', id));
+    await env.DB.prepare(
+      'UPDATE avances SET datos_iv = ?, datos_cifrado = ? WHERE id = ?'
+    ).bind(cifrado.iv, cifrado.ciphertext, id).run();
+  } catch (error) {
+    try {
+      await env.DB.prepare('DELETE FROM avances WHERE id = ?').bind(id).run();
+    } catch {
+      // Sin datos legibles, el avance no se publica.
+    }
+    throw error;
+  }
+
+  // El avance fija la etapa y el porcentaje del proyecto. Sus datos se
+  // re-cifran con la versión de llave de la fila (puede ser anterior a la activa).
+  const actualizado = { ...proyecto, etapa, porcentaje };
+  const { clave: claveProyecto } = await claveDeVersion(env, fila.key_version);
+  const cifradoProyecto = await cifrar(claveProyecto, actualizado, aadDe('proyectos', proyectoId));
+  await env.DB.prepare(
+    'UPDATE proyectos SET datos_iv = ?, datos_cifrado = ? WHERE id = ?'
+  ).bind(cifradoProyecto.iv, cifradoProyecto.ciphertext, proyectoId).run();
+
+  await auditar(env, correo, 'avance:nuevo', 'A' + id);
+  const aviso = await avisarClienteAvance(env, proyecto, enlace,
+    datos.avisar_correo === true || datos.avisar_correo === 1 ||
+    datos.avisar_correo === '1' || datos.avisarCorreo === true);
+
+  return json(200, { ok: true, id, enlace, aviso });
+}
+
+async function actualizarAvance(request, env, id, correo) {
+  const fila = await env.DB.prepare('SELECT * FROM avances WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'avance' });
+  const actual = await abrirAvance(env, fila);
+  const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
+  if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+  const datos = cuerpo.datos;
+
+  const titulo = Object.prototype.hasOwnProperty.call(datos, 'titulo')
+    ? limitarTexto(datos.titulo, 160) : actual.titulo;
+  const texto = Object.prototype.hasOwnProperty.call(datos, 'texto')
+    ? limitarTexto(datos.texto, 2000) : actual.texto;
+  const etapa = Object.prototype.hasOwnProperty.call(datos, 'etapa')
+    ? Number(datos.etapa) : Number(actual.etapa);
+  const porcentaje = Object.prototype.hasOwnProperty.call(datos, 'porcentaje')
+    ? Number(datos.porcentaje) : Number(actual.porcentaje);
+  const fecha = Object.prototype.hasOwnProperty.call(datos, 'fecha')
+    ? datos.fecha : fila.fecha;
+  let publicado = Number(fila.publicado) === 1 ? 1 : 0;
+  if (Object.prototype.hasOwnProperty.call(datos, 'publicado')) {
+    if (datos.publicado === true || datos.publicado === 1 || datos.publicado === '1') publicado = 1;
+    else if (datos.publicado === false || datos.publicado === 0 || datos.publicado === '0') publicado = 0;
+    else return json(400, { ok: false, error: 'publicado' });
+  }
+
+  if (!titulo) return json(400, { ok: false, error: 'titulo' });
+  if (!texto) return json(400, { ok: false, error: 'texto' });
+  if (!etapaValida(etapa)) return json(400, { ok: false, error: 'etapa' });
+  if (!porcentajeValido(porcentaje)) return json(400, { ok: false, error: 'porcentaje' });
+  if (!esFechaISO(fecha)) return json(400, { ok: false, error: 'fecha' });
+
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrar(clave,
+    { titulo, texto, etapa, porcentaje, fecha }, aadDe('avances', id));
+  await env.DB.prepare(
+    'UPDATE avances SET datos_iv = ?, datos_cifrado = ?, fecha = ?, publicado = ?, key_version = ? ' +
+    'WHERE id = ?'
+  ).bind(cifrado.iv, cifrado.ciphertext, fecha, publicado, version, id).run();
+
+  await auditar(env, correo, 'avance:editar', 'A' + id);
+  return json(200, { ok: true, id });
+}
+
+async function borrarAvance(env, id, correo) {
+  const fila = await env.DB.prepare('SELECT id FROM avances WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'avance' });
+  await env.DB.prepare('DELETE FROM avance_fotos WHERE avance_id = ?').bind(id).run();
+  await env.DB.prepare('DELETE FROM avances WHERE id = ?').bind(id).run();
+  await auditar(env, correo, 'avance:borrar', 'A' + id);
+  return json(200, { ok: true, id });
+}
+
+async function subirFotoAvance(request, env, url, avanceId, correo) {
+  if (!mutacionCrudaPermitida(request)) {
+    return json(403, { ok: false, error: 'origen' });
+  }
+  const numero = url.searchParams.get('n') || '';
+  if (!/^[1-6]$/.test(numero)) return json(400, { ok: false, error: 'n' });
+  const n = Number(numero);
+  const interno = url.searchParams.get('interno') === '1' ? 1 : 0;
+
+  const avance = await env.DB.prepare(
+    'SELECT id FROM avances WHERE id = ?'
+  ).bind(avanceId).first();
+  if (!avance) return json(404, { ok: false, error: 'avance' });
+
+  const tipo = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (tipo !== 'image/jpeg') return json(415, { ok: false, error: 'contenido' });
+  const declarado = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(declarado) && declarado > AVANCE_FOTO_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  let cuerpo;
+  try {
+    cuerpo = await request.arrayBuffer();
+  } catch {
+    return json(400, { ok: false, error: 'cuerpo' });
+  }
+  if (cuerpo.byteLength === 0 || cuerpo.byteLength > AVANCE_FOTO_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  const revision = revisarJpeg(new Uint8Array(cuerpo));
+  if (revision === 'exif') return json(422, { ok: false, error: 'exif' });
+  if (revision !== 'ok') return json(415, { ok: false, error: 'imagen' });
+
+  const previa = await env.DB.prepare(
+    'SELECT id, bytes FROM avance_fotos WHERE avance_id = ? AND n = ?'
+  ).bind(avanceId, n).first();
+  const suma = await env.DB.prepare(
+    'SELECT COALESCE(SUM(bytes),0) AS total FROM avance_fotos'
+  ).first();
+  const usado = Number(suma && suma.total) || 0;
+  const anterior = previa ? Number(previa.bytes) || 0 : 0;
+  const tope = entero(env.AVANCE_FOTOS_MAX_MB, AVANCE_FOTOS_MAX_MB_OMISION) * 1024 * 1024;
+  if (usado - anterior + cuerpo.byteLength > tope) {
+    return json(507, { ok: false, error: 'espacio' });
+  }
+
+  const { version, clave } = await claveActiva(env);
+  if (previa) {
+    const cifrado = await cifrarBytes(clave, cuerpo, aadDe('avance_fotos', previa.id));
+    await env.DB.prepare(
+      'UPDATE avance_fotos SET bytes = ?, key_version = ?, iv = ?, datos = ?, interno = ?, ' +
+      'created_at = ? WHERE id = ?'
+    ).bind(cuerpo.byteLength, version, cifrado.iv, cifrado.datos, interno, ahoraISO(),
+      previa.id).run();
+  } else {
+    const insercion = await env.DB.prepare(
+      'INSERT INTO avance_fotos (avance_id, n, created_at, bytes, key_version, iv, datos, interno) ' +
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).bind(avanceId, n, ahoraISO(), cuerpo.byteLength, version, '', new Uint8Array(0),
+      interno).run();
+    const id = Number(insercion && insercion.meta ? insercion.meta.last_row_id : 0);
+    if (!id) return json(500, { ok: false, error: 'interno' });
+    try {
+      const cifrado = await cifrarBytes(clave, cuerpo, aadDe('avance_fotos', id));
+      await env.DB.prepare(
+        'UPDATE avance_fotos SET bytes = ?, key_version = ?, iv = ?, datos = ?, interno = ?, ' +
+        'created_at = ? WHERE id = ?'
+      ).bind(cuerpo.byteLength, version, cifrado.iv, cifrado.datos, interno, ahoraISO(),
+        id).run();
+    } catch (error) {
+      try {
+        await env.DB.prepare('DELETE FROM avance_fotos WHERE id = ?').bind(id).run();
+      } catch {
+        // La fila queda inservible y sin bytes legibles.
+      }
+      throw error;
+    }
+  }
+
+  await auditar(env, correo, 'avance:foto:' + n + (interno ? ':interno' : ''), 'A' + avanceId);
+  return json(200, { ok: true, n, bytes: cuerpo.byteLength, interno });
+}
+
+async function verFotoAvance(env, avanceId, numero) {
+  if (!/^[1-6]$/.test(String(numero || ''))) return json(400, { ok: false, error: 'n' });
+  const fila = await env.DB.prepare(
+    'SELECT * FROM avance_fotos WHERE avance_id = ? AND n = ?'
+  ).bind(avanceId, Number(numero)).first();
+  if (!fila) return json(404, { ok: false, error: 'foto' });
+  let bytes;
+  try {
+    bytes = await abrirFotoAvance(env, fila);
+  } catch {
+    return json(500, { ok: false, error: 'interno' });
+  }
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      ...SEGURIDAD,
+      'Content-Type': 'image/jpeg',
+      'Content-Disposition': 'inline; filename="avance-' + avanceId + '-foto-' + numero + '.jpg"'
+    }
+  });
+}
+
+async function borrarFotoAvance(request, env, avanceId, numero, correo) {
+  if (!mutacionCrudaPermitida(request)) {
+    return json(403, { ok: false, error: 'origen' });
+  }
+  if (!/^[1-6]$/.test(String(numero || ''))) return json(400, { ok: false, error: 'n' });
+  const fila = await env.DB.prepare(
+    'SELECT id FROM avance_fotos WHERE avance_id = ? AND n = ?'
+  ).bind(avanceId, Number(numero)).first();
+  if (!fila) return json(404, { ok: false, error: 'foto' });
+  await env.DB.prepare('DELETE FROM avance_fotos WHERE id = ?').bind(fila.id).run();
+  await auditar(env, correo, 'avance:foto:quitar:' + numero, 'A' + avanceId);
+  return json(200, { ok: true, n: Number(numero) });
+}
+
+/** Despacha /api/avances/*; si falta la migración responde 503 sin romper el resto. */
+async function manejarAvances(request, env, correo, url, metodo) {
+  const ruta = url.pathname.length > 1 && url.pathname.endsWith('/')
+    ? url.pathname.slice(0, -1)
+    : url.pathname;
+  const partes = ruta.split('/').filter(Boolean);
+
+  try {
+    if (partes.length === 3 && partes[2] === 'proyectos') {
+      if (metodo === 'GET') {
+        try {
+          return json(200, { ok: true, disponible: true, proyectos: await listarProyectos(env) });
+        } catch (error) {
+          if (esSinTablaAvance(error)) {
+            return json(200, { ok: true, disponible: false, proyectos: [] });
+          }
+          throw error;
+        }
+      }
+      if (metodo === 'POST') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await crearProyecto(request, env, correo);
+      }
+      return json(405, { ok: false, error: 'metodo' },
+        { Allow: 'GET, POST' });
+    }
+
+    if (partes.length === 4 && partes[2] === 'proyectos' && idValido(partes[3])) {
+      const id = Number(partes[3]);
+      if (metodo === 'PATCH') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await actualizarProyecto(request, env, id, correo);
+      }
+      if (metodo === 'DELETE') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await borrarProyecto(env, id, correo);
+      }
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'PATCH, DELETE' });
+    }
+
+    if (partes.length === 5 && partes[2] === 'proyectos' && idValido(partes[3])) {
+      const id = Number(partes[3]);
+      if (partes[4] === 'regenerar') {
+        if (metodo !== 'POST') {
+          return json(405, { ok: false, error: 'metodo' }, { Allow: 'POST' });
+        }
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await regenerarProyecto(env, id, correo);
+      }
+      if (partes[4] === 'avances') {
+        if (metodo === 'POST') {
+          if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+          return await crearAvance(request, env, id, correo);
+        }
+        if (metodo === 'GET') return await listarAvances(env, id);
+        return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, POST' });
+      }
+    }
+
+    if (partes.length === 4 && idValido(partes[2]) && partes[3] === 'fotos') {
+      const id = Number(partes[2]);
+      if (metodo !== 'POST') {
+        return json(405, { ok: false, error: 'metodo' }, { Allow: 'POST' });
+      }
+      return await subirFotoAvance(request, env, url, id, correo);
+    }
+
+    if (partes.length === 5 && idValido(partes[2]) && partes[3] === 'fotos') {
+      const id = Number(partes[2]);
+      if (metodo === 'GET') return await verFotoAvance(env, id, partes[4]);
+      if (metodo === 'DELETE') return await borrarFotoAvance(request, env, id, partes[4], correo);
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, DELETE' });
+    }
+
+    if (partes.length === 3 && idValido(partes[2])) {
+      const id = Number(partes[2]);
+      if (metodo === 'PATCH') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await actualizarAvance(request, env, id, correo);
+      }
+      if (metodo === 'DELETE') {
+        if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
+        return await borrarAvance(env, id, correo);
+      }
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'PATCH, DELETE' });
+    }
+
+    return json(404, { ok: false, error: 'ruta' });
+  } catch (error) {
+    if (esSinTablaAvance(error)) return json(503, { ok: false, error: 'migracion' });
+    throw error;
+  }
+}
+
 async function manejar(request, env, marcarFolio) {
   let acceso;
   try {
@@ -407,6 +1061,11 @@ async function manejar(request, env, marcarFolio) {
     ? url.pathname.slice(0, -1)
     : url.pathname;
   const partes = ruta.split('/').filter(Boolean);
+
+  // Pestaña «Avances». Va antes de la portada y de envíos para no mezclar rutas.
+  if (partes.length >= 2 && partes[0] === 'api' && partes[1] === 'avances') {
+    return manejarAvances(request, env, correo, url, metodo);
+  }
 
   // Portada.
   if (ruta === '/' || ruta === '') {
