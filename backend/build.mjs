@@ -194,7 +194,7 @@ function construirIntake(rutaSchema) {
       rutaSchemaVisible,
     ' * Schema: ' + schema.id + ' v' + schema.version + ' (' + campos + ' campos)',
     ' * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,',
-    ' *           TURNSTILE_SECRET, ALLOWED_ORIGINS, RATE_LIMIT_PER_HOUR, FOTOS_MAX_MB',
+    ' *           TURNSTILE_SECRET, ALLOWED_ORIGINS, RATE_LIMIT_PER_HOUR, FOTOS_MAX_MB, AVISO (correo), AVISO_PARA',
     ' * Regenerar: node build.mjs --schema ../cuestionario/schema.json',
     ' */'
   ].join('\n');

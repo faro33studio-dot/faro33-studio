@@ -1,11 +1,11 @@
 /*
  * faro33-intake — Worker de recepción del cuestionario (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-08T23:29:03.066Z
+ * Fecha de generación: 2026-12-09T00:01:26.948Z
  * Fuente: src/lib/*.js (5 módulos) + src/intake.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
- *           TURNSTILE_SECRET, ALLOWED_ORIGINS, RATE_LIMIT_PER_HOUR, FOTOS_MAX_MB
+ *           TURNSTILE_SECRET, ALLOWED_ORIGINS, RATE_LIMIT_PER_HOUR, FOTOS_MAX_MB, AVISO (correo), AVISO_PARA
  * Regenerar: node build.mjs --schema ../cuestionario/schema.json
  */
 
@@ -654,6 +654,42 @@ async function recibirFoto(request, entorno, url, cabecerasCors) {
   }
 }
 
+const PANEL_URL = 'https://faro33-admin.faro33studio.workers.dev/';
+const AVISO_DE = 'avisos@faro33studio.com';
+
+/**
+ * Aviso por correo de un cuestionario nuevo. Lleva solo folio, tipo y número de
+ * fotos: nunca nombre, teléfono ni respuestas. Un envío por destinatario, para
+ * que una dirección sin verificar no deje sin aviso a las demás. Nunca falla.
+ */
+async function avisarPorCorreo(entorno, folio, tipo, fotos) {
+  const para = String(entorno.AVISO_PARA || '').split(',').map(c => c.trim()).filter(Boolean);
+  if (!entorno.AVISO || para.length === 0) return;
+  const clase = ['residencial', 'comercial', 'oficinas'].includes(tipo) ? tipo : 'sin tipo';
+  const lineas = [
+    'Llegó un cuestionario nuevo.',
+    '',
+    'Folio: ' + folio,
+    'Tipo de proyecto: ' + clase,
+    fotos ? 'Anexó ' + fotos + ' foto(s): aparecen en el panel en unos minutos.' : 'Sin fotos anexas.',
+    '',
+    'Ver en el panel: ' + PANEL_URL
+  ];
+  for (const correo of para) {
+    try {
+      await entorno.AVISO.send({
+        from: AVISO_DE,
+        to: correo,
+        subject: 'Nuevo cuestionario ' + folio + ' (' + clase + ')',
+        text: lineas.join('\n')
+      });
+      registrar('aviso', 200, folio);
+    } catch {
+      registrar('aviso', 502, folio);
+    }
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const entorno = env || {};
@@ -846,6 +882,10 @@ export default {
       if (!cambios) {
         return confirmar(false);
       }
+      // El aviso sale después de responder: no retrasa ni condiciona el envío.
+      const aviso = avisarPorCorreo(entorno, folio, tipo, traeFotos ? datos.fotos : 0);
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(aviso);
+      else await aviso;
       return confirmar(true);
     } catch {
       // Nunca se expone el mensaje de la excepción (podría contener datos).
