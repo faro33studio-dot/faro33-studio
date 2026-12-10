@@ -147,4 +147,14 @@
     <priority>0.8</priority>
     <image:image><image:loc>https://faro33studio.com/centros-de-entretenimiento/assets/campaign/centro-vanity-1.jpg</image:loc><image:title>Centro de entretenimiento y vanity, obra real de Faro 33 Studio</image:title></image:image>
   </url>
+  <url>
+    <loc>https://faro33studio.com/blog/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://faro33studio.com/assets/blog/cineteca/f1-aerea-1200.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://faro33studio.com/blog/cineteca-nacional-chapultepec/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <image:image><image:loc>https://faro33studio.com/assets/blog/cineteca/f1-aerea-1200.jpg</image:loc></image:image>
+  </url>
 </urlset>

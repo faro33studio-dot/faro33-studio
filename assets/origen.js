@@ -124,12 +124,14 @@
     'nosotros': 'nosotros', 'contacto': 'contacto', 'cuestionario': 'cuestionario', 'caso-oshio': 'oshio', 'casa-en-la-colina': 'colina',
     'casa-quintas': 'quintas', 'un-rincon-cerca-del-cielo': 'rincon', 'un-pedacito-de-cielo': 'pedacito',
     'cocina-oxford': 'oxford', 'rincon-de-delicias': 'delicias', 'aviso-de-privacidad': 'aviso',
-    'faro-33-en-breve': 'breve'
+    'faro-33-en-breve': 'breve', 'blog': 'blog',
+    'blog/cineteca-nacional-chapultepec': 'blog-cineteca'
   };
   function pageCode() {
     var segs = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
     if (segs.length > 1 && segs[0] === 'centros-de-entretenimiento') return segs[1].replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'centros';
     var k = segs[0] || '';
+    if (k === 'blog' && segs.length > 1) return PAGES[segs.slice(0, 2).join('/')] || PAGES[k];
     return PAGES[k] || k.replace(/[^a-z0-9-]/g, '').slice(0, 14) || 'sitio';
   }
   var PAGE = pageCode();
@@ -184,6 +186,7 @@
     window.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
       if (!a) return;
+      if (a.closest && a.closest('[data-compartir]')) return;
       var ref = buttonCode(a);
       window.__f33cta = ref;
       addMark(a, '(ref: ' + ref + ')');
