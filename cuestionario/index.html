@@ -14,7 +14,7 @@
 <script>
 /* F33_CONSENT_EARLY */
 (function () {
-  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);
   window.__f33bot = /bot|crawl|spider|slurp|mediapartners|inspectiontool|facebookexternalhit|headless|lighthouse|pagespeed|gtmetrix/i.test(navigator.userAgent) || navigator.webdriver === true;
   let consentimiento;
   try { consentimiento = JSON.parse(localStorage.getItem('f33-consent')); } catch (e) {}

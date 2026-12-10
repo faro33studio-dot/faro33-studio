@@ -615,7 +615,7 @@
     const respaldo = form.querySelector('[data-form-fallback]');
     const trampa = form.elements.sitio_web;
     const endpoint = (config.endpoint || '').trim();
-    const mock = !endpoint || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    const mock = !endpoint || /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);
     const sitio = mock ? '' : (config.turnstileSiteKey || '').trim();
     const verificacion = prepararTurnstile(form, sitio);
     const animaciones = new WeakMap();

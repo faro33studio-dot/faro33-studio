@@ -98,7 +98,7 @@
     return Object.assign({}, data, { canal: canal });
   }
 
-  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);
   var canMeasure = !local && !rejected() && !window.__f33bot && navigator.webdriver !== true;
   var canal = canMeasure && (!window.F33Q || window.F33Q.medir) ? sessionChannel() : '';
   if (canal) {
