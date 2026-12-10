@@ -539,8 +539,8 @@ img { display: block; max-width: 100%; }
 .hero {
   --hero-head: 52px;
   /* 52 = cabecera; 370 = texto + 6 accesos + WhatsApp + «Mi casa / Mi negocio»; reserva real de cookies + 8. */
-  --hero-photo: clamp(116px, calc(100vh - 52px - 370px - max(72px, var(--f33c-h, 0px)) - 8px), 260px);
-  --hero-photo: clamp(116px, calc(100svh - 52px - 370px - max(72px, var(--f33c-h, 0px)) - 8px), 260px);
+  --hero-photo: clamp(116px, calc(100vh - 52px - 370px - max(72px, var(--f33c-h, 0px), var(--f33c-space, 0px)) - 8px), 260px);
+  --hero-photo: clamp(116px, calc(100svh - 52px - 370px - max(72px, var(--f33c-h, 0px), var(--f33c-space, 0px)) - 8px), 260px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1101,7 +1101,9 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
     (function(){
       var variante=window.f33Variante||'base';
       if(typeof fbq==='function'){ try { fbq('track','ViewContent',{content_name:'Inicio',content_category:'Home',variante}); } catch(e){} }
-      if(typeof gtag==='function'){ try { gtag('event','view_item',{item_name:'Inicio',item_category:'Home',variante}); } catch(e){} }
+      document.addEventListener('DOMContentLoaded', function () {
+        if(typeof gtag==='function'){ try { gtag('event','view_item',{item_name:'Inicio',item_category:'Home',variante}); } catch(e){} }
+      });
     })();
     </script>
     <p class="hero-sub">Diseño de interiores para casas y negocios en Culiacán, del primer plano a la última lámpara.</p>

@@ -115,9 +115,11 @@ if (typeof fbq === 'function') {
   fbq('track', 'ViewContent', {content_name: 'Cortinas onduladas', content_category: 'Cortinas onduladas'});
   fbq('trackCustom', 'VistaCortinas', {content_category: 'Cortinas onduladas', source_url: location.pathname});
 }
-if (typeof gtag === 'function') {
-  gtag('event', 'view_item', {item_category: 'Cortinas onduladas'});
-}
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof gtag === 'function') {
+    gtag('event', 'view_item', {item_category: 'Cortinas onduladas'});
+  }
+});
 </script>
 <!-- /Meta Pixel -->
 

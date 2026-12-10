@@ -56,9 +56,11 @@ if (typeof fbq === 'function') {
   fbq('track', 'PageView');
   fbq('track', 'ViewContent', {content_name: 'Cotizador cortinas', content_category: 'Cotizador cortinas'});
 }
-if (typeof gtag === 'function') {
-  gtag('event', 'view_item', {item_name: 'Cotizador cortinas', item_category: 'Cortinas onduladas'});
-}
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof gtag === 'function') {
+    gtag('event', 'view_item', {item_name: 'Cotizador cortinas', item_category: 'Cortinas onduladas'});
+  }
+});
 </script>
 <noscript><img height="1" width="1" alt="" style="display:none" src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"></noscript>
 <!-- /Meta Pixel -->

@@ -51,9 +51,11 @@ if (typeof fbq === 'function') {
   fbq('track', 'PageView');
   fbq('trackCustom', 'VistaCuestionario', {content_category: 'Cuestionario', source_url: location.pathname});
 }
-if (typeof gtag === 'function') {
-  gtag('event', 'view_item', {items: [{item_id: 'cuestionario-proyecto', item_category: 'Cuestionario'}]});
-}
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof gtag === 'function') {
+    gtag('event', 'view_item', {items: [{item_id: 'cuestionario-proyecto', item_category: 'Cuestionario'}]});
+  }
+});
 </script>
 
 <style>

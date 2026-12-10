@@ -1,7 +1,7 @@
 /* Faro 33 — aviso de cookies (México, LFPDPPP).
    Modelo: consentimiento tácito + opción clara de rechazo para analítica y publicidad.
-   - Barra no bloqueante, a todo el ancho en móvil y con altura disponible para el botón de WhatsApp.
-   - "Aceptar" la oculta. "Rechazar" apaga GA4, Meta Pixel, TikTok Pixel y Clarity desde ese momento y en visitas futuras
+   - Píldora no bloqueante, encima de WhatsApp en móvil y a su izquierda en escritorio.
+   - "Entendido" la oculta. "No, gracias" apaga GA4, Meta Pixel, TikTok Pixel y Clarity desde ese momento y en visitas futuras
      (el bloqueo anticipado vive en el <head> de cada página: ver F33_CONSENT_EARLY en CLAUDE.md).
    - Cualquier enlace con [data-cookie-prefs] vuelve a abrir la barra.
    La elección se guarda 12 meses en localStorage ('f33-consent'). */
@@ -9,7 +9,6 @@
   'use strict';
   var KEY = 'f33-consent', GA = 'G-91L2N1S9T3', YEAR = 365 * 864e5;
   var doc = document;
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function read() {
     try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Date.now() - v.t < YEAR ? v : null; }
@@ -18,62 +17,105 @@
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify({ c: c, t: Date.now() })); } catch (e) {} }
 
   var css = ''
-    + '.f33c{position:fixed;left:16px;bottom:16px;z-index:70;width:min(380px,calc(100vw - 32px));display:flex;align-items:center;gap:10px;'
-    + 'padding:7px 7px 7px 12px;border-radius:14px;color:#fff;background:rgba(10,27,54,.94);--lg-alpha:.86;'
-    + 'font-family:ui-sans-serif,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;font-size:11px;line-height:1.35;letter-spacing:.01em;'
-    + 'box-shadow:0 12px 32px -12px rgba(10,27,54,.55);opacity:0;transform:translateY(12px);pointer-events:none;'
-    + 'transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.3,1.2,.5,1)}'
-    + '.f33c.on{opacity:1;transform:none;pointer-events:auto}'
-    + '.f33c>*{position:relative;z-index:1}'
-    + '.f33c p{margin:0;flex:1 1 auto;min-width:0;color:rgba(255,255,255,.86)}'
-    + '.f33c a{color:#E2C99A;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}'
-    + '.f33c a:hover{color:#fff}'
-    + '.f33c .bt{display:flex;gap:6px;flex:0 0 auto}'
-    + '.f33c button{position:relative;min-height:28px;padding:0 10px;border-radius:999px;cursor:pointer;font:inherit;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}'
-    + '.f33c button::after{content:"";position:absolute;inset:-8px -3px}' /* área táctil ≥ 44 px */
-    + '.f33c .no{background:none;border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.82)}'
-    + '.f33c .no:hover{border-color:#fff;color:#fff}'
-    + '.f33c .ok{background:#E2C99A;border:1px solid #E2C99A;color:#0E2547}'
-    + '.f33c .ok:hover{background:#fff;border-color:#fff}'
-    + '.f33c button:focus-visible,.f33c a:focus-visible{outline:2px solid #E2C99A;outline-offset:2px}'
-    + '@media (max-width:640px){.f33c{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;flex-direction:column;align-items:stretch;gap:5px;padding:6px 8px;border-radius:12px;font-size:10.5px;line-height:1.3}'
-    + '.f33c .bt button{flex:1}}'
-    + '@media (min-width:900px){.f33c{left:auto;right:28px;bottom:calc(94px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 56px))}}'
-    + (reduce ? '.f33c{transition:none;transform:none}' : '');
+    + '.f33c{position:fixed;right:var(--f33c-right,16px);bottom:var(--f33c-bottom,calc(16px + env(safe-area-inset-bottom,0px)));'
+    + 'z-index:70;box-sizing:border-box;display:flex;align-items:center;gap:4px;'
+    + 'padding:5px 6px 5px 12px;border-radius:999px;color:#0a1b36;background:rgba(247,244,238,.86);'
+    + '-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);'
+    + 'border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px -12px rgba(10,27,54,.45);'
+    + 'font:400 12px/1.25 ui-sans-serif,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;'
+    + 'letter-spacing:normal;text-transform:none;white-space:nowrap;'
+    + 'visibility:hidden;opacity:0;transform:translateY(8px);pointer-events:none;'
+    + 'transition:opacity .25s ease-out,transform .25s ease-out}'
+    + '.f33c.on{visibility:visible;opacity:1;transform:none;pointer-events:auto}'
+    + '.f33c p{margin:0;flex:1 1 auto;color:inherit;font:inherit}'
+    + '.f33c .small{display:none}'
+    + '.f33c a,.f33c .no{color:inherit;text-decoration:underline;text-underline-offset:2px}'
+    + '.f33c button{position:relative;flex:none;min-height:32px;border:0;border-radius:999px;'
+    + 'cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:none;white-space:inherit}'
+    + '.f33c button::after{content:"";position:absolute;inset:-6px 0}' /* área táctil de 44 px */
+    + '.f33c .no{padding:0 6px;background:none}'
+    + '.f33c .ok{padding:0 10px;background:#0a1b36;color:#fff;font-weight:700}'
+    + '.f33c .ok:hover{background:#13305c}'
+    + '.f33c button:focus-visible,.f33c a:focus-visible{outline:2px solid #0a1b36;outline-offset:2px}'
+    /* Estas posiciones reemplazan las que reservaban espacio debajo del botón para el aviso anterior. */
+    + 'html.f33c-on body .wa-fab{--f33c-h:0px}'
+    + '@media (min-width:641px){html.f33c-on body:has(.f33c.on) .wa-float{bottom:clamp(16px,3vh,28px)}}'
+    + '@media (max-width:640px){.f33c{left:10px;right:10px;font-size:11.5px}'
+    + '.f33c .wide{display:none}.f33c .small{display:inline}'
+    + 'html.f33c-on :is(.hero:has(.hero-rail),.hero-rail,.hero-rail .hero-slide){'
+    + 'min-height:calc(100vh - max(84px,var(--f33c-space,0px)));min-height:calc(100svh - max(84px,var(--f33c-space,0px)))}'
+    + 'html.f33c-on body:has(.f33c.on) .cfg-cta{bottom:0}}'
+    + '@media (prefers-reduced-motion:reduce){.f33c{transition:none;transform:none}}'
+    + '@media (prefers-reduced-transparency:reduce){.f33c{background:#f7f4ee;-webkit-backdrop-filter:none;backdrop-filter:none}}';
 
-  var bar = null, showTimer;
+  var bar = null, showTimer, floater, stickyCta, observer;
+  var root = doc.documentElement;
+  var mobile = window.matchMedia('(max-width:640px)');
   function build() {
     var st = doc.createElement('style'); st.textContent = css; doc.head.appendChild(st);
     bar = doc.createElement('div');
-    bar.className = 'f33c lg';
+    bar.className = 'f33c';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Aviso de cookies');
-    bar.innerHTML = '<p>Usamos cookies para medir visitas y mejorar nuestros anuncios. '
-      + '<a href="/aviso-de-privacidad/#cookies">Aviso de privacidad</a></p>'
-      + '<div class="bt"><button type="button" class="no">Rechazar</button><button type="button" class="ok">Aceptar</button></div>';
+    bar.innerHTML = '<p><span class="wide">Medimos visitas para mejorar el sitio. </span>'
+      + '<span class="small">Medimos visitas · </span><a href="/aviso-de-privacidad/#cookies">'
+      + '<span class="wide">Aviso de privacidad</span><span class="small">Privacidad</span></a></p>'
+      + '<button type="button" class="no">No, gracias</button><button type="button" class="ok">Entendido</button>';
     doc.body.appendChild(bar);
+    floater = doc.querySelector('a.wa-fab, a.wa-float, a.fab');
+    stickyCta = doc.getElementById('wa-cfg');
+    if (stickyCta) stickyCta = stickyCta.closest('.cfg-cta');
+    if (window.ResizeObserver) observer = new ResizeObserver(publishLayout);
     bar.querySelector('.ok').addEventListener('click', function () { choose('ok'); });
     bar.querySelector('.no').addEventListener('click', function () { choose('no'); });
   }
-  function publishHeight() {
-    doc.documentElement.style.setProperty('--f33c-h', (bar.offsetHeight + 8) + 'px');
+  function publishLayout() {
+    var height = bar.offsetHeight;
+    root.style.setProperty('--f33c-h', (height + 8) + 'px');
+    var anchor = mobile.matches && stickyCta ? stickyCta : floater;
+    if (!anchor || !anchor.offsetHeight) {
+      bar.style.removeProperty('--f33c-bottom');
+      bar.style.removeProperty('--f33c-right');
+      return;
+    }
+    /* Usa las dimensiones sin la traslación de entrada o la animación de hover del botón. */
+    var style = window.getComputedStyle(anchor);
+    var bottom = parseFloat(style.bottom) || 0;
+    if (mobile.matches) {
+      var above = bottom + anchor.offsetHeight + 8;
+      bar.style.setProperty('--f33c-bottom', above + 'px');
+      if (!stickyCta) root.style.setProperty('--f33c-space', (above + height) + 'px');
+    } else {
+      bar.style.setProperty('--f33c-right', (parseFloat(style.right) + anchor.offsetWidth + 10) + 'px');
+      bar.style.setProperty('--f33c-bottom', (bottom + (anchor.offsetHeight - height) / 2) + 'px');
+    }
   }
-  function show(delay) {
-    if (!bar) build();
+  function cancelPrompt() {
     clearTimeout(showTimer);
-    showTimer = setTimeout(function () {
-      bar.classList.add('on');
-      publishHeight();
-      doc.documentElement.classList.add('f33c-on');
-      window.addEventListener('resize', publishHeight);
-    }, delay || 0);
+    window.removeEventListener('scroll', show);
+  }
+  function show() {
+    cancelPrompt();
+    if (!bar) build();
+    if (bar.classList.contains('on')) return;
+    root.classList.add('f33c-on');
+    bar.classList.add('on');
+    publishLayout();
+    window.addEventListener('resize', publishLayout);
+    if (observer) {
+      observer.observe(bar);
+      if (floater) observer.observe(floater);
+      if (stickyCta) observer.observe(stickyCta);
+    }
   }
   function hide() {
-    clearTimeout(showTimer);
+    cancelPrompt();
     if (bar) bar.classList.remove('on');
-    doc.documentElement.style.removeProperty('--f33c-h');
-    doc.documentElement.classList.remove('f33c-on');
-    window.removeEventListener('resize', publishHeight);
+    root.style.removeProperty('--f33c-h');
+    root.style.removeProperty('--f33c-space');
+    root.classList.remove('f33c-on');
+    window.removeEventListener('resize', publishLayout);
+    if (observer) observer.disconnect();
   }
 
   function choose(c) {
@@ -96,10 +138,16 @@
   function init() {
     doc.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('[data-cookie-prefs]');
-      if (t) { e.preventDefault(); show(0); }
+      if (t) { e.preventDefault(); show(); }
     });
-    if (!read()) show(4000); /* deja ver el hero primero (4 s); nunca bloquea */
+    if (!read() && !bar) {
+      window.addEventListener('scroll', show, { passive: true });
+      showTimer = setTimeout(show, 6000);
+    }
   }
-  window.f33Consent = { open: function () { show(0); } };
+  window.f33Consent = { open: function () {
+    if (doc.body) show();
+    else doc.addEventListener('DOMContentLoaded', show, { once: true });
+  } };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();

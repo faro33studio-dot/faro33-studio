@@ -10,6 +10,7 @@
 (function () {
   'use strict';
   var KEY = 'f33-origen';
+  var CHANNEL_KEY = 'f33-canal';
 
   /* Señal de ChatGPT: /assets/chatgpt-origen.js la calcula de forma síncrona, antes del primer
      ViewContent, en las páginas que la cargan. En el resto del sitio se trae desde aquí (defer) para
@@ -48,6 +49,72 @@
     if (!ch) return '';
     var camp = param('utm_campaign').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 14);
     return (ch + (camp ? '-' + camp : '')).slice(0, 22);
+  }
+
+  /* Atribución de la visita, independiente de las referencias en WhatsApp. */
+  var HOST_CHANNELS = {
+    'bing.com': 'bing', 'chatgpt.com': 'chatgpt', 'chat.openai.com': 'chatgpt',
+    'perplexity.ai': 'perplexity', 'gemini.google.com': 'gemini', 'claude.ai': 'claude',
+    'copilot.microsoft.com': 'copilot', 'instagram.com': 'instagram', 'facebook.com': 'facebook',
+    'wa.me': 'whatsapp', 'whatsapp.com': 'whatsapp', 'duckduckgo.com': 'duckduckgo'
+  };
+  function siteHost(host) { return host.toLowerCase().replace(/^www\.|\.$/g, ''); }
+  function matchesHost(host, domain) { return host === domain || host.endsWith('.' + domain); }
+  function referrerChannel() {
+    try {
+      var ref = new URL(document.referrer);
+      if (!/^https?:$/.test(ref.protocol)) return 'directo';
+      var host = siteHost(ref.hostname);
+      if (host === siteHost(location.hostname)) return 'directo';
+      var domains = Object.keys(HOST_CHANNELS);
+      for (var i = 0; i < domains.length; i++) {
+        if (matchesHost(host, domains[i])) return HOST_CHANNELS[domains[i]];
+      }
+      var search = /(?:^|\.)(google|yahoo)\.(?:com|cat|[a-z]{2}|(?:com|co)\.[a-z]{2})$/.exec(host);
+      return search ? search[1] : 'referido';
+    } catch (e) { return 'directo'; }
+  }
+  function channelFromVisit() {
+    if (param('gclid') || param('gbraid') || param('wbraid')) return 'google-ads';
+    var src = param('utm_source').toLowerCase().trim();
+    if (param('fbclid') || src === 'facebook' || src === 'fb') return 'facebook';
+    if (src === 'instagram' || src === 'ig') return 'instagram';
+    if (src.indexOf('chatgpt') !== -1) return 'chatgpt';
+    /* Descarta correos, URLs y números de teléfono reconocibles antes de sanear. */
+    var label = /@|:\/\/|^www\.|^\+?[\d\s().-]{7,}$/.test(src) ? '' : src.replace(/[^a-z0-9-]/g, '').slice(0, 20);
+    return label || referrerChannel();
+  }
+  function sessionChannel() {
+    try {
+      var previous = sessionStorage.getItem(CHANNEL_KEY);
+      if (/^[a-z0-9-]{1,20}$/.test(previous || '')) return previous;
+    } catch (e) {}
+    var canal = channelFromVisit();
+    try { sessionStorage.setItem(CHANNEL_KEY, canal); } catch (e) {}
+    return canal;
+  }
+  function withChannel(data, canal) {
+    if (data && Object.prototype.hasOwnProperty.call(data, 'canal')) return data;
+    return Object.assign({}, data, { canal: canal });
+  }
+
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var canMeasure = !local && !rejected() && !window.__f33bot && navigator.webdriver !== true;
+  var canal = canMeasure && (!window.F33Q || window.F33Q.medir) ? sessionChannel() : '';
+  if (canal) {
+    window.__f33canal = canal;
+    var gtagOriginal = window.gtag;
+    if (typeof gtagOriginal === 'function') {
+      window.gtag = function (command, event, data) {
+        if (command === 'event' && (event === 'generate_lead' || event === 'view_item')) {
+          if (rejected()) return;
+          var args = [].slice.call(arguments);
+          args[2] = withChannel(data, canal);
+          return gtagOriginal.apply(this, args);
+        }
+        return gtagOriginal.apply(this, arguments);
+      };
+    }
   }
 
   /* ---------- código de página ---------- */
@@ -108,33 +175,32 @@
     a.setAttribute('href', base + '?' + parts.join('&') + frag);
   }
 
-  var nuevo = calc();
-  if (nuevo && !rejected()) save(nuevo);
+  if (!window.F33Q) {
+    var nuevo = calc();
+    if (nuevo && !rejected()) save(nuevo);
 
   /* Escucha en window (fase de captura): corre ANTES que los manejadores de cada página, que disparan Lead/generate_lead. */
-  window.__f33cta = '';
-  window.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
-    if (!a) return;
-    var ref = buttonCode(a);
-    window.__f33cta = ref;
-    addMark(a, '(ref: ' + ref + ')');
-    if (!rejected()) {
-      var code = stored();
-      if (code) addMark(a, '(ref: ' + code + ')');
-    }
-  }, true);
-})();
+    window.__f33cta = '';
+    window.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+      if (!a) return;
+      var ref = buttonCode(a);
+      window.__f33cta = ref;
+      addMark(a, '(ref: ' + ref + ')');
+      if (!rejected()) {
+        var code = stored();
+        if (code) addMark(a, '(ref: ' + code + ')');
+      }
+    }, true);
+  }
 
 /* Faro 33 — API de conversiones (servidor) para el Lead de WhatsApp.
    Envuelve fbq SOLO si el Pixel real está cargado (con consentimiento, fuera de localhost y de bots: en esos casos
    fbq es un stub y no se toca nada). En cada fbq('track','Lead',…) añade un eventID y envía el mismo evento al
    Worker de Cloudflare, que lo reenvía a Meta con ese event_id: Meta deduplica navegador y servidor.
    No se envía correo, teléfono ni ningún dato personal: solo cookies _fbp/_fbc, URL y parámetros del Lead. */
-(function () {
-  'use strict';
   var ENDPOINT = 'https://faro33-capi.faro33studio.workers.dev';
-  var KEEP = ['value', 'currency', 'content_name', 'content_category', 'content_ids', 'cta'];
+  var KEEP = ['value', 'currency', 'content_name', 'content_category', 'content_ids', 'cta', 'canal'];
   function real(f) { return typeof f === 'function' && (Array.isArray(f.queue) || typeof f.callMethod === 'function'); }
   function cookie(n) {
     var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
@@ -165,10 +231,14 @@
   }
   function install() {
     var orig = window.fbq;
-    if (!real(orig) || orig.__f33capi || window.__f33bot) return;
+    if (!canal || !real(orig) || orig.__f33capi) return;
     var wrapped = function () {
       var a = [].slice.call(arguments);
-      if (a[0] === 'track' && a[1] === 'Lead') {
+      if (a[0] === 'track' || a[0] === 'trackCustom') {
+        if (rejected()) return;
+        a[2] = withChannel(a[2], canal);
+      }
+      if (a[0] === 'track' && a[1] === 'Lead' && !window.F33Q) {
         try {
           var id = (a[3] && a[3].eventID) || ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
           a[3] = Object.assign({}, a[3], { eventID: id });
@@ -187,7 +257,6 @@
     window.fbq = wrapped;
   }
   install();
-})();
 
 
 /* Faro 33 — TikTok Pixel y Microsoft Clarity (2026-11-26).
@@ -197,19 +266,10 @@
      fbq Lead al tocar WhatsApp  → ttq Contact      fbq Lead del cuestionario → ttq Lead
      fbq ViewContent             → ttq ViewContent  (además ttq.page() en cada página)
    Clarity no se carga en /cuestionario/ (formulario con datos personales). Sin datos personales en ningún evento. */
-(function () {
-  'use strict';
   var TIKTOK_PIXEL_ID = 'DC4I9CJC77U9PR64VN1G';   /* Events Manager de TikTok Ads (2026-11-26) */
   var CLARITY_ID = 'zk2s52vvan';   /* clarity.microsoft.com (2026-11-26) */
 
-  function rejected() {
-    try {
-      var c = JSON.parse(localStorage.getItem('f33-consent') || 'null');
-      return !!(c && c.c === 'no' && Date.now() - c.t < 31536e6);
-    } catch (e) { return false; }
-  }
-  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  if (local || rejected() || window.__f33bot || navigator.webdriver === true) return;
+  if (!canMeasure || window.F33Q) return;
 
   /* ---------- Microsoft Clarity ---------- */
   if (CLARITY_ID && !/^\/cuestionario\//.test(location.pathname)) {
@@ -277,7 +337,7 @@
   /* Envuelve fbq por FUERA del envoltorio de la API de conversiones: crea el event_id del Lead aquí, para que
      Meta (navegador y servidor) y TikTok usen el mismo. */
   var orig = window.fbq;
-  if (typeof orig !== 'function' || orig.__f33tt) return;
+  if (!real(orig) || orig.__f33tt) return;
   var wrapped = function () {
     var a = [].slice.call(arguments);
     try {
