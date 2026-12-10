@@ -7,7 +7,9 @@
   var ZOOM = [
     '.gallery .scroller .img', '.twin .panel .img', '.rooms .room .img', '.proyecto .hero-img',
     '.cocina .photo', '.metafora .strip', '.ph.gal', '.finish .ph',
-    '.proc-grid .img', '.case-feature .img', '.case-grid .shot'
+    '.proc-grid .img', '.case-feature .img', '.case-grid .shot',
+    /* fotos <img> (acabados de pared) y cualquier figura con data-zoom */
+    '.tira .rail .slide', '.obra-fig', '.mo-grid .mo-t', '.neg-fig', '[data-zoom]'
   ].join(',');
 
   var css = ''
@@ -40,6 +42,15 @@
   var ICON_Z = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
   function bgUrl(el) {
+    /* foto <img>: data-full (versión grande) o la fuente que eligió el navegador */
+    var full = el.getAttribute('data-full');
+    if (full) return full;
+    var im = el.tagName === 'IMG' ? el : el.querySelector && el.querySelector('img');
+    if (im) {
+      if (im.currentSrc) return im.currentSrc;
+      var w = im.parentElement && im.parentElement.tagName === 'PICTURE' && im.parentElement.querySelector('source[type="image/webp"]:not([media])');
+      return w ? w.getAttribute('srcset').split(/[\s,]/)[0] : im.getAttribute('src');
+    }
     var layer = el.querySelector && el.querySelector('.gal-layer.is-on');
     var bg = getComputedStyle(layer || el).backgroundImage || '';
     var m = /url\(["']?([^"')]+)["']?\)/.exec(bg);
@@ -50,10 +61,11 @@
     return m ? m[1] : null;
   }
   function captionOf(el) {
-    var t = el.getAttribute('aria-label');
+    var t = (el.getAttribute('aria-label') || '').replace(/^\d+ de \d+:\s*/, '');
     if (!t) { var inner = el.querySelector('.tag, .n, figcaption'); if (inner) t = inner.textContent; }
     if (!t) { var fc = el.closest('figure'); if (fc && fc.querySelector('figcaption')) t = fc.querySelector('figcaption').textContent; }
     if (!t) { var p = el.parentElement; var h = p && p.querySelector('.t, h3, h2'); if (h) t = h.textContent; }
+    if (!t) { var a = el.querySelector && el.querySelector('img[alt]'); if (a) t = a.getAttribute('alt'); }
     return (t || '').replace(/\s+/g, ' ').trim();
   }
 
@@ -134,7 +146,7 @@
       function act() {
         /* resolver src al momento: los fondos diferidos ya cargaron cuando el usuario llega */
         items.forEach(function (it) { it.src = it.src || bgUrl(it.el); });
-        var live = items.filter(function (it) { return it.src; });
+        var live = items.filter(function (it) { return it.src && it.el.getClientRects().length; });
         var j = live.indexOf(items[idx]); if (j < 0) return;
         items = live; open(j);
       }
