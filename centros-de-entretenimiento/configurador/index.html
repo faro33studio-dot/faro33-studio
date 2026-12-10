@@ -11,6 +11,8 @@
 <link rel="dns-prefetch" href="https://www.facebook.com">
 
 <script>/* F33_CONSENT_EARLY: si el visitante rechazó cookies, la página corre en local o el cliente parece un bot/automatizado (UA de rastreador, headless, webdriver) no se carga el Pixel ni GA4 */try{var c=JSON.parse(localStorage.getItem('f33-consent')||'null'),L=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),B=/bot|crawl|spider|slurp|mediapartners|inspectiontool|facebookexternalhit|headless|lighthouse|pagespeed|gtmetrix/i.test(navigator.userAgent)||navigator.webdriver===!0;window.__f33bot=B;if(L||B||(c&&c.c==='no'&&Date.now()-c.t<31536e6)){window['ga-disable-G-91L2N1S9T3']=!0;window['ga-disable-G-HPXKBVSZ5D']=!0;window.fbq=function(){};window.fbq.loaded=!0;}}catch(e){}</script>
+<!-- Señal de ChatGPT: síncrona y antes del Pixel para poder atribuir el primer ViewContent -->
+<script src="/assets/chatgpt-origen.js"></script>
 <!-- Google Analytics (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-91L2N1S9T3"></script>
 <script>
@@ -44,7 +46,11 @@ gtag('config', 'G-HPXKBVSZ5D');
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '883854600914341');
   fbq('track', 'PageView');
-  fbq('track', 'ViewContent', {content_name: 'Configurador Centros de Entretenimiento', content_category: 'Tool'});
+  fbq('track', 'ViewContent', (function(){
+    var p = {content_name: 'Configurador Centros de Entretenimiento', content_category: 'Tool'};
+    try { if (window.F33ChatGPT && window.F33ChatGPT.attribution()) p.origen_ia = 'chatgpt'; } catch (e) {}
+    return p;
+  })());
 </script>
 <noscript><img height="1" width="1" alt="" style="display:none"
   src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"/></noscript>
@@ -267,6 +273,60 @@ gtag('config', 'G-HPXKBVSZ5D');
   .model-chip { font-family: var(--font-ui); font-size: 12px; letter-spacing: .08em; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-strong, rgba(0,0,0,.25)); background: transparent; color: inherit; cursor: pointer; min-height: 40px; }
   .model-chip[aria-pressed="true"] { background: var(--navy-800, #13305c); color: #fff; border-color: var(--navy-800, #13305c); }
   .model-chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  /* ---------- Bienvenida para quien llega desde ChatGPT (estática, en flujo) ----------
+     Sin posición fija, sin vidrio y sin animación: no tapa el dibujo, la barra .cfg-cta ni
+     la burbuja de cookies. Se muestra solo con señal directa o marca de sesión (script). */
+  .f33-w{
+    max-width:1100px; margin:12px 16px 0;
+    padding:12px; position:relative;
+    background:var(--linen-100,#F4EFE5);
+    border-left:3px solid var(--brass-500,#B8924A);
+    color:var(--navy-800,#13305C);
+    font-family:var(--font-ui,ui-sans-serif,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif);
+    font-size:13px; line-height:18px;
+    min-height:250px;
+  }
+  .f33-w[hidden]{ display:none !important; }
+  .f33-w .f33-w-title{
+    display:block; margin:0 0 6px; padding-right:44px;
+    font-family:var(--font-display,"Bodoni MT","Bodoni Moda","Didot",serif);
+    font-size:19px; line-height:22px; font-weight:700; color:var(--navy-800,#13305C);
+  }
+  .f33-w p{ margin:6px 0; max-width:72ch; }
+  .f33-w p:last-child{ margin-bottom:0; }
+  .f33-w b{ font-weight:700; }
+  .f33-w .f33-w-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; }
+  .f33-w a{
+    display:inline-flex; align-items:center; min-height:44px;
+    color:var(--brass-700,#856628); font-weight:700;
+    text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;
+  }
+  .f33-w a:hover{ color:var(--navy-800,#13305C); }
+  .f33-w a:focus-visible,.f33-w-close:focus-visible{ outline:2px solid var(--navy-700,#1E4276); outline-offset:2px; }
+  .f33-w-close{
+    position:absolute; top:0; right:0;
+    width:44px; height:44px; min-width:44px; min-height:44px;
+    display:flex; align-items:center; justify-content:center;
+    border:0; background:none; cursor:pointer; padding:0;
+    color:var(--navy-950,#0A1B36);
+    font:24px/1 var(--font-ui,ui-sans-serif,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif);
+  }
+  .f33-w-close:hover{ background:rgba(19,48,92,0.08); }
+  @media (min-width:900px){
+    .f33-w{
+      display:grid; grid-template-columns:minmax(0,1fr) auto;
+      align-items:end; column-gap:32px;
+      margin:18px auto 0; padding:16px;
+      font-size:14px; line-height:20px;
+      min-height:0;
+    }
+    .f33-w .f33-w-title{ grid-column:1 / -1; margin-bottom:2px; }
+    .f33-w .f33-w-copy{ min-width:0; }
+    .f33-w .f33-w-actions{ align-self:end; justify-content:flex-end; }
+    .f33-w p{ margin:3px 0; }
+  }
+  @media (prefers-reduced-motion: reduce){ .f33-w{ transition:none; } }
 </style>
 <style>
 /* P3b: texto navy en boton verde */
@@ -282,6 +342,19 @@ gtag('config', 'G-HPXKBVSZ5D');
 </header>
 
 <main>
+  <section class="f33-w" id="f33-welcome" aria-label="Bienvenida" hidden>
+    <p class="f33-w-title">Bienvenido a Faro 33</p>
+    <div class="f33-w-copy">
+      <p>Somos un estudio de interiorismo y carpintería a medida en Culiacán.</p>
+      <p>Desde 2020 · Hecho a medida · Obra real del estudio</p>
+      <p><b>Diseña en 3 pasos:</b> 1. Elige acabados · 2. Ajusta medidas y módulos · 3. Envía tu diseño por WhatsApp para cotizar.</p>
+    </div>
+    <div class="f33-w-actions">
+      <a href="/faro-33-en-breve/">Conoce Faro 33 en breve</a>
+    </div>
+    <button type="button" class="f33-w-close" aria-label="Cerrar bienvenida"><span aria-hidden="true">×</span></button>
+  </section>
+
   <div class="cfg-head">
     <div class="f33-eyebrow"><span class="f33-rule" style="display:inline-block;width:42px;margin-right:14px;"></span>Herramienta de diseño</div>
     <h1>Diseña tu <em>centro de entretenimiento</em>.</h1>
@@ -471,11 +544,21 @@ gtag('config', 'G-HPXKBVSZ5D');
 /* Meta Pixel — WhatsApp clicks son la señal de conversión (el usuario sale a la app). */
 (function(){
   function fire(label){
+    var ia = '';
+    try { if (window.F33ChatGPT && window.F33ChatGPT.attribution()) ia = 'chatgpt'; } catch (e) {}
     if (typeof fbq === 'function'){
-      try { fbq('track', 'Lead', { value: 1660, currency: 'MXN', cta: window.__f33cta || '', content_name: label || 'WhatsApp', source_url: location.pathname }); } catch(e){}
+      try {
+        var p = { value: 1660, currency: 'MXN', cta: window.__f33cta || '', content_name: label || 'WhatsApp', source_url: location.pathname };
+        if (ia) p.origen_ia = ia;
+        fbq('track', 'Lead', p);
+      } catch(e){}
     }
     if (typeof gtag === 'function'){
-      try { gtag('event', 'generate_lead', { event_category: 'WhatsApp', event_label: label || 'WhatsApp', cta: window.__f33cta || '' }); } catch(e){}
+      try {
+        var g = { event_category: 'WhatsApp', event_label: label || 'WhatsApp', cta: window.__f33cta || '' };
+        if (ia) g.origen_ia = ia;
+        gtag('event', 'generate_lead', g);
+      } catch(e){}
     }
   }
   document.addEventListener('click', function(e){
@@ -483,6 +566,28 @@ gtag('config', 'G-HPXKBVSZ5D');
     var a = t && t.closest ? t.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href*="whatsapp.com/send"]') : null;
     if (a) fire(a.getAttribute('aria-label') || (function(n){var c=n.cloneNode(true);[].forEach.call(c.querySelectorAll('[aria-hidden="true"]'),function(x){x.parentNode&&x.parentNode.removeChild(x)});return c.textContent.replace(/\s+/g,' ').trim().slice(0,40)})(a) || 'WhatsApp');
   }, true);
+})();
+</script>
+<script>
+/* Bienvenida de ChatGPT: solo con señal directa (URL/referrer) o marca de sesión, y solo si no se
+   cerró antes en esta pestaña. No emite eventos de medición al mostrarse ni al cerrarse. */
+(function(){
+  var w = document.getElementById('f33-welcome');
+  if (!w) return;
+  var C = window.F33ChatGPT;
+  if (!C || !C.active()) return;
+  w.hidden = false;
+  var close = w.querySelector('.f33-w-close');
+  if (!close) return;
+  close.addEventListener('click', function(){
+    w.hidden = true;
+    try { C.close(); } catch (e) {}
+    var h = document.querySelector('.cfg-head h1');
+    if (!h) return;
+    h.setAttribute('tabindex', '-1');
+    try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+    h.addEventListener('blur', function(){ h.removeAttribute('tabindex'); }, { once: true });
+  });
 })();
 </script>
 <script>

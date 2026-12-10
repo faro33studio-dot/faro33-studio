@@ -140,4 +140,11 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://faro33studio.com/faro-33-en-breve/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://faro33studio.com/centros-de-entretenimiento/assets/campaign/centro-vanity-1.jpg</image:loc><image:title>Centro de entretenimiento y vanity, obra real de Faro 33 Studio</image:title></image:image>
+  </url>
 </urlset>

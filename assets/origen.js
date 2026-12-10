@@ -11,6 +11,16 @@
   'use strict';
   var KEY = 'f33-origen';
 
+  /* Señal de ChatGPT: /assets/chatgpt-origen.js la calcula de forma síncrona, antes del primer
+     ViewContent, en las páginas que la cargan. En el resto del sitio se trae desde aquí (defer) para
+     conservar la marca de sesión; si ya está cargada no se duplica y nunca crea eventos. */
+  if (!window.F33ChatGPT && !document.querySelector('script[src="/assets/chatgpt-origen.js"]')) {
+    var f33cg = document.createElement('script');
+    f33cg.src = '/assets/chatgpt-origen.js';
+    f33cg.async = false;
+    (document.head || document.documentElement).appendChild(f33cg);
+  }
+
   function rejected() {
     try {
       var c = JSON.parse(localStorage.getItem('f33-consent') || 'null');
@@ -46,7 +56,8 @@
     'acabados-de-pared': 'acabados', 'cortinas': 'cortinas', 'cortinas-cotizacion': 'cotizador-cortinas', 'centros-de-entretenimiento': 'centros', 'proyectos': 'proyectos',
     'nosotros': 'nosotros', 'contacto': 'contacto', 'cuestionario': 'cuestionario', 'caso-oshio': 'oshio', 'casa-en-la-colina': 'colina',
     'casa-quintas': 'quintas', 'un-rincon-cerca-del-cielo': 'rincon', 'un-pedacito-de-cielo': 'pedacito',
-    'cocina-oxford': 'oxford', 'rincon-de-delicias': 'delicias', 'aviso-de-privacidad': 'aviso'
+    'cocina-oxford': 'oxford', 'rincon-de-delicias': 'delicias', 'aviso-de-privacidad': 'aviso',
+    'faro-33-en-breve': 'breve'
   };
   function pageCode() {
     var segs = location.pathname.replace(/^\/+|\/+$/g, '').split('/');

@@ -34,6 +34,7 @@
       ['Un pedacito de cielo', '/un-pedacito-de-cielo/']
     ],
     estudio: [
+      ['Faro 33 en breve', '/faro-33-en-breve/'],
       ['Cuestionario de proyecto', '/cuestionario/'],
       ['Sobre nosotros', '/nosotros/'],
       ['Proceso', '/#proceso'],
