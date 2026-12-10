@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <style>
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0}
-html{-webkit-text-size-adjust:100%;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-behavior:smooth}
 @supports not (overflow: clip){html,body{overflow-x:hidden}}
 body{background:var(--linen-50);color:var(--navy-800);font-family:var(--sans);line-height:1.45}
 img{display:block;max-width:100%}
@@ -110,21 +110,40 @@ button{font-family:inherit}
 @media (max-width:560px){header.top .f33m-btn .tx{display:inline}}
 
 /* primera pantalla: cotizador */
-.cz{padding:8px 16px max(84px,var(--f33c-h,84px));background:var(--linen-50)}
+.cz{padding:8px 16px 20px;background:var(--linen-50)}                       /* CAMBIO 7: antes max(84px,var(--f33c-h,84px)) */
 .cz-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .cz-izq{min-width:0}
 .cz-eb{font-size:11px;line-height:1.3;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-700);margin:0;font-weight:600}
 .cz h1{font-family:var(--serif);font-weight:400;font-size:24px;line-height:28px;letter-spacing:-.01em;margin:3px 0 6px;text-wrap:balance}
 .cz h1 em{color:var(--brass-700);font-style:italic}
 .cz-svg{display:block;width:100%;height:auto;background:var(--linen-50);overflow:visible}
+.cz-svg text{font-family:var(--font-ui)}                                    /* CAMBIO 1b: cotas del dibujo con la letra del sitio */
 .cz-panel{min-width:0}
 
 .cz-fila{display:flex;gap:8px}
 .cz-fila + .cz-fila{margin-top:8px}
 .cz-seg,.cz-chip{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--sand-300);background:#fff;border-radius:10px;font-size:12px;font-weight:600;color:var(--navy-800);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px}
 .cz-seg[aria-pressed="true"],.cz-chip[aria-pressed="true"]{background:var(--navy-800);color:#fff;border-color:var(--navy-800)}
+.cz-seg{gap:8px}
+.cz-ico{width:20px;height:20px;flex:none;display:block}                     /* CAMBIO 7: pictogramas Ventana / Ventanal */
+.cz-chip[data-tela="semi"]{flex-grow:1.45}
 .cz-chip{font-size:10.5px;line-height:1.1;gap:4px;padding:0 2px;letter-spacing:-.01em}
 .cz-sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;display:block}
+
+/* CAMBIO 2: foto real de la tela elegida, junto a los botones de tela */
+.cz-foto{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;color:var(--navy-800)}
+.cz-foto-im{flex:none;width:76px;height:44px;border-radius:6px;overflow:hidden;background:var(--linen-100);display:block}
+.cz-foto-im img{width:100%;height:100%;object-fit:cover}
+.cz-foto-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+.cz-foto-tx b{font-size:10px;line-height:1.25;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-700);font-weight:600}
+.cz-foto-tx span{font-size:12px;line-height:1.3;color:var(--stone-700)}
+.cz-foto-ver{flex:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+
+@media (max-width:430px){.cz-foto-tx b{letter-spacing:0;text-transform:none;white-space:nowrap}}
+@media (max-width:339px){
+  #cz-telas-opciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cz-foto-tx b{white-space:normal}
+}
 
 .cz-medidas{display:flex;gap:8px;margin-top:8px}
 .cz-med{flex:1 1 0;min-width:0}
@@ -136,33 +155,42 @@ button{font-family:inherit}
 .cz-aviso{font-size:11px;line-height:1.35;color:var(--stone-700);margin:3px 0 0}
 .cz-aviso:empty{display:none}
 
-.cz-cierre{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:52px}
+/* CAMBIO 4 y 6: m² en vivo + enlace «¿No tienes las medidas?» en una sola fila */
+.cz-area{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin-top:3px}
+.cz-m2{margin:0;font-size:12px;font-weight:600;color:var(--navy-800);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cz-sinmed{position:relative;font-size:12px;line-height:18px;font-weight:600;color:var(--navy-800);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.cz-sinmed::after{content:"";position:absolute;inset:-12px -8px -14px}             /* área táctil ≥ 44 px */
+
+/* CAMBIO 3: precio oculto que se entiende */
+.cz-cierre{display:flex;align-items:center;gap:10px;margin-top:4px;min-height:56px}
 .cz-precio{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.cz-num{position:relative;display:block;min-height:32px}
-.cz-ph,.cz-real{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.1;white-space:nowrap}
-.cz-ph{display:block;filter:blur(9px);user-select:none;transition:opacity .3s}
-.cz-real{position:absolute;left:0;top:0;opacity:0;filter:blur(12px);transform:scale(.96);transform-origin:left center;transition:opacity .7s cubic-bezier(.2,.7,.2,1),filter .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.cz-lbl{display:block;font-size:10px;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;color:var(--stone-700);font-weight:600}
+.cz-num{position:relative;display:flex;align-items:center;gap:6px;min-height:30px}
+.cz-candado{width:14px;height:14px;flex:none;color:var(--navy-800);transition:opacity .3s}
+.cz-ph,.cz-real{font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.1;white-space:nowrap}
+.cz-ph{display:block;filter:blur(8px);user-select:none;transition:opacity .3s}
+.cz-real{position:absolute;left:0;top:50%;margin-top:-13px;opacity:0;transform:scale(.96);transform-origin:left center;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 .cz-real[hidden]{display:none}
-.cz-precio.on .cz-ph{opacity:0}
-.cz-precio.on .cz-real{opacity:1;filter:blur(0);transform:scale(1)}
-.cz-real.sin{position:static;white-space:normal;font-family:var(--serif);font-size:18px;font-weight:400;line-height:1.2}
+.cz-precio.on .cz-ph,.cz-precio.on .cz-candado{opacity:0}
+.cz-precio.on .cz-real{opacity:1;transform:scale(1)}
+.cz-real.sin{position:static;margin:0;white-space:normal;font-size:18px;font-weight:400;line-height:1.2}
 .cz-precio.sin .cz-num{min-height:0}
-.cz-precio.sin .cz-ph{display:none}
-.cz-precio.sin .cz-est{display:none}
-.cz-est{display:block;font-size:10px;line-height:1.2;color:var(--stone-700);margin-top:1px}
-
-.cz-btn,.cz-abrir{flex:0 0 auto;min-height:52px;min-width:150px;border:0;border-radius:999px;background:var(--wa);color:var(--navy-950);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;cursor:pointer;text-align:center}
-.cz-btn[hidden],.cz-abrir[hidden]{display:none}
-.cz-btn:disabled{opacity:.65;cursor:default}
+.cz-precio.sin .cz-ph,.cz-precio.sin .cz-candado,.cz-precio.sin .cz-lbl{display:none}
 .cz-abrir{text-decoration:none}
+.cz-btn:disabled{opacity:.65;cursor:default}
+.cz-est{display:block;font-size:11px;line-height:1.3;color:var(--stone-700)}
+.cz-est[hidden],.cz-inst[hidden]{display:none}
+.cz-inst{display:block;font-size:11px;line-height:1.3;color:var(--navy-800);font-weight:600;white-space:nowrap}
 
+.cz-btn,.cz-abrir{flex:0 0 auto;min-height:52px;min-width:150px;border:0;border-radius:999px;background:var(--wa);color:var(--navy-950);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;cursor:pointer;text-align:center}
+.cz-btn[hidden],.cz-abrir[hidden]{display:none}
+.cz-wa{width:18px;height:18px;flex:none}
+.cz-micro{display:none;margin:8px 0 0;font-size:12px;line-height:1.35;color:var(--stone-700)}
+.cz-micro[hidden]{display:none!important}
 .cz-notas{margin-top:5px;opacity:0;transition:opacity .3s .5s}
-.cz-notas[hidden]{display:none}
 .cz-notas.on{opacity:1}
+.cz-notas[hidden]{display:none}
 .cz-notas p{margin:0;font-size:10px;line-height:1.35;color:var(--stone-700)}
-.cz-notas .cz-inst{font-size:11px;color:var(--navy-800);font-weight:600}
-.cz-micro{margin:5px 0 0;font-size:11px;line-height:1.35;color:var(--stone-700)}
-.cz-micro[hidden]{display:none}
 .cz-prog{margin-top:6px}
 .cz-prog[hidden]{display:none}
 .cz-barra{display:block;height:3px;border-radius:3px;background:var(--linen-100);overflow:hidden}
@@ -174,6 +202,9 @@ button{font-family:inherit}
 .cz-sinjs a{color:var(--navy-800);text-decoration:underline;text-underline-offset:2px;font-weight:700}
 html:not(.js) .cz-fila,
 html:not(.js) .cz-medidas,
+html:not(.js) .cz-foto,
+html:not(.js) .cz-foto-espera,
+html:not(.js) .cz-area,
 html:not(.js) .cz-cierre,
 html:not(.js) .cz-notas,
 html:not(.js) .cz-micro,
@@ -186,17 +217,26 @@ html:not(.js) .cz-sinjs{display:block}
 .cz-sec-in{max-width:1180px;margin:0 auto}
 .cz-sec h2{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px;text-wrap:balance}
 .cz-sec h2 em{font-style:italic;color:var(--brass-700)}
-.cz-intro{font-size:14.5px;line-height:1.55;color:var(--stone-700);margin:0 0 14px;max-width:62ch}
-.cz-diag{margin:0 0 14px;padding:8px;border:1px solid var(--sand-300);background:#fff;border-radius:4px}
+.cz-intro{font-size:14.5px;line-height:1.55;color:var(--stone-700);margin:14px 0 0;max-width:62ch}
+
+/* CAMBIO 1: «Cómo se mide» con ancho máximo y letra del sitio */
+.cz-medir{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.cz-diag{margin:0;padding:8px;border:1px solid var(--sand-300);background:#fff;border-radius:4px;width:100%;max-width:480px}
 .cz-diag svg{display:block;width:100%;height:auto;color:var(--navy-800)}
+.cz-diag text{font-family:var(--font-ui);font-size:17px;fill:currentColor}
+.cz-diag .b{font-weight:700}
+@media (min-width:520px){ .cz-diag text{font-size:13px} }
 .cz-pasos{list-style:none;padding:0;margin:0}
 .cz-pasos li{padding:10px 0;border-top:1px solid var(--sand-300);display:flex;flex-direction:column;gap:2px}
 .cz-pasos b{font-family:var(--serif);font-weight:400;font-size:19px}
 .cz-pasos span{font-size:13.5px;line-height:1.45;color:var(--stone-700)}
-.cz-telas{display:grid;grid-template-columns:1fr;gap:14px;margin:0}
-.cz-telas figure{margin:0;min-width:0}
-.cz-telas picture{display:block;background:var(--linen-100);border-radius:4px;overflow:hidden}
+
+/* CAMBIO 2b: «Obra real» reducida a tira (móvil) y fila de 3 (≥700) */
+.cz-telas{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
+.cz-telas figure{margin:0;min-width:0;scroll-snap-align:start;scroll-margin-top:12px}
+.cz-telas picture,.cz-telas .cz-foto-espera{display:block;aspect-ratio:4/3;background:var(--linen-100);border-radius:4px;overflow:hidden}
 .cz-telas img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.cz-telas #tela-doble img{object-position:50% 40%}
 .cz-telas figcaption{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-700);padding-top:6px;font-weight:600}
 .cz-sistema{padding:26px 16px;border-top:1px solid var(--sand-300);text-align:center}
 .cz-sistema a{display:inline-flex;align-items:center;min-height:44px;font-family:var(--serif);font-size:19px;color:var(--navy-800);text-decoration:underline;text-underline-offset:3px;text-align:center}
@@ -205,29 +245,36 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
 
 @media (max-height:700px) and (max-width:959px){
   .cz{padding-top:6px}
-  .cz-svg{max-height:172px}
-  .cz-fila + .cz-fila,.cz-medidas,.cz-cierre{margin-top:7px}
+  .cz-svg{max-height:148px}                                                     /* antes 172 */
+  .cz-fila + .cz-fila,.cz-medidas{margin-top:7px}
 }
-
+@media (max-width:339px){.cz-svg{max-height:104px}}
 @media (min-width:700px){
-  .cz-telas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cz-telas{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:0;padding:0}
 }
-
 @media (min-width:960px){
-  .cz{padding:24px max(24px,calc((100% - 1180px)/2)) max(96px,var(--f33c-h,96px))}
+  .cz{padding:24px max(24px,calc((100% - 1180px)/2)) 56px}
   .cz-grid{grid-template-columns:minmax(0,7fr) minmax(320px,5fr);gap:48px;align-items:start;max-width:1180px;margin:0 auto}
   .cz h1{font-size:30px;line-height:34px}
   .cz-svg{max-width:640px}
   .cz-panel{position:sticky;top:96px}
-  .cz-cierre{flex-direction:column;align-items:stretch;gap:10px}
+  .cz-foto{margin-top:10px;gap:14px}
+  .cz-foto-im{width:120px;height:72px}
+  .cz-area{margin-top:6px}
+  .cz-cierre{flex-direction:column;align-items:stretch;gap:12px;margin-top:10px}
   .cz-btn,.cz-abrir{width:100%}
+  .cz-micro{display:block}
   .cz-ph,.cz-real{font-size:40px}
+  .cz-real{margin-top:-22px}
+  .cz-candado{width:20px;height:20px}
+  .cz-num{min-height:46px;gap:10px}
   .cz-sec,.cz-sistema{padding-left:max(24px,calc((100% - 1180px)/2));padding-right:max(24px,calc((100% - 1180px)/2))}
+  .cz-medir{grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:48px;align-items:start}
+  .cz-medir .cz-pasos{margin-top:4px}
 }
-
 @media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important}
-  .cz-real,.cz-ph,.cz-notas,.cz-barra i{transition:none!important}
 }
 </style>
 </head>
@@ -240,7 +287,6 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
 </header>
 
 <main id="main">
-  <!-- CONFIRMAR: rangos provisionales de la interfaz (ancho 1.00–8.00 m, alto 2.00–3.50 m). -->
   <section id="cotizador" class="cz" aria-labelledby="cz-h1">
     <div class="cz-grid">
       <div class="cz-izq">
@@ -264,7 +310,7 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
             <rect x="155" y="74.8" width="90" height="74.8" fill="#DCE6EE" stroke="#13305C" stroke-width="1.2"></rect>
             <line x1="200" y1="74.8" x2="200" y2="149.6" stroke="#13305C" stroke-width="1"></line>
             <line x1="152" y1="149.6" x2="248" y2="149.6" stroke="#13305C" stroke-width="2"></line>
-            <rect class="cz-pano" x="104" y="39" width="192" height="163" fill="url(#cz-pliegues)" fill-opacity=".78" style="transition:fill-opacity .25s,fill .25s"></rect>
+            <rect class="cz-pano" x="104" y="39" width="192" height="163" fill="url(#cz-pliegues)" fill-opacity=".78"></rect>
             <path d="M104 202 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 q6.4 -3 12.8 0 q6.4 3 12.8 0 V196 H104 Z" fill="#E8DFCF" fill-opacity=".78"></path>
             <path d="M104 40 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0 q6.4 2 12.8 0 q6.4 -2 12.8 0" fill="none" stroke="#B8924A" stroke-width="1.5"></path>
             <line x1="102" y1="37" x2="298" y2="37" stroke="#13305C" stroke-width="2"></line>
@@ -272,27 +318,34 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
             <line x1="99" y1="23" x2="105" y2="17" stroke="#13305C" stroke-width=".8"></line>
             <line x1="295" y1="23" x2="301" y2="17" stroke="#13305C" stroke-width=".8"></line>
             <rect x="166" y="13" width="68" height="13" fill="#FBF8F2"></rect>
-            <text x="200" y="23.5" text-anchor="middle" font-size="10" font-weight="600" fill="#13305C" font-family="-apple-system,Arial,sans-serif">A · 3.00 m</text>
+            <text x="200" y="23.5" text-anchor="middle" font-size="10" font-weight="600" fill="#13305C">A · 3.00 m</text>
             <line x1="314" y1="34" x2="314" y2="204" stroke="#13305C" stroke-width=".8"></line>
             <line x1="311" y1="37" x2="317" y2="31" stroke="#13305C" stroke-width=".8"></line>
             <line x1="311" y1="207" x2="317" y2="201" stroke="#13305C" stroke-width=".8"></line>
-            <text x="326" y="119" text-anchor="middle" font-size="10" font-weight="600" fill="#13305C" font-family="-apple-system,Arial,sans-serif" transform="rotate(-90 326 119)">B · 2.60 m</text>
-            <text x="200" y="220" text-anchor="middle" font-size="9" font-weight="600" fill="#13305C" opacity=".7" font-family="-apple-system,Arial,sans-serif">Ventana</text>
+            <text x="326" y="119" text-anchor="middle" font-size="10" font-weight="600" fill="#13305C" transform="rotate(-90 326 119)">B · 2.60 m</text>
+            <text x="200" y="220" text-anchor="middle" font-size="9" font-weight="600" fill="#13305C" opacity=".7">Ventana</text>
           </g>
         </svg>
       </div>
 
       <div class="cz-panel">
         <div class="cz-fila" role="group" aria-label="Tipo de ventana">
-          <button class="cz-seg" type="button" data-tipo="ventana" aria-pressed="true">Ventana</button>
-          <button class="cz-seg" type="button" data-tipo="ventanal" aria-pressed="false">Ventanal</button>
+          <button class="cz-seg" type="button" data-tipo="ventana" aria-pressed="true"><svg class="cz-ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="13" height="10"/><path d="M10 3.5v10M2 16h16"/></svg>Ventana</button>
+          <button class="cz-seg" type="button" data-tipo="ventanal" aria-pressed="false"><svg class="cz-ico" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="2.5" width="13" height="16"/><path d="M7.8 2.5v16M12.2 2.5v16M1 18.5h18"/></svg>Ventanal</button>
         </div>
 
-        <div class="cz-fila" role="group" aria-label="Tela">
+        <div class="cz-fila" id="cz-telas-opciones" role="group" aria-label="Tela">
           <button class="cz-chip" type="button" data-tela="blackout" aria-pressed="false"><i class="cz-sw" style="background:#6E6A64" aria-hidden="true"></i>Black out</button>
           <button class="cz-chip" type="button" data-tela="semi" aria-pressed="true"><i class="cz-sw" style="background:#E8DFCF" aria-hidden="true"></i>Semitraslúcida</button>
           <button class="cz-chip" type="button" data-tela="traslucida" aria-pressed="false"><i class="cz-sw" style="background:#FBF8F2" aria-hidden="true"></i>Traslúcida</button>
+          <button class="cz-chip" type="button" data-tela="doble" aria-pressed="false"><i class="cz-sw" style="background:linear-gradient(90deg,#6E6A64 50%,#FBF8F2 50%)" aria-hidden="true"></i>Doble</button>
         </div>
+
+        <a class="cz-foto" id="cz-foto" href="#tela-semi" aria-label="Ver foto grande: obra real con cortina semitraslúcida">
+          <picture class="cz-foto-im"><source id="cz-foto-src" type="image/webp" srcset="/assets/cortinas/sala-semi-beige-720.webp"><img id="cz-foto-img" src="/assets/cortinas/sala-semi-beige-720.jpg" width="720" height="540" alt="" decoding="async" fetchpriority="low" style="object-position:78% 40%"></picture>
+          <span class="cz-foto-tx"><b id="cz-foto-n">Obra real en Culiacán · Semitraslúcida</b><span>Así se ve instalada.</span></span>
+          <span class="cz-foto-ver" aria-hidden="true">Ver ↓</span>
+        </a>
 
         <div class="cz-medidas">
           <div class="cz-med">
@@ -317,20 +370,27 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
           </div>
         </div>
 
+        <div class="cz-area">
+          <p class="cz-m2" id="cz-m2">3.00 × 2.60 m = 7.8 m²</p>
+          <a class="cz-sinmed" href="#medir">¿No tienes las medidas?</a>
+        </div>
+
         <div class="cz-cierre">
           <div class="cz-precio" id="cz-precio">
+            <span class="cz-lbl">Tu precio estimado</span>
             <span class="cz-num">
+              <svg class="cz-candado" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>
               <span class="cz-ph" aria-hidden="true">$##,###</span>
               <span class="cz-real" id="cz-real" hidden></span>
             </span>
-            <small class="cz-est">estimado*</small>
+            <small class="cz-est" id="cz-est">Se muestra al tocar Cotízame.</small>
+            <small class="cz-inst" id="cz-inst" hidden>Instalación sencilla incluida.</small>
           </div>
-          <button type="button" id="cz-btn" class="cz-btn" data-ref="cotizador-cortinas">Cotízame</button>
+          <button type="button" id="cz-btn" class="cz-btn" data-ref="cotizador-cortinas"><svg class="cz-wa" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5a7.5 7.5 0 0 0-6.5 11.2L2.5 17.5l3.9-1A7.5 7.5 0 1 0 10 2.5z"/></svg>Cotízame</button>
           <a id="cz-abrir" class="cz-abrir" data-no-lead data-ref="cotizador-cortinas" href="https://wa.me/526675402559" hidden>Abrir WhatsApp</a>
         </div>
 
         <div class="cz-notas" id="cz-notas" hidden>
-          <p class="cz-inst" id="cz-inst">Instalación sencilla incluida.</p>
           <p class="cz-ast" id="cz-ast">* Sujeto a confirmar medidas y telas</p>
         </div>
 
@@ -352,18 +412,34 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
     <div class="cz-sec-in">
       <p class="cz-eb">Cómo se mide</p>
       <h2 id="medir-titulo">Se mide el muro, <em>no la ventana.</em></h2>
-      <figure class="cz-diag">
-        <svg viewBox="0 0 420 300" role="img" aria-label="Diagrama: la cota A va de muro a muro y la cota B del techo al piso terminado; la ventana punteada queda dentro" style="color:#13305C">
-          <g fill="none" stroke="currentColor"><rect x="24" y="66" width="274" height="186" fill="#f4efe5"></rect><path d="M24 54V31m274 0v23M24 40h274m-266-4-8 4 8 4m258-8 8 4-8 4"></path><path d="M308 66h24m-24 186h24M324 66v186m-4-178 4-8 4 8m-8 170 4 8 4-8"></path><path d="M35 84h252" stroke-width="2"></path><rect x="91" y="121" width="140" height="85" stroke-dasharray="5 5"></rect><path d="M161 121v85" stroke-dasharray="5 5"></path></g>
-          <path d="M41 99q10-14 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#aa823b" stroke-width="2"></path>
-          <g fill="currentColor" font-size="17" font-family="-apple-system,Arial,sans-serif"><text x="161" y="23" text-anchor="middle">A · Ancho de muro a muro</text><text x="24" y="62">Techo</text><text x="24" y="276">Piso</text><text x="345" y="129"><tspan font-weight="700">B · Alto</tspan><tspan x="345" dy="23">de techo</tspan><tspan x="345" dy="23">a piso</tspan></text></g>
-        </svg>
-      </figure>
-      <ol class="cz-pasos">
-        <li><b>Ancho (A)</b><span>Mide el muro completo de extremo a extremo, aunque la ventana sea más chica. Si el muro no termina en esquina, agrega 15 cm por lado.</span></li>
-        <li><b>Alto (B)</b><span>Mide del techo al piso terminado en tres puntos: a la izquierda, al centro y a la derecha. Usa la medida menor.</span></li>
-      </ol>
-      <p class="cz-intro" style="margin-top:14px">Solo necesitas esas dos medidas: el ancho del muro y el alto de techo a piso.</p>
+      <div class="cz-medir">
+        <figure class="cz-diag">
+          <svg viewBox="0 0 440 300" role="img" aria-label="Diagrama: la cota A va de muro a muro y la cota B del techo al piso terminado; la ventana punteada queda dentro">
+            <g fill="none" stroke="currentColor">
+              <rect x="64" y="70" width="250" height="180" fill="#F4EFE5"/>
+              <path d="M64 58V36M314 58V36M64 44h250M72 40l-8 4 8 4M306 40l8 4-8 4"/>
+              <path d="M322 70h26M322 250h26M338 70v180M334 78l4-8 4 8M334 242l4 8 4-8"/>
+              <path d="M72 84h234" stroke-width="2"/>
+              <rect x="124" y="124" width="130" height="78" stroke-dasharray="5 5"/>
+              <path d="M189 124v78" stroke-dasharray="5 5"/>
+            </g>
+            <path d="M78 99q10-14 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#aa823b" stroke-width="2"/>
+            <text x="189" y="28" text-anchor="middle">A · Ancho de muro a muro</text>
+            <text x="56" y="76" text-anchor="end">Techo</text>
+            <text x="56" y="254" text-anchor="end">Piso</text>
+            <text class="b" x="354" y="146">B · Alto</text>
+            <text x="354" y="168">de techo</text>
+            <text x="354" y="190">a piso</text>
+          </svg>
+        </figure>
+        <div>
+          <ol class="cz-pasos">
+            <li><b>Ancho (A)</b><span>Mide el muro completo de extremo a extremo, aunque la ventana sea más chica. Si el muro no termina en esquina, agrega 15 cm por lado.</span></li>
+            <li><b>Alto (B)</b><span>Mide del techo al piso terminado en tres puntos: a la izquierda, al centro y a la derecha. Usa la medida menor.</span></li>
+          </ol>
+          <p class="cz-intro">Solo necesitas esas dos medidas: el ancho del muro y el alto de techo a piso.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -372,17 +448,29 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
       <p class="cz-eb">Así se ve cada tela</p>
       <h2 id="telas-titulo">Obra real, <em>tres niveles de luz.</em></h2>
       <div class="cz-telas">
-        <figure>
-          <picture><source type="image/webp" srcset="/assets/cortinas/sala-gris-opaca-720.webp 720w, /assets/cortinas/sala-gris-opaca.webp 1600w" sizes="(max-width:699px) 100vw, 360px"><img src="/assets/cortinas/sala-gris-opaca-720.jpg" srcset="/assets/cortinas/sala-gris-opaca-720.jpg 720w, /assets/cortinas/sala-gris-opaca.jpg 1600w" sizes="(max-width:699px) 100vw, 360px" width="1600" height="1200" loading="lazy" alt="Sala con cortina black out gris de piso a techo, cerrada, frente a la ventana"></picture>
+        <figure id="tela-blackout">
+          <template><picture><source type="image/webp" srcset="/assets/cortinas/sala-gris-opaca-720.webp 720w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/sala-gris-opaca-720.jpg" sizes="(max-width:699px) 78vw, 360px" width="720" height="540" loading="lazy" alt="Sala con cortina black out gris de piso a techo, cerrada, frente a la ventana"></picture></template>
+          <span class="cz-foto-espera" aria-hidden="true"></span>
+          <noscript><picture><source type="image/webp" srcset="/assets/cortinas/sala-gris-opaca-720.webp 720w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/sala-gris-opaca-720.jpg" sizes="(max-width:699px) 78vw, 360px" width="720" height="540" loading="lazy" alt="Sala con cortina black out gris de piso a techo, cerrada, frente a la ventana"></picture></noscript>
           <figcaption>Obra real · Black out</figcaption>
         </figure>
-        <figure>
-          <picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-beige-720.webp 720w, /assets/cortinas/sala-semi-beige.webp 1600w" sizes="(max-width:699px) 100vw, 360px"><img src="/assets/cortinas/sala-semi-beige-720.jpg" srcset="/assets/cortinas/sala-semi-beige-720.jpg 720w, /assets/cortinas/sala-semi-beige.jpg 1600w" sizes="(max-width:699px) 100vw, 360px" width="1600" height="1200" loading="lazy" alt="Sala con cortina semitraslúcida beige de muro a muro y de piso a techo"></picture>
+        <figure id="tela-semi">
+          <template><picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-beige-720.webp 720w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/sala-semi-beige-720.jpg" sizes="(max-width:699px) 78vw, 360px" width="720" height="540" loading="lazy" alt="Sala con cortina semitraslúcida beige de muro a muro y de piso a techo"></picture></template>
+          <span class="cz-foto-espera" aria-hidden="true"></span>
+          <noscript><picture><source type="image/webp" srcset="/assets/cortinas/sala-semi-beige-720.webp 720w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/sala-semi-beige-720.jpg" sizes="(max-width:699px) 78vw, 360px" width="720" height="540" loading="lazy" alt="Sala con cortina semitraslúcida beige de muro a muro y de piso a techo"></picture></noscript>
           <figcaption>Obra real · Semitraslúcida</figcaption>
         </figure>
-        <figure>
-          <picture><source type="image/webp" srcset="/assets/cortinas/sala-translucida-ancha-720.webp 720w, /assets/cortinas/sala-translucida-ancha.webp 1600w" sizes="(max-width:699px) 100vw, 360px"><img src="/assets/cortinas/sala-translucida-ancha-720.jpg" srcset="/assets/cortinas/sala-translucida-ancha-720.jpg 720w, /assets/cortinas/sala-translucida-ancha.jpg 1600w" sizes="(max-width:699px) 100vw, 360px" width="1600" height="1200" loading="lazy" alt="Cortina traslúcida de muro a muro en una sala con comedor"></picture>
+        <figure id="tela-traslucida">
+          <template><picture><source type="image/webp" srcset="/assets/cortinas/sala-translucida-ancha-720.webp 720w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/sala-translucida-ancha-720.jpg" sizes="(max-width:699px) 78vw, 360px" width="720" height="540" loading="lazy" alt="Cortina traslúcida de muro a muro en una sala con comedor"></picture></template>
+          <span class="cz-foto-espera" aria-hidden="true"></span>
+          <noscript><picture><source type="image/webp" srcset="/assets/cortinas/sala-translucida-ancha-720.webp 720w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/sala-translucida-ancha-720.jpg" sizes="(max-width:699px) 78vw, 360px" width="720" height="540" loading="lazy" alt="Cortina traslúcida de muro a muro en una sala con comedor"></picture></noscript>
           <figcaption>Obra real · Traslúcida</figcaption>
+        </figure>
+        <figure id="tela-doble">
+          <template><picture><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" sizes="(max-width:699px) 78vw, 360px" width="576" height="1024" loading="lazy" alt="Doble cortina de piso a techo en una recámara, con tela traslúcida y black out"></picture></template>
+          <span class="cz-foto-espera" aria-hidden="true"></span>
+          <noscript><picture><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" sizes="(max-width:699px) 78vw, 360px" width="576" height="1024" loading="lazy" alt="Doble cortina de piso a techo en una recámara, con tela traslúcida y black out"></picture></noscript>
+          <figcaption>Obra real · Doble cortina</figcaption>
         </figure>
       </div>
     </div>
@@ -401,7 +489,7 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
 <script>
 window.COTIZADOR_DATOS = {
   moneda: 'MXN',
-  iva_incluido: null,                       /* CONFIRMAR: si el precio público lleva impuestos; mientras sea null no se menciona */
+  iva_incluido: null,
   telas: {
     blackout:   { nombre: 'Black out',      precio_m2: 1482 },
     semi:       { nombre: 'Semitraslúcida', precio_m2: 1273 },
@@ -415,6 +503,11 @@ window.COTIZADOR_DATOS = {
   nota: null,
   vigencia: null
 };
+window.COTIZADOR_DATOS.telas.doble = {
+  nombre: 'Doble (black out + traslúcida)',
+  precio_m2: window.COTIZADOR_DATOS.telas.blackout.precio_m2 + window.COTIZADOR_DATOS.telas.traslucida.precio_m2,
+  capas: ['blackout', 'traslucida']
+};
 </script>
 
 <script>
@@ -426,13 +519,16 @@ window.COTIZADOR_DATOS = {
   var NAVY = '#13305C';
   var PAPEL = '#FBF8F2';
   var LATON = '#B8924A';
+  var FOTOS = '/assets/cortinas/';
   var TELAS = {
-    blackout:   { n: 'Black out',      c: '#6E6A64', s: '#4F4B46', o: 0.97 },
-    semi:       { n: 'Semitraslúcida', c: '#E8DFCF', s: '#CDBFA6', o: 0.78 },
-    traslucida: { n: 'Traslúcida',     c: '#FBF8F2', s: '#E2D8C6', o: 0.45 }
+    blackout:   { n: 'Black out',      c: '#6E6A64', s: '#4F4B46', o: 0.97, foto: 'sala-gris-opaca-720', pos: '50% 30%' },
+    semi:       { n: 'Semitraslúcida', c: '#E8DFCF', s: '#CDBFA6', o: 0.78, foto: 'sala-semi-beige-720', pos: '78% 40%' },
+    traslucida: { n: 'Traslúcida',     c: '#FBF8F2', s: '#E2D8C6', o: 0.45, foto: 'sala-translucida-ancha-720', pos: '60% 45%' },
+    doble:      { n: 'Doble cortina', foto: 'recamara-doble-cortina-poster', pos: '50% 40%', soloJpg: true }
   };
   var LIM = { ancho: [1, 8], alto: [2, 3.5] };
   var EST = { tipo: 'ventana', tela: 'semi', ancho: 3, alto: 2.6, real: {} };
+  var fotosPrecargadas = false;
   var yaCotizo = false;
   var precioActual = null;
   var mensajeActual = '';
@@ -456,7 +552,7 @@ window.COTIZADOR_DATOS = {
   function texto(padre, x, y, s, rot, opacidad, tam) {
     var t = el('text', {
       x: x, y: y, 'text-anchor': 'middle', 'font-size': tam || '10', 'font-weight': '600',
-      fill: NAVY, 'font-family': '-apple-system,Arial,sans-serif'
+      fill: NAVY
     }, padre);
     if (rot) t.setAttribute('transform', 'rotate(-90 ' + x + ' ' + y + ')');
     if (opacidad != null) t.setAttribute('opacity', opacidad);
@@ -466,6 +562,35 @@ window.COTIZADOR_DATOS = {
 
   function tick(g, x, y) {
     el('line', { x1: x - 3, y1: y + 3, x2: x + 3, y2: y - 3, stroke: NAVY, 'stroke-width': '.8' }, g);
+  }
+
+  function dibujarCapa(defs, g, clave, n, x, y, w, base) {
+    var t = TELAS[clave];
+    var gradId = 'cz-pliegues-g-' + clave;
+    var patId = 'cz-pliegues-' + clave;
+    var borde = x + 2;
+    var pw = (w - 4) / n;
+    var grad = el('linearGradient', { id: gradId, x1: '0', x2: '1', y1: '0', y2: '0' }, defs);
+    el('stop', { offset: '0', 'stop-color': t.c }, grad);
+    el('stop', { offset: '.5', 'stop-color': t.s }, grad);
+    el('stop', { offset: '1', 'stop-color': t.c }, grad);
+    var pat = el('pattern', { id: patId, patternUnits: 'userSpaceOnUse', width: pw, height: '10', x: borde }, defs);
+    el('rect', { width: pw, height: '10', fill: 'url(#' + gradId + ')' }, pat);
+    el('rect', {
+      x: borde, y: y + 5, width: w - 4, height: base - y - 5,
+      fill: 'url(#' + patId + ')', 'fill-opacity': t.o, 'class': 'cz-pano'
+    }, g);
+
+    var dobladillo = 'M' + borde + ' ' + base;
+    var onda = 'M' + borde + ' ' + (y + 6);
+    for (var k = 0; k < n; k++) {
+      dobladillo += ' q' + (pw / 2) + ' ' + (k % 2 ? -3 : 3) + ' ' + pw + ' 0';
+      onda += ' q' + (pw / 2) + ' ' + (k % 2 ? -2 : 2) + ' ' + pw + ' 0';
+    }
+    dobladillo += ' V' + (base - 6) + ' H' + borde + ' Z';
+    el('path', { d: dobladillo, fill: t.c, 'fill-opacity': t.o }, g);
+    el('path', { d: onda, fill: 'none', stroke: LATON, 'stroke-width': '1.5' }, g);
+    el('line', { x1: x, y1: y + 3, x2: x + w, y2: y + 3, stroke: NAVY, 'stroke-width': '2' }, g);
   }
 
   function dibujar() {
@@ -482,17 +607,9 @@ window.COTIZADOR_DATOS = {
     var x0 = 200 - w / 2;
     var piso = 204;
     var y0 = piso - h;
-    var t = TELAS[EST.tela];
+    var capas = EST.tela === 'doble' ? ['blackout', 'traslucida'] : [EST.tela];
     var n = Math.max(6, Math.min(40, Math.round(EST.ancho * 5)));
-    var pw = (w - 4) / n;
-
     var defs = el('defs', null, svg);
-    var grad = el('linearGradient', { id: 'cz-pliegues-g', x1: '0', x2: '1', y1: '0', y2: '0' }, defs);
-    el('stop', { offset: '0', 'stop-color': t.c }, grad);
-    el('stop', { offset: '.5', 'stop-color': t.s }, grad);
-    el('stop', { offset: '1', 'stop-color': t.c }, grad);
-    var pat = el('pattern', { id: 'cz-pliegues', patternUnits: 'userSpaceOnUse', width: pw, height: '10', x: x0 + 2 }, defs);
-    el('rect', { width: pw, height: '10', fill: 'url(#cz-pliegues-g)' }, pat);
 
     var g = el('g', null, svg);
     el('rect', { x: x0, y: y0, width: w, height: h, fill: '#F4EFE5', stroke: NAVY, 'stroke-width': '1' }, g);
@@ -515,24 +632,11 @@ window.COTIZADOR_DATOS = {
       el('line', { x1: vx - 3, y1: vy + vh, x2: vx + vw + 3, y2: vy + vh, stroke: NAVY, 'stroke-width': '2' }, g);
     }
 
-    var cy = y0 + 5;
-    var cb = piso - 2;
-    el('rect', {
-      x: x0 + 2, y: cy, width: w - 4, height: cb - cy,
-      fill: 'url(#cz-pliegues)', 'fill-opacity': t.o, 'class': 'cz-pano',
-      style: 'transition:fill-opacity .25s,fill .25s'
-    }, g);
-
-    var d = 'M' + (x0 + 2) + ' ' + cb;
-    for (var k = 0; k < n; k++) d += ' q' + (pw / 2) + ' ' + (k % 2 ? -3 : 3) + ' ' + pw + ' 0';
-    d += ' V' + (cb - 6) + ' H' + (x0 + 2) + ' Z';
-    el('path', { d: d, fill: t.c, 'fill-opacity': t.o }, g);
-
-    var dc = 'M' + (x0 + 2) + ' ' + (y0 + 6);
-    for (var j = 0; j < n; j++) dc += ' q' + (pw / 2) + ' ' + (j % 2 ? -2 : 2) + ' ' + pw + ' 0';
-    el('path', { d: dc, fill: 'none', stroke: LATON, 'stroke-width': '1.5' }, g);
-
-    el('line', { x1: x0, y1: y0 + 3, x2: x0 + w, y2: y0 + 3, stroke: NAVY, 'stroke-width': '2' }, g);
+    capas.forEach(function (clave, i) {
+      // El segundo riel y la tela delantera dejan visible una franja del black out.
+      var margen = i * 6;
+      dibujarCapa(defs, g, clave, n, x0 + margen, y0 + i * 5, w - margen * 2, piso - 2);
+    });
 
     var dy = y0 - 14;
     el('line', { x1: x0, y1: dy, x2: x0 + w, y2: dy, stroke: NAVY, 'stroke-width': '.8' }, g);
@@ -547,7 +651,7 @@ window.COTIZADOR_DATOS = {
 
     texto(g, 200, piso + 16, EST.tipo === 'ventana' ? 'Ventana' : 'Ventanal', false, 0.7, '9');
 
-    titulo.textContent = 'Muro de ' + f2(EST.ancho) + ' por ' + f2(EST.alto) + ' m con ' + EST.tipo + ' y cortina ' + t.n.toLowerCase();
+    titulo.textContent = 'Muro de ' + f2(EST.ancho) + ' por ' + f2(EST.alto) + ' m con ' + EST.tipo + ' y cortina ' + TELAS[EST.tela].n.toLowerCase();
   }
 
   function calcular(est, datos) {
@@ -580,6 +684,65 @@ window.COTIZADOR_DATOS = {
     return Math.round(p);
   }
 
+  function ponerFoto() {
+    var t = TELAS[EST.tela];
+    var enlace = porId('cz-foto');
+    var fuente = porId('cz-foto-src');
+    var img = porId('cz-foto-img');
+    if (t.soloJpg) fuente.removeAttribute('srcset');
+    else fuente.srcset = FOTOS + t.foto + '.webp';
+    img.src = FOTOS + t.foto + '.jpg';
+    img.style.objectPosition = t.pos;
+    porId('cz-foto-n').textContent = 'Obra real en Culiacán · ' + t.n;
+    enlace.href = '#tela-' + EST.tela;
+    enlace.setAttribute('aria-label', 'Ver foto grande: obra real con ' + (t.soloJpg ? 'doble cortina' : 'cortina ' + t.n.toLowerCase()));
+  }
+
+  function precargarFotos() {
+    if (fotosPrecargadas) return;
+    fotosPrecargadas = true;
+    ['blackout', 'traslucida', 'doble'].forEach(function (clave) {
+      var t = TELAS[clave];
+      new Image().src = FOTOS + t.foto + (t.soloJpg ? '.jpg' : '.webp');
+    });
+  }
+
+  function iniciarGaleria() {
+    var galeria = document.querySelector('.cz-telas');
+    function mostrarFotos() {
+      galeria.querySelectorAll('template').forEach(function (plantilla) {
+        plantilla.parentNode.querySelector('.cz-foto-espera').replaceWith(plantilla.content.cloneNode(true));
+        plantilla.remove();
+      });
+    }
+    if (!('IntersectionObserver' in window)) {
+      mostrarFotos();
+      return;
+    }
+    var observador = new IntersectionObserver(function (entradas) {
+      if (!entradas[0].isIntersecting) return;
+      observador.disconnect();
+      mostrarFotos();
+    });
+    observador.observe(galeria);
+  }
+
+  function minimoFacturable(clave) {
+    var D = window.COTIZADOR_DATOS || {};
+    return Number(D[clave + '_min_facturable_m']) || 0;
+  }
+
+  function ponerArea() {
+    var ancho = Math.max(EST.ancho, minimoFacturable('ancho'));
+    var alto = Math.max(EST.alto, minimoFacturable('alto'));
+    porId('cz-m2').textContent = f2(ancho) + ' × ' + f2(alto) + ' m = ' + (ancho * alto).toFixed(1) + ' m²';
+  }
+
+  function nombreDoble() {
+    var D = window.COTIZADOR_DATOS || {};
+    return D.telas && D.telas.doble ? D.telas.doble.nombre : 'Doble (black out + traslúcida)';
+  }
+
   function formato(p) {
     return '$' + p.toLocaleString('es-MX', { maximumFractionDigits: 0 }) + '*';
   }
@@ -587,7 +750,7 @@ window.COTIZADOR_DATOS = {
   function componerMensaje() {
     var m = 'Hola, me interesan las cortinas onduladas.';
     m += '\nMedidas: ancho ' + f2(EST.ancho) + ' m × alto ' + f2(EST.alto) + ' m (de muro a muro y de techo a piso).';
-    m += '\nTela: ' + TELAS[EST.tela].n.toLowerCase() + '.';
+    m += '\nTela: ' + (EST.tela === 'doble' ? nombreDoble() : TELAS[EST.tela].n.toLowerCase()) + '.';
     m += '\nTipo: ' + EST.tipo + '.';
     ['ancho', 'alto'].forEach(function (k) {
       if (EST.real[k] != null) m += '\nMi medida real: ' + k + ' ' + f2(EST.real[k]) + ' m (fuera del rango del cotizador).';
@@ -633,7 +796,7 @@ window.COTIZADOR_DATOS = {
     });
     ga('event', 'generate_lead', {
       event_category: 'WhatsApp', event_label: 'Cotizador cortinas',
-      cta: 'cotizador-cortinas', tela: EST.tela, ancho: EST.ancho, alto: EST.alto, tipo_ventana: EST.tipo
+      cta: 'cotizador-cortinas', tela: EST.tela === 'doble' ? nombreDoble() : EST.tela, ancho: EST.ancho, alto: EST.alto, tipo_ventana: EST.tipo
     });
   }
 
@@ -644,6 +807,7 @@ window.COTIZADOR_DATOS = {
     var inst = porId('cz-inst');
     var ast = porId('cz-ast');
     var caja = porId('cz-precio');
+    porId('cz-est').hidden = true;
     caja.classList.toggle('sin', precioActual == null);
     if (precioActual != null) {
       real.textContent = formato(precioActual);
@@ -665,6 +829,7 @@ window.COTIZADOR_DATOS = {
 
   function actualizar() {
     dibujar();
+    ponerArea();
     mensajeActual = componerMensaje();
     if (yaCotizo) {
       actualizarPrecio();
@@ -676,49 +841,22 @@ window.COTIZADOR_DATOS = {
     if (yaCotizo) return;
     yaCotizo = true;
     var btn = porId('cz-btn');
-    var real = porId('cz-real');
     var notas = porId('cz-notas');
-    var inst = porId('cz-inst');
-    var ast = porId('cz-ast');
     var caja = porId('cz-precio');
-    var micro = porId('cz-micro');
 
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
     dispararLead();
-    precioActual = calcular();
+    actualizarPrecio();
+    porId('cz-micro').hidden = true;
+    actualizarHref();
 
-    if (precioActual != null) {
-      real.textContent = formato(precioActual);
-      real.classList.remove('sin');
-      real.hidden = false;
-      inst.hidden = false;
-      ast.hidden = false;
-      notas.hidden = false;
-      micro.hidden = true;
-      mensajeActual = componerMensaje();
-      actualizarHref();
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          caja.classList.add('on');
-          notas.classList.add('on');
-        });
-      });
-    } else {
-      real.textContent = 'Te confirmamos el precio por WhatsApp';
-      real.classList.add('sin');
-      real.hidden = false;
-      inst.hidden = true;
-      ast.hidden = true;
-      notas.hidden = true;
-      micro.hidden = true;
-      caja.classList.add('sin');
-      mensajeActual = componerMensaje();
-      actualizarHref();
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { caja.classList.add('on'); });
-      });
+    function mostrarPrecio() {
+      caja.classList.add('on');
+      notas.classList.add('on');
     }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) mostrarPrecio();
+    else requestAnimationFrame(function () { requestAnimationFrame(mostrarPrecio); });
 
     setTimeout(function () {
       porId('cz-anuncio').textContent = (precioActual != null
@@ -758,17 +896,20 @@ window.COTIZADOR_DATOS = {
       return;
     }
     EST.real[clave] = null;
-    av.textContent = '';
+    var aviso = '';
     if (valor > lim[1]) {
       if (desdeCampo) EST.real[clave] = valor;
-      av.textContent = 'Máximo ' + f2(lim[1]) + ' m aquí. Para medidas mayores te cotizamos por WhatsApp.';
+      aviso = 'El cotizador llega a ' + f2(lim[1]) + ' m. Si tu muro mide más, te cotizamos por WhatsApp.';
       valor = lim[1];
     } else if (valor < lim[0]) {
       if (desdeCampo) EST.real[clave] = valor;
-      av.textContent = 'Mínimo ' + f2(lim[0]) + ' m aquí. Para medidas menores te cotizamos por WhatsApp.';
+      aviso = 'El cotizador empieza en ' + f2(lim[0]) + ' m. Si tu muro mide menos, te cotizamos por WhatsApp.';
       valor = lim[0];
     }
     EST[clave] = Math.round(valor * 20) / 20;
+    var minimo = minimoFacturable(clave);
+    if (!aviso && EST[clave] < minimo) aviso = 'Se cotiza mínimo ' + f2(minimo) + ' m.';
+    if (av.textContent !== aviso) av.textContent = aviso;
     inp.value = f2(EST[clave]);
     actualizar();
   }
@@ -791,6 +932,8 @@ window.COTIZADOR_DATOS = {
 
   function iniciar() {
     dibujar();
+    ponerArea();
+    iniciarGaleria();
     mensajeActual = componerMensaje();
 
     document.querySelectorAll('[data-tipo]').forEach(function (b) {
@@ -803,9 +946,13 @@ window.COTIZADOR_DATOS = {
       });
     });
 
-    document.querySelectorAll('[data-tela]').forEach(function (b) {
+    var opcionesTela = porId('cz-telas-opciones');
+    opcionesTela.addEventListener('pointerdown', precargarFotos, { once: true });
+    opcionesTela.addEventListener('focusin', precargarFotos, { once: true });
+    opcionesTela.querySelectorAll('[data-tela]').forEach(function (b) {
       b.addEventListener('click', function () {
         EST.tela = b.getAttribute('data-tela');
+        ponerFoto();
         document.querySelectorAll('[data-tela]').forEach(function (x) {
           x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
         });
