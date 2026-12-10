@@ -97,6 +97,121 @@
           { type: 'lambrin', tone: 'nogal', x: 250, w: 62 }
         ]
       }
+    },
+    {
+      id: 'idea-nogal-marmol-torre',
+      name: 'Nogal con torre',
+      desc: 'Lambrín de nogal a la izquierda, piedra clara al centro y una torre iluminada a la derecha.',
+      state: {
+        w: 420, h: 260, d: 40, consoleLen: 240, consoleH: 38, cols: 4, doors: [1, 1, 1, 1],
+        tvOn: true, tvW: 144, tvH: 81, tvPanel: true, tvPanelLit: true,
+        towerCount: 1, towerW: 35, towerH: 240, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: true,
+        finish: 'nogal',
+        panels: [
+          { type: 'marmol', tone: 'blanco', x: 108, w: 204 },
+          { type: 'lambrin', tone: 'nogal', x: 0, w: 80 }
+        ]
+      }
+    },
+    {
+      id: 'idea-gris-lambrin-flotado',
+      name: 'Roble y nogal',
+      desc: 'Consola de roble entre una torre iluminada a la izquierda y un lambrín de nogal a la derecha.',
+      state: {
+        w: 440, h: 265, d: 30, consoleLen: 240, consoleH: 37, cols: 4, doors: [1, 1, 1, 1],
+        tvOn: true, tvW: 144, tvH: 81, tvPanel: false, tvPanelLit: false,
+        towerCount: 1, towerW: 35, towerH: 240, towerSide: 'izquierda', towerMount: 'lado', towerOffset: 0, towersLit: true,
+        finish: 'roble',
+        panels: [{ type: 'lambrin', tone: 'nogal', x: 350, w: 90 }]
+      }
+    },
+    {
+      id: 'idea-beige-monocromo-placas',
+      name: 'Placas claras',
+      desc: 'Lambrín fino a la izquierda, placas claras en torno a la pantalla y una torre iluminada a la derecha.',
+      state: {
+        w: 450, h: 270, d: 35, consoleLen: 300, consoleH: 32, cols: 4, doors: [1, 1, 1, 1],
+        tvOn: true, tvW: 144, tvH: 81, tvPanel: true, tvPanelLit: true,
+        towerCount: 1, towerW: 35, towerH: 240, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: true,
+        finish: 'blanco',
+        panels: [
+          { type: 'marmol', tone: 'blanco', x: 95, w: 260 },
+          { type: 'lambrin', tone: 'blanco', x: 0, w: 70 }
+        ]
+      }
+    },
+    {
+      id: 'idea-marmol-calacatta-roble',
+      name: 'Mármol y roble',
+      desc: 'Mármol claro en torno a la pantalla, listones de roble y una consola clara con luz de acento.',
+      state: {
+        w: 400, h: 260, d: 40, consoleLen: 280, consoleH: 35, cols: 3, doors: [1, 1, 1],
+        tvOn: true, tvW: 166, tvH: 93, tvPanel: true, tvPanelLit: true,
+        towerCount: 0, towerW: 28, towerH: 200, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: false,
+        finish: 'blanco',
+        panels: [
+          { type: 'marmol', tone: 'blanco', x: 60, w: 280 },
+          { type: 'lambrin', tone: 'roble', x: 0, w: 60 }
+        ]
+      }
+    },
+    {
+      id: 'idea-simetria-marmol-nogal',
+      name: 'Nogal simétrico',
+      desc: 'Mármol blanco al centro, lambrines de nogal a ambos lados y una consola baja.',
+      state: {
+        w: 450, h: 270, d: 45, consoleLen: 240, consoleH: 40, cols: 4, doors: [1, 1, 1, 1],
+        tvOn: true, tvW: 166, tvH: 93, tvPanel: true, tvPanelLit: true,
+        towerCount: 0, towerW: 28, towerH: 200, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: false,
+        finish: 'nogal',
+        panels: [
+          { type: 'marmol', tone: 'blanco', x: 95, w: 260 },
+          { type: 'lambrin', tone: 'nogal', x: 0, w: 70 },
+          { type: 'lambrin', tone: 'nogal', x: 380, w: 70 }
+        ]
+      }
+    },
+    {
+      id: 'idea-minimal-flotado-nogal',
+      name: 'Tres cajones',
+      desc: 'Consola de nogal con tres cajones al ras y pantalla sobre un muro liso.',
+      state: {
+        w: 360, h: 250, d: 30, consoleLen: 200, consoleH: 32, cols: 3, doors: [3, 3, 3],
+        tvOn: true, tvW: 122, tvH: 68, tvPanel: false, tvPanelLit: false,
+        towerCount: 0, towerW: 28, towerH: 200, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: false,
+        finish: 'nogal',
+        panels: []
+      }
+    },
+    {
+      id: 'idea-lambrin-perimetral-vitrina',
+      name: 'Lambrín y vitrina',
+      desc: 'Listones de nogal a la izquierda, un paño claro al centro y una vitrina iluminada a la derecha.',
+      state: {
+        w: 440, h: 270, d: 33, consoleLen: 220, consoleH: 38, cols: 4, doors: [1, 1, 1, 1],
+        tvOn: true, tvW: 144, tvH: 81, tvPanel: false, tvPanelLit: false,
+        towerCount: 1, towerW: 35, towerH: 240, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: true,
+        finish: 'navy',
+        panels: [
+          { type: 'marmol', tone: 'blanco', x: 128, w: 184 },
+          { type: 'lambrin', tone: 'nogal', x: 0, w: 85 }
+        ]
+      }
+    },
+    {
+      id: 'idea-pvc-ranurado-linea-de-luz',
+      name: 'Panel con halo',
+      desc: 'Panel claro de gran formato con luz de acento y listones de roble a la izquierda.',
+      state: {
+        w: 420, h: 260, d: 38, consoleLen: 280, consoleH: 34, cols: 3, doors: [1, 1, 1],
+        tvOn: true, tvW: 144, tvH: 81, tvPanel: true, tvPanelLit: true,
+        towerCount: 0, towerW: 28, towerH: 200, towerSide: 'derecha', towerMount: 'lado', towerOffset: 0, towersLit: false,
+        finish: 'blanco',
+        panels: [
+          { type: 'marmol', tone: 'blanco', x: 50, w: 320 },
+          { type: 'lambrin', tone: 'roble', x: 0, w: 50 }
+        ]
+      }
     }
   ];
   function modelo(id) {
