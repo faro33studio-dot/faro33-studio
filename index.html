@@ -534,6 +534,9 @@ img { display: block; max-width: 100%; }
 .lang-toggle button.is-on { opacity: 1; border-bottom: 1px solid currentColor; }
 @media (max-width: 1360px) { .hdr-nav { gap: 22px; } .hdr-nav a { letter-spacing: 0.16em; } }
 @media (max-width: 900px) { .hdr-nav { gap: 18px; } .hdr-nav a:not(.hdr-cta) { display: none; } }
+/* 2026-12-10: con «Blog» la barra no cabe en anchos medianos; se ocultan primero los atajos internos (siguen en el pie) */
+@media (max-width: 1520px) { html .hdr-nav a[href="#proceso"] { display: none; } }
+@media (max-width: 1320px) { html .hdr-nav a[href="#estudio"] { display: none; } }
 
 /* ============ Hero: carrusel de obra real ============ */
 .hero {
@@ -1043,6 +1046,7 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
       <a href="#proceso">Proceso</a>
       <a href="#estudio">Estudio</a>
       <a href="/cuestionario/">Cuestionario</a>
+      <a href="/blog/">Blog</a>
       <a class="hdr-cta" data-seg="general" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20me%20interesa%20comenzar%20un%20proyecto%20integral%20de%20interiorismo.%20%C2%BFPodemos%20platicar%3F" target="_blank" rel="noopener">Iniciar proyecto</a>
     </nav>
   </div>
@@ -1610,6 +1614,7 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
         <h4>Estudio</h4>
         <ul>
           <li><a href="/faro-33-en-breve/">Faro 33 en breve</a></li>
+          <li><a href="/blog/">Blog</a></li>
           <li><a href="#proyectos">Proyectos</a></li>
           <li><a href="#proceso">Proceso</a></li>
           <li><a href="/proyectos/">Todos los proyectos</a></li>
