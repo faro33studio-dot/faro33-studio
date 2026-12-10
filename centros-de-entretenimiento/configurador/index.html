@@ -245,6 +245,16 @@ gtag('config', 'G-HPXKBVSZ5D');
     body:has(.f33c.on) .cfg-cta{ bottom:calc(128px + env(safe-area-inset-bottom, 0px)); }
   }
 
+  /* Botón flotante (≥641 px): en escritorio el CTA está al final de la página; este
+     aparece mientras no se ve y desaparece cuando la barra .cfg-cta entra en pantalla. */
+  .wa-float{ position:fixed; right:clamp(16px,2.4vw,32px); bottom:clamp(16px,3vh,28px); z-index:70;
+    opacity:0; visibility:hidden; transform:translateY(12px);
+    transition: opacity .25s var(--ease-out), transform .25s var(--ease-out), visibility .25s, background var(--dur-fast) var(--ease-out); }
+  .wa-float.on{ opacity:1; visibility:visible; transform:none; }
+  .wa-float.on:hover{ transform:translateY(-2px); }
+  body:has(.f33c.on) .wa-float{ bottom:180px; } /* la burbuja de cookies ocupa ≈ 94–155 px desde abajo */
+  @media (max-width:640px){ .wa-float{ display:none; } }
+  @media (prefers-reduced-motion: reduce){ .wa-float{ transition:none; } }
   footer.pg-foot{ text-align:center; padding:28px; font-family:var(--font-ui); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--fg-muted); border-top:var(--hairline); }
   footer.pg-foot a{ color:var(--accent); }
 /* Áreas táctiles ≥ 44 px sin mover el diseño (auditoría 2026-11-15) */
@@ -445,6 +455,10 @@ gtag('config', 'G-HPXKBVSZ5D');
     </div>
   </div>
 </main>
+<a class="wa-btn wa-float" id="wa-cfg-float" data-ref="configurador-flotante" href="https://wa.me/526675402559" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.003 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.262.594 4.46 1.72 6.397L3.2 28.8l6.564-1.694a12.749 12.749 0 006.239 1.594h.005c7.067 0 12.8-5.73 12.8-12.8 0-3.42-1.331-6.633-3.748-9.052A12.722 12.722 0 0016.003 3.2zm5.84 16.183c-.32-.16-1.893-.934-2.187-1.04-.294-.107-.508-.16-.722.16-.213.32-.827 1.04-1.014 1.253-.187.213-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.847-1.59-1.894-1.778-2.214-.187-.32-.02-.493.14-.652.143-.143.32-.374.48-.561.16-.187.213-.32.32-.534.107-.213.053-.4-.027-.561-.08-.16-.722-1.74-.989-2.385-.262-.626-.527-.54-.722-.55l-.614-.011a1.18 1.18 0 00-.853.4c-.293.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.307.16.214 2.255 3.444 5.464 4.83.764.33 1.36.527 1.826.674.767.244 1.466.21 2.018.127.616-.092 1.893-.774 2.16-1.522.267-.747.267-1.387.187-1.521-.08-.133-.293-.213-.613-.373z"/></svg>
+      Cotizar este diseño
+    </a>
 
 <footer class="pg-foot">
   <a href="/centros-de-entretenimiento/">← Volver a Centros de entretenimiento</a>
@@ -469,6 +483,21 @@ gtag('config', 'G-HPXKBVSZ5D');
     var a = t && t.closest ? t.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href*="whatsapp.com/send"]') : null;
     if (a) fire(a.getAttribute('aria-label') || (function(n){var c=n.cloneNode(true);[].forEach.call(c.querySelectorAll('[aria-hidden="true"]'),function(x){x.parentNode&&x.parentNode.removeChild(x)});return c.textContent.replace(/\s+/g,' ').trim().slice(0,40)})(a) || 'WhatsApp');
   }, true);
+})();
+</script>
+<script>
+/* Botón flotante: copia el enlace (con el diseño) del CTA principal y se oculta cuando ese CTA está en pantalla. */
+(function(){
+  var main = document.getElementById('wa-cfg'), fl = document.getElementById('wa-cfg-float'), bar = document.querySelector('.cfg-cta');
+  if (!main || !fl || !bar) return;
+  function sync(){ var h = main.getAttribute('href'); if (h && h !== '#') fl.setAttribute('href', h); }
+  sync(); new MutationObserver(sync).observe(main, { attributes:true, attributeFilter:['href'] });
+  function show(on){ fl.classList.toggle('on', on); fl.setAttribute('aria-hidden', on ? 'false' : 'true'); fl.tabIndex = on ? 0 : -1; }
+  if (!('IntersectionObserver' in window)) { show(true); return; }
+  var seen = false, past = false;
+  new IntersectionObserver(function(es){ seen = es[0].isIntersecting; show(!seen && past); }).observe(bar);
+  function onScroll(){ past = scrollY > 240; show(!seen && past); }
+  addEventListener('scroll', onScroll, { passive:true }); onScroll();
 })();
 </script>
 <script src="/assets/motion.js" defer></script>
