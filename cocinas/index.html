@@ -298,6 +298,28 @@ p.lead{
 .back,.mbs-more a,.mb-link,.ls-dots button,.row a.val,a[href^="/aviso-de-privacidad/"]{position:relative}
 .back::after,.mbs-more a::after,.mb-link::after,.row a.val::after,a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-14px -8px}
 .ls-dots button::after{content:"";position:absolute;inset:-9px}
+/* PREGUNTAS FRECUENTES */
+.faq{ background:var(--linen-100); }
+.faq-list{ border-top:1px solid var(--sand-200); max-width:820px; }
+.faq-item{ border-bottom:1px solid var(--sand-200); }
+.faq-item summary{
+  list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:24px;
+  min-height:56px; padding:18px 0; overflow-wrap:anywhere;
+  font-family:var(--font-display); font-weight:400; font-size:clamp(18px,2.3vw,22px); line-height:1.25; color:var(--navy-800);
+}
+.faq-item summary::-webkit-details-marker{ display:none; }
+.faq-ic{ flex:0 0 auto; position:relative; width:18px; height:18px; }
+.faq-ic::before,.faq-ic::after{ content:""; position:absolute; background:#795b2d; transition:transform .15s ease-out; }
+.faq-ic::before{ top:50%; left:0; right:0; height:1.5px; transform:translateY(-50%); }
+.faq-ic::after{ left:50%; top:0; bottom:0; width:1.5px; transform:translateX(-50%); }
+.faq-item[open] .faq-ic::after{ transform:translateX(-50%) scaleY(0); }
+.faq-a{ padding:0 0 22px; max-width:72ch; }
+.faq-a p{ margin:0; font-family:var(--font-ui); font-size:16px; line-height:1.65; color:var(--stone-700); }
+.faq-item summary:focus-visible{ outline:2px solid var(--navy-800); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce){
+  .faq-ic::before,.faq-ic::after{ transition:none; }
+}
+html.js .faq .reveal{ opacity:1; transform:none; }
 </style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -323,6 +345,60 @@ p.lead{
 }</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://faro33studio.com/"},{"@type":"ListItem","position":2,"name":"Cocinas","item":"https://faro33studio.com/cocinas/"}]}</script>
 <link rel="stylesheet" href="/assets/glass.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué incluye una cocina a la medida?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Incluye diseño con planta, alzado y visualización 3D para que la apruebes antes de fabricar. Hacemos la gabinetería y coordinamos la instalación de cubiertas, campana e iluminación, además de la plomería, la electricidad y el gas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué materiales puedo elegir para mi cocina?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Para las cubiertas puedes elegir mármol, granito brasileño o cuarzo. Para la gabinetería hay MDF lacado al agua, melamina de alta brillantez o maderas finas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Quién toma las medidas finales de mi cocina?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tomamos la medición final en tu espacio."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Qué garantía tiene mi cocina?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tu cocina tiene 6 meses de garantía."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Cómo empiezo y cuánto cuesta la primera conversación?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Escríbenos por WhatsApp para contarnos qué necesitas en tu cocina. El brief inicial es sin costo y te respondemos en un día hábil."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Diseñan cocinas fuera de Culiacán?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nuestro estudio está en Culiacán y trabajamos en Sinaloa."
+      }
+    }
+  ]
+}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -510,6 +586,39 @@ p.lead{
         <h3 class="t">Instalación <em>llave en mano</em></h3>
         <p class="d">Coordinamos plomería, electricidad, gas y entrega. Una sola interlocución del brief al primer plato.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="block faq" id="preguntas" aria-labelledby="faq-title">
+  <div class="wrap">
+    <p class="eyebrow">Preguntas frecuentes</p>
+    <h2 class="section-title" id="faq-title">Lo que suelen <em>preguntarnos.</em></h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>¿Qué incluye una cocina a la medida?<span class="faq-ic" aria-hidden="true"></span></summary>
+        <div class="faq-a"><p>Incluye diseño con planta, alzado y visualización 3D para que la apruebes antes de fabricar. Hacemos la gabinetería y coordinamos la instalación de cubiertas, campana e iluminación, además de la plomería, la electricidad y el gas.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>¿Qué materiales puedo elegir para mi cocina?<span class="faq-ic" aria-hidden="true"></span></summary>
+        <div class="faq-a"><p>Para las cubiertas puedes elegir mármol, granito brasileño o cuarzo. Para la gabinetería hay MDF lacado al agua, melamina de alta brillantez o maderas finas.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>¿Quién toma las medidas finales de mi cocina?<span class="faq-ic" aria-hidden="true"></span></summary>
+        <div class="faq-a"><p>Tomamos la medición final en tu espacio.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>¿Qué garantía tiene mi cocina?<span class="faq-ic" aria-hidden="true"></span></summary>
+        <div class="faq-a"><p>Tu cocina tiene 6 meses de garantía.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>¿Cómo empiezo y cuánto cuesta la primera conversación?<span class="faq-ic" aria-hidden="true"></span></summary>
+        <div class="faq-a"><p>Escríbenos por WhatsApp para contarnos qué necesitas en tu cocina. El brief inicial es sin costo y te respondemos en un día hábil.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>¿Diseñan cocinas fuera de Culiacán?<span class="faq-ic" aria-hidden="true"></span></summary>
+        <div class="faq-a"><p>Nuestro estudio está en Culiacán y trabajamos en Sinaloa.</p></div>
+      </details>
     </div>
   </div>
 </section>
