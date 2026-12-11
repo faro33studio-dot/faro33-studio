@@ -316,6 +316,16 @@ async function servirAvance(request, entorno, cabecerasCors) {
 
   if (!fechas[4] && entrega) fechas[4] = entrega;
 
+  let paginas = 0;
+  try {
+    const cantidad = await entorno.DB.prepare(
+      'SELECT COUNT(*) AS total FROM propuesta_paginas WHERE proyecto_id = ?'
+    ).bind(idProyecto).first();
+    paginas = Number(cantidad.total);
+  } catch (error) {
+    if (!esSinTablaPropuesta(error)) throw error;
+  }
+
   return responder(200, {
     cliente: textoDe(datos.cliente, 120),
     titulo: textoDe(datos.titulo, 160),
@@ -330,7 +340,8 @@ async function servirAvance(request, entorno, cabecerasCors) {
       texto: textoDe(datos.proximo_texto, 500)
     },
     etapas: etapasPublicas(etapa, fechas),
-    novedades
+    novedades,
+    ...(paginas > 0 ? { propuesta: resumenPropuesta(datos, paginas) } : {})
   });
 }
 
@@ -396,6 +407,47 @@ async function servirFotoAvance(request, entorno, url, cabecerasCors) {
   });
 }
 
+/** GET /avance/propuesta?n=: página pública en el orden de la propuesta. */
+async function servirPaginaPropuesta(request, entorno, url, cabecerasCors) {
+  const cabeceras = {
+    ...cabecerasCors,
+    'Cache-Control': 'private, no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' }, { ...cabeceras, Allow: 'GET' });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return respuestaJSON(429, { ok: false, error: 'limite' }, cabeceras);
+  }
+
+  const fallo = () => {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabeceras);
+  };
+  const n = numeroPaginaPropuesta(url.searchParams.get('n'));
+  const proyecto = await proyectoPorToken(entorno, request.headers.get('X-F33-Avance'));
+  if (n === null || !proyecto) return fallo();
+
+  try {
+    const pagina = await entorno.DB.prepare(
+      'SELECT * FROM propuesta_paginas WHERE proyecto_id = ? ORDER BY n LIMIT 1 OFFSET ?'
+    ).bind(proyecto.id, n - 1).first();
+    if (!pagina) return fallo();
+    const bytes = await abrirPaginaPropuesta(entorno, pagina);
+    registrarAvance('avance-propuesta', 200, Number(proyecto.id));
+    return new Response(bytes, {
+      headers: { ...cabeceras, 'Content-Type': pagina.tipo, 'Content-Disposition': 'inline' }
+    });
+  } catch (error) {
+    if (esSinTablaPropuesta(error)) return fallo();
+    registrarAvance('error', 500, Number(proyecto.id));
+    return respuestaJSON(500, { ok: false, error: 'interno' }, cabeceras);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const entorno = env || {};
@@ -440,6 +492,9 @@ export default {
       }
       if (url.pathname === '/avance/foto') {
         return await servirFotoAvance(request, entorno, url, cabecerasCors);
+      }
+      if (url.pathname === '/avance/propuesta') {
+        return await servirPaginaPropuesta(request, entorno, url, cabecerasCors);
       }
       if (url.pathname === '/foto') {
         return await recibirFoto(request, entorno, url, cabecerasCors);

@@ -1,7 +1,7 @@
 /*
  * faro33-admin — Worker de administración de envíos (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-09T06:25:02.240Z
+ * Fecha de generación: 2026-12-11T20:18:18.228Z
  * Fuente: src/lib (7 módulos) + src/admin-ui.js + src/admin.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
@@ -904,6 +904,38 @@ function etapasPublicas(etapa, fechas) {
   });
 }
 
+const PROPUESTA_MAX_PAGINAS = 40;
+const PROPUESTA_PAGINA_MAX = 600 * 1024;
+
+function numeroPaginaPropuesta(valor) {
+  if (!/^[1-9][0-9]?$/.test(String(valor || ''))) return null;
+  const n = Number(valor);
+  return n <= PROPUESTA_MAX_PAGINAS ? n : null;
+}
+
+function esSinTablaPropuesta(error) {
+  return /no such table:\s*(main\.)?propuesta_paginas\b/i.test(String(error && error.message));
+}
+
+function resumenPropuesta(datos, paginas) {
+  const propuesta = datos.propuesta || {};
+  return {
+    titulo: limitarTexto(propuesta.titulo, 80),
+    subtitulo: limitarTexto(propuesta.subtitulo, 120),
+    fecha: limitarTexto(propuesta.fecha, 30),
+    paginas
+  };
+}
+
+async function abrirPaginaPropuesta(entorno, fila) {
+  if (fila.tipo !== 'image/jpeg' && fila.tipo !== 'image/webp') {
+    throw new Error('tipo_propuesta');
+  }
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
+    aadDe('propuesta_paginas', fila.id));
+}
+
 // ---- schema embebido (mismo que cuestionario/schema.json) ----
 const SCHEMA = {"id":"cuestionario-proyecto","version":1,"titulo":"Cuéntanos de tu proyecto","intro":"Responde lo que sepas; lo demás lo definimos juntos en la primera visita. Tarda unos 6 minutos y las preguntas de diseño son opcionales.","secciones":[{"id":"tipo","titulo":"Tu proyecto","campos":[{"id":"tipo","tipo":"radio","etiqueta":"¿Qué tipo de proyecto es?","requerido":true,"opciones":[{"valor":"residencial","etiqueta":"Residencial","ayuda":"Casa o departamento"},{"valor":"comercial","etiqueta":"Comercial","ayuda":"Restaurante, tienda, clínica, hotel…"},{"valor":"oficinas","etiqueta":"Oficinas","ayuda":"Oficinas corporativas o de equipo"}]}]},{"id":"contacto","titulo":"Cómo contactarte","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"nombre","tipo":"text","etiqueta":"Tu nombre","requerido":true,"max":80,"autocompletar":"name"},{"id":"telefono","tipo":"tel","etiqueta":"Teléfono / WhatsApp","requerido":true,"max":20,"autocompletar":"tel","ayuda":"10 dígitos"},{"id":"correo","tipo":"email","etiqueta":"Correo (opcional)","requerido":false,"max":120,"autocompletar":"email"},{"id":"ciudad","tipo":"text","etiqueta":"Ciudad del proyecto","requerido":true,"max":80,"valorInicial":"Culiacán"},{"id":"contacto_preferido","tipo":"radio","etiqueta":"¿Cómo prefieres que te contactemos?","requerido":true,"opciones":[{"valor":"whatsapp","etiqueta":"WhatsApp"},{"valor":"llamada","etiqueta":"Llamada"},{"valor":"correo","etiqueta":"Correo"}]}]},{"id":"proyecto","titulo":"Sobre el espacio","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"situacion","tipo":"radio","etiqueta":"¿En qué etapa está el inmueble?","requerido":true,"opciones":[{"valor":"obra_nueva","etiqueta":"Obra nueva o en construcción"},{"valor":"obra_gris","etiqueta":"Construido, sin acabados"},{"valor":"remodelacion","etiqueta":"Remodelación de un espacio en uso"}]},{"id":"m2","tipo":"select","etiqueta":"Superficie aproximada","requerido":true,"opciones":[{"valor":"menos_50","etiqueta":"Menos de 50 m²"},{"valor":"50_100","etiqueta":"50 a 100 m²"},{"valor":"100_150","etiqueta":"100 a 150 m²"},{"valor":"150_250","etiqueta":"150 a 250 m²"},{"valor":"250_500","etiqueta":"250 a 500 m²"},{"valor":"mas_500","etiqueta":"Más de 500 m²"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"alcance","tipo":"checkbox","etiqueta":"¿Qué necesitas?","requerido":true,"opciones":[{"valor":"diseno_planos","etiqueta":"Diseño y planos"},{"valor":"obra_acabados","etiqueta":"Obra y acabados"},{"valor":"carpinteria","etiqueta":"Carpintería a medida"},{"valor":"mobiliario","etiqueta":"Mobiliario y decoración"},{"valor":"iluminacion","etiqueta":"Iluminación"},{"valor":"cortinas","etiqueta":"Cortinas"},{"valor":"llave_en_mano","etiqueta":"Todo, llave en mano"}]},{"id":"plazo","tipo":"radio","etiqueta":"¿Cuándo te gustaría empezar?","requerido":true,"opciones":[{"valor":"ya","etiqueta":"Lo antes posible"},{"valor":"1_3_meses","etiqueta":"En 1 a 3 meses"},{"valor":"3_6_meses","etiqueta":"En 3 a 6 meses"},{"valor":"explorando","etiqueta":"Solo estoy explorando"}]},{"id":"inversion","tipo":"select","etiqueta":"Inversión aproximada (con IVA)","requerido":false,"ayuda":"Es solo para orientarnos; cada proyecto se cotiza sobre su levantamiento.","opciones":[{"valor":"menos_250k","etiqueta":"Menos de $250 mil"},{"valor":"250k_700k","etiqueta":"$250 mil a $700 mil"},{"valor":"700k_1_5m","etiqueta":"$700 mil a $1.5 millones"},{"valor":"1_5m_3_5m","etiqueta":"$1.5 a $3.5 millones"},{"valor":"mas_3_5m","etiqueta":"Más de $3.5 millones"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]}]},{"id":"diseno","titulo":"Tu estilo","descripcion":"Opcional, pero nos ayuda mucho a proponerte algo que sí te represente. Si no sabes, déjalo en blanco.","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"d_ambiente","tipo":"checkbox","etiqueta":"¿Cómo quieres que se sienta el espacio? (elige hasta 3)","requerido":false,"opciones":[{"valor":"calido","etiqueta":"Cálido"},{"valor":"sereno","etiqueta":"Sereno"},{"valor":"elegante","etiqueta":"Elegante"},{"valor":"atrevido","etiqueta":"Atrevido"},{"valor":"minimalista","etiqueta":"Minimalista"},{"valor":"acogedor","etiqueta":"Acogedor"},{"valor":"luminoso","etiqueta":"Luminoso"},{"valor":"sobrio","etiqueta":"Sobrio"}],"maxSeleccion":3},{"id":"d_paleta","tipo":"checkbox","etiqueta":"Paleta de colores que te atrae","requerido":false,"opciones":[{"valor":"neutros_claros","etiqueta":"Neutros claros (blancos, beige, arena)"},{"valor":"tierra","etiqueta":"Tonos tierra (café, terracota, oliva)"},{"valor":"oscuros","etiqueta":"Oscuros con contraste (negro, grafito, azul profundo)"},{"valor":"color_vibrante","etiqueta":"Color vibrante en acentos"},{"valor":"blanco_madera","etiqueta":"Blanco con madera"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_materiales","tipo":"checkbox","etiqueta":"Materiales que te gustan","requerido":false,"opciones":[{"valor":"madera","etiqueta":"Madera"},{"valor":"piedra_marmol","etiqueta":"Piedra o mármol"},{"valor":"concreto","etiqueta":"Concreto o microcemento"},{"valor":"metal","etiqueta":"Metal (latón, negro)"},{"valor":"vidrio_espejo","etiqueta":"Vidrio y espejos"},{"valor":"textiles","etiqueta":"Textiles y tapices"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_luz","tipo":"radio","etiqueta":"Iluminación que prefieres","requerido":false,"opciones":[{"valor":"calida_tenue","etiqueta":"Cálida y tenue"},{"valor":"neutra_clara","etiqueta":"Neutra y clara"},{"valor":"mixta_regulable","etiqueta":"Mixta, con regulación (dimmer)"},{"valor":"acentos_led","etiqueta":"Con acentos LED en muebles y muros"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_prioridad","tipo":"radio","etiqueta":"Lo que más pesa en tu decisión","requerido":false,"opciones":[{"valor":"estetica","etiqueta":"Que se vea espectacular"},{"valor":"funcionalidad","etiqueta":"Que funcione perfecto"},{"valor":"durabilidad","etiqueta":"Que dure muchos años"},{"valor":"rapidez","etiqueta":"Que quede pronto"},{"valor":"costo","etiqueta":"Cuidar el presupuesto"}]},{"id":"d_smart","tipo":"radio","etiqueta":"¿Te interesa automatizar luces y cortinas?","requerido":false,"opciones":[{"valor":"si","etiqueta":"Sí"},{"valor":"quizas","etiqueta":"Quizás más adelante"},{"valor":"no","etiqueta":"No"}]},{"id":"d_evitar","tipo":"textarea","etiqueta":"¿Qué NO te gusta o quieres evitar?","requerido":false,"max":300,"ayuda":"Colores, materiales, formas, estilos…"},{"id":"d_decide","tipo":"radio","etiqueta":"¿Quién toma la decisión final?","requerido":false,"opciones":[{"valor":"yo","etiqueta":"Yo"},{"valor":"pareja_familia","etiqueta":"En pareja o familia"},{"valor":"socios","etiqueta":"Socios o comité"}]}]},{"id":"residencial","titulo":"Tu casa o departamento","mostrarSi":{"campo":"tipo","igual":"residencial"},"campos":[{"id":"res_inmueble","tipo":"radio","etiqueta":"¿Qué tipo de inmueble es?","requerido":true,"opciones":[{"valor":"casa","etiqueta":"Casa"},{"valor":"departamento","etiqueta":"Departamento"},{"valor":"casa_fraccionamiento","etiqueta":"Casa en fraccionamiento privado"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"res_espacios","tipo":"checkbox","etiqueta":"¿Qué espacios quieres trabajar?","requerido":true,"opciones":[{"valor":"sala","etiqueta":"Sala"},{"valor":"comedor","etiqueta":"Comedor"},{"valor":"cocina","etiqueta":"Cocina"},{"valor":"recamara_principal","etiqueta":"Recámara principal"},{"valor":"recamaras","etiqueta":"Otras recámaras"},{"valor":"banos","etiqueta":"Baños"},{"valor":"tv","etiqueta":"Cuarto o muro de TV"},{"valor":"estudio","etiqueta":"Estudio / oficina en casa"},{"valor":"terraza","etiqueta":"Terraza o jardín"},{"valor":"todo","etiqueta":"Toda la casa"}]},{"id":"res_ocupantes","tipo":"select","etiqueta":"¿Cuántas personas viven ahí?","requerido":true,"opciones":[{"valor":"1_2","etiqueta":"1 a 2"},{"valor":"3_4","etiqueta":"3 a 4"},{"valor":"5_mas","etiqueta":"5 o más"}]},{"id":"res_hogar","tipo":"checkbox","etiqueta":"En casa hay…","requerido":false,"opciones":[{"valor":"ninos","etiqueta":"Niños"},{"valor":"adultos_mayores","etiqueta":"Adultos mayores"},{"valor":"mascotas","etiqueta":"Mascotas"}]},{"id":"res_estilo","tipo":"checkbox","etiqueta":"¿Qué estilo te atrae?","requerido":false,"opciones":[{"valor":"contemporaneo","etiqueta":"Contemporáneo"},{"valor":"minimalista","etiqueta":"Minimalista"},{"valor":"calido","etiqueta":"Cálido y orgánico"},{"valor":"clasico","etiqueta":"Clásico"},{"valor":"rustico","etiqueta":"Rústico"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"res_ocupada","tipo":"radio","etiqueta":"Durante la obra, la casa estará…","requerido":true,"mostrarSi":{"campo":"situacion","igual":"remodelacion"},"opciones":[{"valor":"habitada","etiqueta":"Habitada"},{"valor":"desocupada","etiqueta":"Desocupada"}]},{"id":"res_muebles","tipo":"radio","etiqueta":"¿Reutilizarías muebles que ya tienes?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Sí, la mayoría"},{"valor":"algo","etiqueta":"Algunos"},{"valor":"nada","etiqueta":"Casi ninguno"}]},{"id":"res_vida","tipo":"checkbox","etiqueta":"Lo que más haces en casa","requerido":false,"opciones":[{"valor":"recibir","etiqueta":"Recibir invitados"},{"valor":"cocinar","etiqueta":"Cocinar"},{"valor":"home_office","etiqueta":"Trabajar desde casa"},{"valor":"cine","etiqueta":"Ver TV o cine"},{"valor":"ninos","etiqueta":"Que jueguen los niños"},{"valor":"ejercicio","etiqueta":"Ejercicio o yoga"},{"valor":"jardin","etiqueta":"Estar en terraza o jardín"},{"valor":"descanso","etiqueta":"Descansar y leer"}]},{"id":"res_almacenaje","tipo":"radio","etiqueta":"¿Cuánto espacio de guardado necesitas?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Mucho (closets, alacenas, bodega)"},{"valor":"moderado","etiqueta":"Moderado"},{"valor":"poco","etiqueta":"Poco, prefiero lo minimalista"}]},{"id":"res_cocina_tipo","tipo":"radio","etiqueta":"Tu cocina ideal","requerido":false,"opciones":[{"valor":"isla","etiqueta":"Abierta, con isla"},{"valor":"semiabierta","etiqueta":"Semiabierta"},{"valor":"cerrada","etiqueta":"Cerrada"},{"valor":"no_se","etiqueta":"Aún no lo sé"}],"mostrarSi":{"campo":"res_espacios","contiene":"cocina"}},{"id":"res_cocina_uso","tipo":"radio","etiqueta":"¿Qué tanto cocinas?","requerido":false,"opciones":[{"valor":"intenso","etiqueta":"A diario y con ganas"},{"valor":"ligero","etiqueta":"A diario, cosas sencillas"},{"valor":"ocasional","etiqueta":"Ocasionalmente"}],"mostrarSi":{"campo":"res_espacios","contiene":"cocina"}},{"id":"res_recamara","tipo":"checkbox","etiqueta":"En la recámara principal te gustaría…","requerido":false,"opciones":[{"valor":"vestidor","etiqueta":"Vestidor"},{"valor":"closet_medida","etiqueta":"Closet a la medida"},{"valor":"bano_suite","etiqueta":"Baño en suite"},{"valor":"cabecera","etiqueta":"Cabecera de diseño"},{"valor":"escritorio","etiqueta":"Escritorio"}],"mostrarSi":{"campo":"res_espacios","contiene":"recamara_principal"}},{"id":"res_tv_tamano","tipo":"radio","etiqueta":"Tu pantalla de TV","requerido":false,"opciones":[{"valor":"55_65","etiqueta":"55 a 65 pulgadas"},{"valor":"75_mas","etiqueta":"75 pulgadas o más"},{"valor":"proyector","etiqueta":"Proyector"},{"valor":"no_se","etiqueta":"Aún no lo sé"}],"mostrarSi":{"campo":"res_espacios","contiene":"tv"}},{"id":"res_tv_extras","tipo":"checkbox","etiqueta":"En el muro de TV te interesa…","requerido":false,"opciones":[{"valor":"led","etiqueta":"Luz LED"},{"valor":"torres","etiqueta":"Torres con repisas"},{"valor":"cables","etiqueta":"Ocultar cables"},{"valor":"panel_flotante","etiqueta":"Panel flotante"},{"valor":"sonido","etiqueta":"Barra de sonido integrada"}],"mostrarSi":{"campo":"res_espacios","contiene":"tv"}}]},{"id":"comercial","titulo":"Tu negocio","mostrarSi":{"campo":"tipo","igual":"comercial"},"campos":[{"id":"com_giro","tipo":"select","etiqueta":"¿Qué tipo de negocio es?","requerido":true,"opciones":[{"valor":"restaurante","etiqueta":"Restaurante, cafetería o bar"},{"valor":"retail","etiqueta":"Tienda o showroom"},{"valor":"belleza","etiqueta":"Salón, spa o estética"},{"valor":"salud","etiqueta":"Clínica o consultorio"},{"valor":"hospedaje","etiqueta":"Hotel u hospedaje"},{"valor":"gimnasio","etiqueta":"Gimnasio o estudio"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"com_giro_otro","tipo":"text","etiqueta":"Cuéntanos qué giro es","requerido":true,"max":80,"mostrarSi":{"campo":"com_giro","igual":"otro"}},{"id":"com_aforo","tipo":"select","etiqueta":"Personas a la vez en el espacio (aprox.)","requerido":true,"opciones":[{"valor":"menos_20","etiqueta":"Menos de 20"},{"valor":"20_50","etiqueta":"20 a 50"},{"valor":"50_100","etiqueta":"50 a 100"},{"valor":"mas_100","etiqueta":"Más de 100"}]},{"id":"com_marca","tipo":"radio","etiqueta":"¿Tienes identidad de marca?","requerido":true,"opciones":[{"valor":"manual","etiqueta":"Sí, logotipo y manual de marca"},{"valor":"logo","etiqueta":"Tengo logotipo, sin manual"},{"valor":"ninguna","etiqueta":"Todavía no"}]},{"id":"com_apertura","tipo":"radio","etiqueta":"¿Para cuándo necesitas abrir?","requerido":true,"opciones":[{"valor":"menos_3_meses","etiqueta":"En menos de 3 meses"},{"valor":"3_6_meses","etiqueta":"En 3 a 6 meses"},{"valor":"mas_6_meses","etiqueta":"En más de 6 meses"},{"valor":"ya_opera","etiqueta":"Ya opera, es renovación"}]},{"id":"com_cierre","tipo":"radio","etiqueta":"Durante la obra, el negocio…","requerido":true,"mostrarSi":{"campo":"com_apertura","igual":"ya_opera"},"opciones":[{"valor":"cierra","etiqueta":"Puede cerrar"},{"valor":"parcial","etiqueta":"Debe seguir abierto en parte"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"com_permisos","tipo":"radio","etiqueta":"Licencias y permisos del local","requerido":false,"opciones":[{"valor":"listos","etiqueta":"Listos"},{"valor":"tramite","etiqueta":"En trámite"},{"valor":"pendientes","etiqueta":"Aún no los inicio"},{"valor":"no_se","etiqueta":"No sé"}]},{"id":"com_sucursales","tipo":"radio","etiqueta":"¿Será una sola sucursal?","requerido":false,"opciones":[{"valor":"unica","etiqueta":"Sí, única"},{"valor":"varias","etiqueta":"Es la primera de varias"}]},{"id":"com_experiencia","tipo":"checkbox","etiqueta":"¿Qué debe sentir tu cliente al entrar?","requerido":false,"opciones":[{"valor":"rapidez","etiqueta":"Rapidez y orden"},{"valor":"intimidad","etiqueta":"Intimidad"},{"valor":"premium","etiqueta":"Algo premium"},{"valor":"familiar","etiqueta":"Ambiente familiar"},{"valor":"creativo","etiqueta":"Creatividad"},{"valor":"fotos","etiqueta":"Que sea 'fotografiable' para redes"}]},{"id":"com_cliente","tipo":"checkbox","etiqueta":"¿Quién es tu cliente principal?","requerido":false,"opciones":[{"valor":"familias","etiqueta":"Familias"},{"valor":"jovenes","etiqueta":"Jóvenes"},{"valor":"ejecutivos","etiqueta":"Ejecutivos"},{"valor":"turistas","etiqueta":"Turistas"},{"valor":"alto_ingreso","etiqueta":"Clientes de alto ingreso"}]},{"id":"com_zonas","tipo":"checkbox","etiqueta":"Zonas que necesita el espacio","requerido":false,"opciones":[{"valor":"recepcion","etiqueta":"Recepción o mostrador"},{"valor":"barra","etiqueta":"Barra"},{"valor":"cocina_vista","etiqueta":"Cocina a la vista"},{"valor":"mesas","etiqueta":"Zona de mesas"},{"valor":"vitrinas","etiqueta":"Vitrinas o exhibición"},{"valor":"cabinas","etiqueta":"Cabinas o probadores"},{"valor":"espera","etiqueta":"Sala de espera"},{"valor":"fachada","etiqueta":"Fachada y rótulo"}]},{"id":"com_mobiliario","tipo":"radio","etiqueta":"Mobiliario","requerido":false,"opciones":[{"valor":"medida","etiqueta":"A la medida"},{"valor":"comprado","etiqueta":"Comprado"},{"valor":"mixto","etiqueta":"Mezcla de ambos"}]}]},{"id":"oficinas","titulo":"Tus oficinas","mostrarSi":{"campo":"tipo","igual":"oficinas"},"campos":[{"id":"ofi_personas","tipo":"select","etiqueta":"¿Cuántas personas trabajarán ahí?","requerido":true,"opciones":[{"valor":"1_10","etiqueta":"1 a 10"},{"valor":"11_25","etiqueta":"11 a 25"},{"valor":"26_60","etiqueta":"26 a 60"},{"valor":"mas_60","etiqueta":"Más de 60"}]},{"id":"ofi_modelo","tipo":"radio","etiqueta":"¿Cómo trabaja el equipo?","requerido":true,"opciones":[{"valor":"fijos","etiqueta":"Puestos fijos, presencial"},{"valor":"hibrido","etiqueta":"Híbrido, escritorios compartidos"},{"valor":"mixto","etiqueta":"Mixto"}]},{"id":"ofi_espacios","tipo":"checkbox","etiqueta":"¿Qué áreas necesitas?","requerido":true,"opciones":[{"valor":"recepcion","etiqueta":"Recepción y sala de espera"},{"valor":"juntas","etiqueta":"Salas de juntas"},{"valor":"privados","etiqueta":"Oficinas privadas"},{"valor":"operativa","etiqueta":"Área operativa abierta"},{"valor":"cocineta","etiqueta":"Cocineta o comedor"},{"valor":"descanso","etiqueta":"Área de descanso"},{"valor":"capacitacion","etiqueta":"Sala de capacitación"},{"valor":"rack","etiqueta":"Cuarto de servidores o rack"},{"valor":"archivo","etiqueta":"Archivo o bodega"}]},{"id":"ofi_acustica","tipo":"radio","etiqueta":"¿Qué tan importante es el control del ruido?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Muy importante"},{"valor":"moderada","etiqueta":"Moderada"},{"valor":"poco","etiqueta":"Poco"}]},{"id":"ofi_cableado","tipo":"radio","etiqueta":"Cableado de datos y eléctrico","requerido":false,"opciones":[{"valor":"existe","etiqueta":"Ya existe"},{"valor":"nuevo","etiqueta":"Hay que hacerlo nuevo"},{"valor":"no_se","etiqueta":"No sé"}]},{"id":"ofi_inmueble","tipo":"radio","etiqueta":"El espacio es…","requerido":true,"opciones":[{"valor":"propio","etiqueta":"Propio"},{"valor":"rentado","etiqueta":"Rentado"}]},{"id":"ofi_horario","tipo":"radio","etiqueta":"Horario para trabajar en obra","requerido":false,"opciones":[{"valor":"libre","etiqueta":"Podemos entrar de noche o fines de semana"},{"valor":"oficina","etiqueta":"Solo en horario de oficina"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"ofi_cultura","tipo":"radio","etiqueta":"Cultura de la empresa","requerido":false,"opciones":[{"valor":"formal","etiqueta":"Formal y corporativa"},{"valor":"creativa","etiqueta":"Creativa y dinámica"},{"valor":"relajada","etiqueta":"Relajada"},{"valor":"mixta","etiqueta":"Mixta"}]},{"id":"ofi_marca_color","tipo":"radio","etiqueta":"Colores de la marca en la oficina","requerido":false,"opciones":[{"valor":"visibles","etiqueta":"Bien visibles"},{"valor":"sutil","etiqueta":"De forma sutil"},{"valor":"no","etiqueta":"No los usaría"}]},{"id":"ofi_privacidad","tipo":"radio","etiqueta":"Distribución","requerido":false,"opciones":[{"valor":"abierta","etiqueta":"Abierta"},{"valor":"mixta","etiqueta":"Mixta"},{"valor":"privada","etiqueta":"Mayormente privada"}]},{"id":"ofi_visitas","tipo":"radio","etiqueta":"¿Reciben clientes en la oficina?","requerido":false,"opciones":[{"valor":"frecuente","etiqueta":"Con frecuencia"},{"valor":"ocasional","etiqueta":"Ocasionalmente"},{"valor":"casi_nunca","etiqueta":"Casi nunca"}]}]},{"id":"cierre","titulo":"Para terminar","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"referencias","tipo":"textarea","etiqueta":"Enlaces de referencia (Pinterest, Instagram…)","requerido":false,"max":500,"ayuda":"Enlaces que te gusten. Las fotos las puedes anexar abajo."},{"id":"comentarios","tipo":"textarea","etiqueta":"¿Algo más que debamos saber?","requerido":false,"max":800},{"id":"origen","tipo":"select","etiqueta":"¿Cómo nos conociste?","requerido":false,"opciones":[{"valor":"instagram","etiqueta":"Instagram"},{"valor":"facebook","etiqueta":"Facebook o anuncio"},{"valor":"google","etiqueta":"Google"},{"valor":"recomendacion","etiqueta":"Recomendación"},{"valor":"ya_conocia","etiqueta":"Ya los conocía"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"consentimiento","tipo":"consent","etiqueta":"He leído el Aviso de privacidad y acepto que Faro 33 Studio use mis datos para contactarme sobre mi proyecto.","enlace":{"texto":"Aviso de privacidad","href":"/aviso-de-privacidad/"},"requerido":true}]}]};
 
@@ -1285,6 +1317,13 @@ const HTML_ADMIN = `<!DOCTYPE html>
   .novedad-fotos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
   .novedad-fotos figure { margin: 0; width: 88px; }
   .novedad-fotos img { display: block; width: 88px; height: 66px; object-fit: cover; border: 1px solid var(--linea); }
+  #ed-propuesta { margin-top: 1.2rem; border-top: 1px solid var(--linea); padding-top: 1rem; }
+  #ed-propuesta .form-grid { margin: .6rem 0; }
+  #ep-campos { border: 0; padding: 0; margin: 0; min-width: 0; }
+  #ep-progreso { width: 100%; margin-top: .6rem; }
+  #ep-miniaturas { margin-top: .75rem; }
+  #ep-miniaturas img { object-fit: contain; }
+  #ep-miniaturas figcaption { text-align: center; font-size: .8rem; }
   .novedad-fotos button { min-height: 44px; width: 88px; font-size: .72rem; padding: .2rem; }
   .aviso-migracion { background: #fbe9c8; color: #5a3a00; border-left: 3px solid #b07a12; padding: .7rem; font-weight: 700; }
   @media (min-width: 980px) {
@@ -1582,6 +1621,28 @@ const HTML_ADMIN = `<!DOCTYPE html>
     <button type="button" id="ed-eliminar" class="peligro">Eliminar proyecto</button>
   </div>
   <p id="ed-aviso" role="status"></p>
+  <section id="ed-propuesta" aria-labelledby="ep-rotulo">
+    <h3 id="ep-rotulo">Propuesta</h3>
+    <fieldset id="ep-campos" disabled>
+      <div class="form-grid">
+        <label>Título <input id="ep-titulo" type="text" maxlength="80"></label>
+        <label>Subtítulo <input id="ep-subtitulo" type="text" maxlength="120"></label>
+        <label>Fecha <input id="ep-fecha" type="text" maxlength="30"></label>
+      </div>
+      <p class="ayuda">Convierte tu PDF a páginas con <code>herramientas/avance/pdf_a_paginas.sh</code> y arrastra las imágenes</p>
+      <p class="ayuda">Hasta 40 páginas, 600 KB por página. Las imágenes sustituyen las páginas del mismo número. Si sobran páginas de una versión anterior, borra la propuesta antes de subir la nueva.</p>
+      <div class="acciones">
+        <button type="button" id="ep-guardar" class="secundario">Guardar datos</button>
+        <label class="boton-foto" id="ep-arrastrar">Subir páginas
+          <input id="ep-archivos" type="file" multiple accept="image/webp,image/jpeg">
+        </label>
+        <button type="button" id="ep-borrar" class="peligro">Borrar propuesta</button>
+      </div>
+    </fieldset>
+    <progress id="ep-progreso" aria-label="Carga de páginas" hidden></progress>
+    <p id="ep-aviso" class="ayuda" role="status"></p>
+    <div id="ep-miniaturas" class="novedad-fotos"></div>
+  </section>
 </dialog>
 
 <dialog id="avance-dialog" aria-labelledby="avance-dialog-titulo">
@@ -2031,6 +2092,9 @@ const HTML_ADMIN = `<!DOCTYPE html>
   var avAvanceEditando = null;
   var avFotos = [];
   var avCargada = false;
+  var epLectura = 0;
+  var epCargada = false;
+  var epOcupada = false;
 
   function irA(pestana) {
     var esAvances = pestana === 'avances';
@@ -2359,6 +2423,161 @@ const HTML_ADMIN = `<!DOCTYPE html>
     porId('ed-activo').checked = !!proyecto.activo;
     porId('ed-aviso').textContent = '';
     abrirDialogo('proyecto-dialog');
+    cargarPropuestaAdmin(proyecto.id);
+  }
+
+  function rutaPropuestaAdmin(id) {
+    return '/api/avances/proyectos/' + id;
+  }
+
+  function actualizarCamposPropuesta() {
+    porId('ep-campos').disabled = epOcupada || !epCargada;
+  }
+
+  function esProyectoEditando(id) {
+    return avProyectoEditando && avProyectoEditando.id === id;
+  }
+
+  async function cargarPropuestaAdmin(id, conservarCampos) {
+    var lectura = ++epLectura;
+    var aviso = porId('ep-aviso');
+    var caja = porId('ep-miniaturas');
+    epCargada = false;
+    actualizarCamposPropuesta();
+    limpiar(caja);
+    if (!conservarCampos) {
+      aviso.textContent = 'Cargando propuesta…';
+      porId('ep-progreso').hidden = true;
+      ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) { porId('ep-' + campo).value = ''; });
+    }
+    try {
+      var datos = await pedir(rutaPropuestaAdmin(id), { cache: 'no-store' });
+      if (lectura !== epLectura || !esProyectoEditando(id)) return;
+      if (!conservarCampos) {
+        ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) {
+          porId('ep-' + campo).value = datos.proyecto.propuesta[campo];
+        });
+        aviso.textContent = '';
+      }
+      datos.numeros.forEach(function (n) {
+        var figura = crear('figure');
+        var imagen = crear('img');
+        imagen.alt = 'Página ' + n;
+        imagen.loading = 'lazy';
+        imagen.src = rutaPropuestaAdmin(id) + '/propuesta/' + n;
+        figura.appendChild(imagen);
+        figura.appendChild(crear('figcaption', '', 'Página ' + n));
+        caja.appendChild(figura);
+      });
+      epCargada = true;
+    } catch (error) {
+      if (lectura === epLectura && esProyectoEditando(id)) {
+        aviso.textContent = error.message === 'migracion'
+          ? 'Falta aplicar la migración de propuesta en D1.'
+          : 'No se pudo cargar la propuesta. Vuelve a abrir el proyecto.';
+      }
+    } finally {
+      if (lectura === epLectura) actualizarCamposPropuesta();
+    }
+  }
+
+  function encabezadosPropuesta(tipo) {
+    return { 'Content-Type': tipo, 'X-F33-Admin': '1', Accept: 'application/json' };
+  }
+
+  async function guardarOBorrarPropuesta(borrar) {
+    if (!avProyectoEditando || epOcupada || !epCargada) return;
+    if (borrar && !window.confirm('¿Borrar la propuesta y todas sus páginas?')) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('ep-aviso');
+    var ruta = rutaPropuestaAdmin(id) + (borrar ? '/propuesta' : '/propuesta-datos');
+    var datos = {};
+    ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) {
+      datos[campo] = porId('ep-' + campo).value;
+    });
+    epOcupada = true;
+    actualizarCamposPropuesta();
+    aviso.textContent = borrar ? 'Borrando propuesta…' : 'Guardando datos…';
+    try {
+      await pedir(ruta, {
+        method: borrar ? 'DELETE' : 'PUT',
+        headers: encabezadosPropuesta('application/json'),
+        body: borrar ? undefined : JSON.stringify(datos)
+      });
+      if (esProyectoEditando(id)) {
+        if (borrar) await cargarPropuestaAdmin(id);
+        if (esProyectoEditando(id) && epCargada) {
+          aviso.textContent = borrar ? 'Propuesta borrada.' : 'Datos guardados.';
+        }
+      }
+    } catch (error) {
+      if (esProyectoEditando(id)) {
+        aviso.textContent = error.message === 'migracion'
+          ? 'Falta aplicar la migración de propuesta en D1.'
+          : 'No se pudo guardar el cambio de la propuesta.';
+      }
+    } finally {
+      epOcupada = false;
+      actualizarCamposPropuesta();
+    }
+  }
+
+  function tipoArchivoPropuesta(archivo) {
+    if (archivo.type) return archivo.type;
+    if (/\.webp$/i.test(archivo.name)) return 'image/webp';
+    if (/\.jpe?g$/i.test(archivo.name)) return 'image/jpeg';
+    return '';
+  }
+
+  async function subirPaginasPropuesta(lista) {
+    if (!avProyectoEditando || epOcupada || !epCargada || !lista.length) return;
+    var archivos = Array.from(lista).sort(function (a, b) {
+      return a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' });
+    });
+    var aviso = porId('ep-aviso');
+    if (archivos.length > 40 || archivos.some(function (archivo) {
+      return archivo.size < 1 || archivo.size > 600 * 1024 ||
+        !['image/webp', 'image/jpeg'].includes(tipoArchivoPropuesta(archivo));
+    })) {
+      aviso.textContent = 'Elige hasta 40 imágenes WebP o JPEG de hasta 600 KB cada una.';
+      return;
+    }
+    var id = avProyectoEditando.id;
+    var progreso = porId('ep-progreso');
+    epOcupada = true;
+    actualizarCamposPropuesta();
+    progreso.max = archivos.length;
+    progreso.value = 0;
+    progreso.hidden = false;
+    var fallos = [];
+    try {
+      for (var i = 0; i < archivos.length; i += 1) {
+        var archivo = archivos[i];
+        var n = i + 1;
+        var ruta = rutaPropuestaAdmin(id) + '/propuesta/' + n;
+        var opciones = {
+          method: 'PUT', headers: encabezadosPropuesta(tipoArchivoPropuesta(archivo)), body: archivo
+        };
+        if (esProyectoEditando(id)) aviso.textContent = 'Subiendo página ' + n + ' de ' + archivos.length + '…';
+        try {
+          await pedir(ruta, opciones).catch(function () { return pedir(ruta, opciones); });
+        } catch {
+          fallos.push(n);
+        }
+        if (esProyectoEditando(id)) progreso.value = n;
+      }
+      if (esProyectoEditando(id)) {
+        await cargarPropuestaAdmin(id, true);
+        if (esProyectoEditando(id) && epCargada) {
+          aviso.textContent = fallos.length
+            ? 'No se pudieron subir las páginas ' + fallos.join(', ') + '.'
+            : 'Páginas subidas: ' + archivos.length + '.';
+        }
+      }
+    } finally {
+      epOcupada = false;
+      actualizarCamposPropuesta();
+    }
   }
 
   function cuerpoProyectoFormulario() {
@@ -2427,7 +2646,7 @@ const HTML_ADMIN = `<!DOCTYPE html>
   function eliminarProyecto() {
     if (!avProyectoEditando) return;
     if (!window.confirm('¿Eliminar el proyecto de ' + avProyectoEditando.cliente +
-        '? Se borran también sus avances y fotos. No se puede deshacer.')) return;
+        '? Se borran también sus avances, fotos y propuesta. No se puede deshacer.')) return;
     pedir('/api/avances/proyectos/' + avProyectoEditando.id, {
       method: 'DELETE',
       headers: {
@@ -2875,6 +3094,18 @@ const HTML_ADMIN = `<!DOCTYPE html>
     else avisarAvance('Primero agrega o elige un proyecto.', true);
   });
   porId('av-form-proyecto').addEventListener('submit', crearProyectoFormulario);
+  porId('ep-guardar').addEventListener('click', function () { guardarOBorrarPropuesta(false); });
+  porId('ep-borrar').addEventListener('click', function () { guardarOBorrarPropuesta(true); });
+  porId('ep-archivos').addEventListener('change', function () {
+    var campo = porId('ep-archivos');
+    subirPaginasPropuesta(campo.files);
+    campo.value = '';
+  });
+  porId('ep-arrastrar').addEventListener('dragover', function (evento) { evento.preventDefault(); });
+  porId('ep-arrastrar').addEventListener('drop', function (evento) {
+    evento.preventDefault();
+    subirPaginasPropuesta(evento.dataTransfer.files);
+  });
   porId('ed-guardar').addEventListener('click', guardarProyecto);
   porId('ed-cerrar').addEventListener('click', function () { cerrarDialogo('proyecto-dialog'); });
   porId('ed-regenerar').addEventListener('click', regenerarProyecto);
@@ -3478,11 +3709,14 @@ async function crearProyecto(request, env, correo) {
 }
 
 async function actualizarProyecto(request, env, id, correo) {
-  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
-  if (!fila) return json(404, { ok: false, error: 'proyecto' });
   const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
   if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
 
+  return conProyectoActual(env, id, fila => aplicarEdicionProyecto(env, fila, cuerpo, correo));
+}
+
+async function aplicarEdicionProyecto(env, fila, cuerpo, correo) {
+  const id = Number(fila.id);
   const actuales = await abrirProyecto(env, fila);
   const revision = proyectoNormalizado(cuerpo.datos, actuales);
   if (!revision.ok) return json(400, { ok: false, error: revision.error });
@@ -3499,11 +3733,12 @@ async function actualizarProyecto(request, env, id, correo) {
   const { version, clave } = await claveActiva(env);
   const cifrado = await cifrar(clave, revision.datos, aadDe('proyectos', id));
   const cifradoToken = await cifrar(clave, { token }, aadDe('proyectos', id));
-  await env.DB.prepare(
+  const cambio = await env.DB.prepare(
     'UPDATE proyectos SET token_iv = ?, token_cifrado = ?, datos_iv = ?, datos_cifrado = ?, ' +
-    'activo = ?, key_version = ? WHERE id = ?'
+    'activo = ?, key_version = ? WHERE id = ? AND datos_cifrado = ?'
   ).bind(cifradoToken.iv, cifradoToken.ciphertext, cifrado.iv, cifrado.ciphertext,
-    activo, version, id).run();
+    activo, version, id, fila.datos_cifrado).run();
+  if (!cambio.meta.changes) return null;
 
   await auditar(env, correo, 'avance:proyecto:editar', 'P' + id);
   return json(200, {
@@ -3516,20 +3751,23 @@ async function actualizarProyecto(request, env, id, correo) {
 }
 
 async function regenerarProyecto(env, id, correo) {
-  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
-  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  return conProyectoActual(env, id, fila => aplicarRegeneracionProyecto(env, fila, correo));
+}
 
+async function aplicarRegeneracionProyecto(env, fila, correo) {
+  const id = Number(fila.id);
   const datos = await abrirProyecto(env, fila);
   const token = tokenNuevo();
   const tokenHmac = await hmacHex(env.HMAC_KEY, token);
   const { version, clave } = await claveActiva(env);
   const cifrado = await cifrar(clave, { token }, aadDe('proyectos', id));
   const cifradoDatos = await cifrar(clave, datos, aadDe('proyectos', id));
-  await env.DB.prepare(
+  const cambio = await env.DB.prepare(
     'UPDATE proyectos SET token_hmac = ?, token_iv = ?, token_cifrado = ?, datos_iv = ?, ' +
-    'datos_cifrado = ?, key_version = ? WHERE id = ?'
+    'datos_cifrado = ?, key_version = ? WHERE id = ? AND datos_cifrado = ?'
   ).bind(tokenHmac, cifrado.iv, cifrado.ciphertext, cifradoDatos.iv, cifradoDatos.ciphertext,
-    version, id).run();
+    version, id, fila.datos_cifrado).run();
+  if (!cambio.meta.changes) return null;
 
   await auditar(env, correo, 'avance:proyecto:regenerar', 'P' + id);
   return json(200, { ok: true, id, enlace: enlaceAvance(token) });
@@ -3663,14 +3901,16 @@ async function crearAvance(request, env, proyectoId, correo) {
     throw error;
   }
 
-  // El avance fija la etapa y el porcentaje del proyecto. Sus datos se
-  // re-cifran con la versión de llave de la fila (puede ser anterior a la activa).
-  const actualizado = { ...proyecto, etapa, porcentaje };
-  const { clave: claveProyecto } = await claveDeVersion(env, fila.key_version);
-  const cifradoProyecto = await cifrar(claveProyecto, actualizado, aadDe('proyectos', proyectoId));
-  await env.DB.prepare(
-    'UPDATE proyectos SET datos_iv = ?, datos_cifrado = ? WHERE id = ?'
-  ).bind(cifradoProyecto.iv, cifradoProyecto.ciphertext, proyectoId).run();
+  // Relee el proyecto si otra escritura cambió su JSON cifrado.
+  const resultado = await conProyectoActual(env, proyectoId, async actual => {
+    const datosActuales = await abrirProyecto(env, actual);
+    const { sentencia } = await prepararDatosProyecto(env, actual, { ...datosActuales, etapa, porcentaje });
+    return (await sentencia.run()).meta.changes ? true : null;
+  });
+  if (resultado !== true) {
+    await env.DB.prepare('DELETE FROM avances WHERE id = ?').bind(id).run();
+    return resultado;
+  }
 
   await auditar(env, correo, 'avance:nuevo', 'A' + id);
   const aviso = await avisarClienteAvance(env, proyecto, enlace,
@@ -3851,6 +4091,177 @@ async function borrarFotoAvance(request, env, avanceId, numero, correo) {
   return json(200, { ok: true, n: Number(numero) });
 }
 
+// Cualquier escritura del JSON parte de la versión que leyó. null indica que
+// otro cambio ganó la carrera y se debe releer antes de aplicar el siguiente.
+async function conProyectoActual(env, id, aplicar) {
+  for (let intento = 0; intento < 4; intento += 1) {
+    const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+    if (!fila) return json(404, { ok: false, error: 'proyecto' });
+    const resultado = await aplicar(fila);
+    if (resultado !== null) return resultado;
+  }
+  return json(409, { ok: false, error: 'conflicto' });
+}
+
+async function prepararDatosProyecto(env, fila, datos) {
+  const { clave } = await claveDeVersion(env, fila.key_version);
+  const cifrado = await cifrar(clave, datos, aadDe('proyectos', fila.id));
+  const sentencia = env.DB.prepare(
+    'UPDATE proyectos SET datos_iv = ?, datos_cifrado = ? WHERE id = ? AND datos_cifrado = ?'
+  ).bind(cifrado.iv, cifrado.ciphertext, fila.id, fila.datos_cifrado);
+  return { sentencia, ciphertext: cifrado.ciphertext };
+}
+
+async function paginasDePropuesta(env, id) {
+  const consulta = await env.DB.prepare(
+    'SELECT n FROM propuesta_paginas WHERE proyecto_id = ? ORDER BY n'
+  ).bind(id).all();
+  return consulta.results.map(fila => Number(fila.n));
+}
+
+async function detalleProyecto(env, id) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  const numeros = await paginasDePropuesta(env, id);
+  const datos = await abrirProyecto(env, fila);
+  const token = await tokenDeProyecto(env, fila);
+  const ultimo = await env.DB.prepare(
+    'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
+    'ORDER BY fecha DESC, id DESC LIMIT 1'
+  ).bind(id).first();
+  const proyecto = proyectoParaPanel(fila, datos, token, ultimo?.fecha);
+  proyecto.propuesta = resumenPropuesta(datos, numeros.length);
+  return json(200, { ok: true, proyecto, numeros });
+}
+
+function mutacionPropuestaPermitida(request, url) {
+  const origen = request.headers.get('Origin');
+  return mutacionCrudaPermitida(request) && (origen === null || origen === url.origin);
+}
+
+async function auditarPropuesta(env, correo, accion, id) {
+  const actor = await hmacHex(env.HMAC_KEY, 'audit:' + correo);
+  await auditar(env, actor, 'avance:propuesta:' + accion, 'P' + id);
+}
+
+async function cambiarPropuesta(request, env, id, correo, borrar) {
+  let propuesta;
+  if (!borrar) {
+    const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO);
+    if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+    const limites = { titulo: 80, subtitulo: 120, fecha: 30 };
+    propuesta = {};
+    for (const [campo, limite] of Object.entries(limites)) {
+      const valor = cuerpo.datos[campo] ?? '';
+      if (typeof valor !== 'string' || valor.trim().length > limite) {
+        return json(400, { ok: false, error: campo });
+      }
+      propuesta[campo] = valor.trim();
+    }
+  }
+
+  return conProyectoActual(env, id, async fila => {
+    const datos = await abrirProyecto(env, fila);
+    if (borrar) delete datos.propuesta;
+    else datos.propuesta = propuesta;
+    const { sentencia, ciphertext } = await prepararDatosProyecto(env, fila, datos);
+    let resultado;
+    if (borrar) {
+      // Si el UPDATE perdió la carrera, el DELETE tampoco debe ejecutarse.
+      [resultado] = await env.DB.batch([sentencia, env.DB.prepare(
+        'DELETE FROM propuesta_paginas WHERE proyecto_id = ? ' +
+        'AND EXISTS (SELECT 1 FROM proyectos WHERE id = ? AND datos_cifrado = ?)'
+      ).bind(id, id, ciphertext)]);
+    } else {
+      await paginasDePropuesta(env, id);
+      resultado = await sentencia.run();
+    }
+    if (!resultado.meta.changes) return null;
+    await auditarPropuesta(env, correo, borrar ? 'borrar' : 'datos', id);
+    return json(200, { ok: true });
+  });
+}
+
+function tipoPaginaPropuesta(bytes) {
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
+  if (bytes.length >= 16 &&
+      String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' &&
+      String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP' &&
+      ['VP8 ', 'VP8L', 'VP8X'].includes(String.fromCharCode(...bytes.subarray(12, 16)))) {
+    return 'image/webp';
+  }
+  return null;
+}
+
+async function subirPaginaPropuesta(request, env, id, n, correo) {
+  const declarado = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (declarado !== 'image/webp' && declarado !== 'image/jpeg') {
+    return json(415, { ok: false, error: 'contenido' });
+  }
+  if (Number(request.headers.get('Content-Length')) > PROPUESTA_PAGINA_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  const bytes = new Uint8Array(PROPUESTA_PAGINA_MAX);
+  const lector = request.body?.getReader();
+  let largo = 0;
+  try {
+    if (lector) {
+      for (;;) {
+        const bloque = await lector.read();
+        if (bloque.done) break;
+        if (largo + bloque.value.byteLength > PROPUESTA_PAGINA_MAX) {
+          await lector.cancel();
+          return json(413, { ok: false, error: 'tamano' });
+        }
+        bytes.set(bloque.value, largo);
+        largo += bloque.value.byteLength;
+      }
+    }
+  } catch {
+    return json(400, { ok: false, error: 'cuerpo' });
+  } finally {
+    lector?.releaseLock();
+  }
+  if (!largo) return json(413, { ok: false, error: 'tamano' });
+  const cuerpo = bytes.subarray(0, largo);
+  if (tipoPaginaPropuesta(cuerpo) !== declarado) return json(415, { ok: false, error: 'imagen' });
+
+  // El AAD necesita el id antes de guardar. Se inserta la fila completa en una
+  // sentencia que también verifica existencia y cuota, sin reservar filas vacías.
+  const azar = crypto.getRandomValues(new Uint32Array(2));
+  const paginaId = 1 + (azar[0] & 0xfffff) * 0x100000000 + azar[1];
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrarBytes(clave, cuerpo, aadDe('propuesta_paginas', paginaId));
+  const tope = entero(env.AVANCE_FOTOS_MAX_MB, AVANCE_FOTOS_MAX_MB_OMISION) * 1024 * 1024;
+  const cambio = await env.DB.prepare(
+    'INSERT INTO propuesta_paginas (id, proyecto_id, n, created_at, bytes, key_version, iv, datos, tipo) ' +
+    'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM proyectos WHERE id = ?) ' +
+    'AND (SELECT COALESCE(SUM(bytes),0) FROM propuesta_paginas WHERE proyecto_id != ? OR n != ?) + ? <= ? ' +
+    'ON CONFLICT (proyecto_id, n) DO UPDATE SET id = excluded.id, created_at = excluded.created_at, ' +
+    'bytes = excluded.bytes, key_version = excluded.key_version, iv = excluded.iv, ' +
+    'datos = excluded.datos, tipo = excluded.tipo'
+  ).bind(paginaId, id, n, ahoraISO(), largo, version, cifrado.iv, cifrado.datos, declarado,
+    id, id, n, largo, tope).run();
+  if (!cambio.meta.changes) {
+    const proyecto = await env.DB.prepare('SELECT id FROM proyectos WHERE id = ?').bind(id).first();
+    if (!proyecto) return json(404, { ok: false, error: 'proyecto' });
+    return json(507, { ok: false, error: 'espacio' });
+  }
+  await auditarPropuesta(env, correo, 'pagina:' + n, id);
+  return json(200, { ok: true, n, bytes: largo });
+}
+
+async function verPaginaPropuestaAdmin(env, id, n) {
+  const fila = await env.DB.prepare(
+    'SELECT * FROM propuesta_paginas WHERE proyecto_id = ? AND n = ?'
+  ).bind(id, n).first();
+  if (!fila) return json(404, { ok: false, error: 'pagina' });
+  const bytes = await abrirPaginaPropuesta(env, fila);
+  return new Response(bytes, {
+    headers: { ...SEGURIDAD, 'Content-Type': fila.tipo, 'Content-Disposition': 'inline' }
+  });
+}
+
 /** Despacha /api/avances/*; si falta la migración responde 503 sin romper el resto. */
 async function manejarAvances(request, env, correo, url, metodo) {
   const ruta = url.pathname.length > 1 && url.pathname.endsWith('/')
@@ -3880,6 +4291,7 @@ async function manejarAvances(request, env, correo, url, metodo) {
 
     if (partes.length === 4 && partes[2] === 'proyectos' && idValido(partes[3])) {
       const id = Number(partes[3]);
+      if (metodo === 'GET') return await detalleProyecto(env, id);
       if (metodo === 'PATCH') {
         if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
         return await actualizarProyecto(request, env, id, correo);
@@ -3888,11 +4300,20 @@ async function manejarAvances(request, env, correo, url, metodo) {
         if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
         return await borrarProyecto(env, id, correo);
       }
-      return json(405, { ok: false, error: 'metodo' }, { Allow: 'PATCH, DELETE' });
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, PATCH, DELETE' });
     }
 
     if (partes.length === 5 && partes[2] === 'proyectos' && idValido(partes[3])) {
       const id = Number(partes[3]);
+      if (partes[4] === 'propuesta' || partes[4] === 'propuesta-datos') {
+        const borrar = partes[4] === 'propuesta';
+        const permitido = borrar ? 'DELETE' : 'PUT';
+        if (metodo !== permitido) return json(405, { ok: false, error: 'metodo' }, { Allow: permitido });
+        if (!mutacionPropuestaPermitida(request, url) || (!borrar && !tipoJSON(request))) {
+          return json(403, { ok: false, error: 'origen' });
+        }
+        return await cambiarPropuesta(request, env, id, correo, borrar);
+      }
       if (partes[4] === 'regenerar') {
         if (metodo !== 'POST') {
           return json(405, { ok: false, error: 'metodo' }, { Allow: 'POST' });
@@ -3908,6 +4329,19 @@ async function manejarAvances(request, env, correo, url, metodo) {
         if (metodo === 'GET') return await listarAvances(env, id);
         return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, POST' });
       }
+    }
+
+    if (partes.length === 6 && partes[2] === 'proyectos' &&
+        idValido(partes[3]) && partes[4] === 'propuesta') {
+      const id = Number(partes[3]);
+      const n = numeroPaginaPropuesta(partes[5]);
+      if (n === null) return json(400, { ok: false, error: 'n' });
+      if (metodo === 'GET') return await verPaginaPropuestaAdmin(env, id, n);
+      if (metodo !== 'PUT') return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, PUT' });
+      if (!mutacionPropuestaPermitida(request, url)) {
+        return json(403, { ok: false, error: 'origen' });
+      }
+      return await subirPaginaPropuesta(request, env, id, n, correo);
     }
 
     if (partes.length === 4 && idValido(partes[2]) && partes[3] === 'fotos') {
@@ -3940,7 +4374,7 @@ async function manejarAvances(request, env, correo, url, metodo) {
 
     return json(404, { ok: false, error: 'ruta' });
   } catch (error) {
-    if (esSinTablaAvance(error)) return json(503, { ok: false, error: 'migracion' });
+    if (esSinTablaAvance(error) || esSinTablaPropuesta(error)) return json(503, { ok: false, error: 'migracion' });
     throw error;
   }
 }

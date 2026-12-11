@@ -189,16 +189,17 @@ class Sentencia {
   }
 
   _actualizar(filas, tabla) {
-    const patron = new RegExp('^UPDATE ' + tabla + ' SET (.+) WHERE ID = \\?$');
+    const patron = new RegExp('^UPDATE ' + tabla + ' SET (.+) WHERE ID = \\?( AND DATOS_CIFRADO = \\?)?$');
     const coincidencia = this.normalizada.match(patron);
     if (!coincidencia) {
       throw new Error('d1falso: UPDATE ' + tabla + ' no reconocido: ' + this.normalizada);
     }
     const asignaciones = coincidencia[1].split(',').map(parte => parte.trim());
-    const id = this.args[this.args.length - 1];
+    const id = this.args[asignaciones.length];
     let cambios = 0;
     for (const fila of filas) {
       if (Number(fila.id) !== Number(id)) continue;
+      if (coincidencia[2] && fila.datos_cifrado !== this.args[asignaciones.length + 1]) continue;
       asignaciones.forEach((asignacion, indice) => {
         const columna = asignacion.split('=')[0].trim().toLowerCase();
         fila[columna] = this.args[indice];
@@ -233,7 +234,7 @@ class Sentencia {
       this.db.proyectos.push(fila);
       return { success: true, meta: { changes: 1, last_row_id: fila.id } };
     }
-    if (/^UPDATE PROYECTOS SET .+ WHERE ID = \?$/.test(sql)) {
+    if (/^UPDATE PROYECTOS SET .+ WHERE ID = \?( AND DATOS_CIFRADO = \?)?$/.test(sql)) {
       return this._actualizar(this.db.proyectos, 'PROYECTOS');
     }
     if (sql === 'SELECT * FROM PROYECTOS WHERE TOKEN_HMAC = ?') {
@@ -257,6 +258,7 @@ class Sentencia {
     if (sql === 'DELETE FROM PROYECTOS WHERE ID = ?') {
       const antes = this.db.proyectos.length;
       this.db.proyectos = this.db.proyectos.filter(fila => Number(fila.id) !== Number(args[0]));
+      this.db.propuestaPaginas = this.db.propuestaPaginas.filter(fila => fila.proyecto_id !== args[0]);
       return { success: true, meta: { changes: antes - this.db.proyectos.length } };
     }
     throw new Error('d1falso: sentencia de proyectos no reconocida: ' + sql);
@@ -448,8 +450,58 @@ class Sentencia {
     throw new Error('d1falso: sentencia de avance_fotos no reconocida: ' + sql);
   }
 
+  _propuestaPaginas() {
+    if (this.db.sinPropuesta) {
+      throw new Error('D1_ERROR: no such table: propuesta_paginas: SQLITE_ERROR');
+    }
+    const sql = this.normalizada;
+    const args = this.args;
+    const filas = this.db.propuestaPaginas;
+    const proyecto = id => filas.filter(fila => fila.proyecto_id === id).sort((a, b) => a.n - b.n);
+    const copia = fila => ({
+      ...fila,
+      datos: this.db.blobComoArreglo ? Array.from(new Uint8Array(fila.datos)) : fila.datos
+    });
+    if (sql.startsWith('INSERT INTO PROPUESTA_PAGINAS ')) {
+      const [id, proyecto_id, n, created_at, bytes, key_version, iv, datos, tipo,
+        idExistente, idCuota, nCuota, nuevosBytes, tope] = args;
+      const total = filas.filter(fila => fila.proyecto_id !== idCuota || fila.n !== nCuota)
+        .reduce((suma, fila) => suma + fila.bytes, 0);
+      if (!this.db.proyectos.some(fila => fila.id === idExistente) || total + nuevosBytes > tope) {
+        return { success: true, meta: { changes: 0 } };
+      }
+      const nueva = { id, proyecto_id, n, created_at, bytes, key_version, iv, datos, tipo };
+      const indice = filas.findIndex(fila => fila.proyecto_id === proyecto_id && fila.n === n);
+      if (filas.some(fila => fila.id === id)) throw new Error('d1falso: id duplicado');
+      if (indice < 0) filas.push(nueva);
+      else filas[indice] = nueva;
+      return { success: true, meta: { changes: 1 } };
+    }
+    if (sql === 'SELECT COUNT(*) AS TOTAL FROM PROPUESTA_PAGINAS WHERE PROYECTO_ID = ?') {
+      return [{ total: proyecto(args[0]).length }];
+    }
+    if (sql === 'SELECT N FROM PROPUESTA_PAGINAS WHERE PROYECTO_ID = ? ORDER BY N') {
+      return proyecto(args[0]).map(fila => ({ n: fila.n }));
+    }
+    if (sql === 'SELECT * FROM PROPUESTA_PAGINAS WHERE PROYECTO_ID = ? ORDER BY N LIMIT 1 OFFSET ?') {
+      return proyecto(args[0]).slice(args[1], args[1] + 1).map(copia);
+    }
+    if (sql === 'SELECT * FROM PROPUESTA_PAGINAS WHERE PROYECTO_ID = ? AND N = ?') {
+      return proyecto(args[0]).filter(fila => fila.n === args[1]).map(copia);
+    }
+    if (sql.startsWith('DELETE FROM PROPUESTA_PAGINAS WHERE PROYECTO_ID = ? AND EXISTS')) {
+      const [id, idProyecto, cifrado] = args;
+      if (this.db.proyectos.some(fila => fila.id === idProyecto && fila.datos_cifrado === cifrado)) {
+        this.db.propuestaPaginas = filas.filter(fila => fila.proyecto_id !== id);
+      }
+      return { success: true, meta: { changes: filas.length - this.db.propuestaPaginas.length } };
+    }
+    throw new Error('d1falso: sentencia de propuesta_paginas no reconocida: ' + sql);
+  }
+
   async run() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) return this._propuestaPaginas();
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos();
     if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos();
     if (/\bAVANCES\b/.test(this.normalizada)) return this._avances();
@@ -476,6 +528,7 @@ class Sentencia {
 
   async first(columna) {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) return this._propuestaPaginas()[0] || null;
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos()[0] || null;
     if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos()[0] || null;
     if (/\bAVANCES\b/.test(this.normalizada)) return this._avances()[0] || null;
@@ -508,6 +561,9 @@ class Sentencia {
 
   async all() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) {
+      return { success: true, results: this._propuestaPaginas() };
+    }
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) {
       return { success: true, results: this._avanceFotos() };
     }
@@ -542,6 +598,7 @@ export class D1Falso {
     this.proyectos = [];
     this.avances = [];
     this.avanceFotos = [];
+    this.propuestaPaginas = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;
@@ -555,6 +612,23 @@ export class D1Falso {
     return new Sentencia(this, sql);
   }
 
+  async batch(sentencias) {
+    const proyectos = this.proyectos.map(fila => ({ ...fila }));
+    const paginas = this.propuestaPaginas.slice();
+    try {
+      // run aplica cada mutación antes de devolver su promesa.
+      const pendientes = sentencias.map(sentencia => sentencia.run());
+      const respuestas = await Promise.allSettled(pendientes);
+      const fallo = respuestas.find(respuesta => respuesta.status === 'rejected');
+      if (fallo) throw fallo.reason;
+      return respuestas.map(respuesta => respuesta.value);
+    } catch (error) {
+      this.proyectos = proyectos;
+      this.propuestaPaginas = paginas;
+      throw error;
+    }
+  }
+
   reiniciar() {
     this.filas = [];
     this.adjuntos = [];
@@ -562,6 +636,7 @@ export class D1Falso {
     this.proyectos = [];
     this.avances = [];
     this.avanceFotos = [];
+    this.propuestaPaginas = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;

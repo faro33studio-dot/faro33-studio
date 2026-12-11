@@ -375,6 +375,13 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   .novedad-fotos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
   .novedad-fotos figure { margin: 0; width: 88px; }
   .novedad-fotos img { display: block; width: 88px; height: 66px; object-fit: cover; border: 1px solid var(--linea); }
+  #ed-propuesta { margin-top: 1.2rem; border-top: 1px solid var(--linea); padding-top: 1rem; }
+  #ed-propuesta .form-grid { margin: .6rem 0; }
+  #ep-campos { border: 0; padding: 0; margin: 0; min-width: 0; }
+  #ep-progreso { width: 100%; margin-top: .6rem; }
+  #ep-miniaturas { margin-top: .75rem; }
+  #ep-miniaturas img { object-fit: contain; }
+  #ep-miniaturas figcaption { text-align: center; font-size: .8rem; }
   .novedad-fotos button { min-height: 44px; width: 88px; font-size: .72rem; padding: .2rem; }
   .aviso-migracion { background: #fbe9c8; color: #5a3a00; border-left: 3px solid #b07a12; padding: .7rem; font-weight: 700; }
   @media (min-width: 980px) {
@@ -672,6 +679,28 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     <button type="button" id="ed-eliminar" class="peligro">Eliminar proyecto</button>
   </div>
   <p id="ed-aviso" role="status"></p>
+  <section id="ed-propuesta" aria-labelledby="ep-rotulo">
+    <h3 id="ep-rotulo">Propuesta</h3>
+    <fieldset id="ep-campos" disabled>
+      <div class="form-grid">
+        <label>Título <input id="ep-titulo" type="text" maxlength="80"></label>
+        <label>Subtítulo <input id="ep-subtitulo" type="text" maxlength="120"></label>
+        <label>Fecha <input id="ep-fecha" type="text" maxlength="30"></label>
+      </div>
+      <p class="ayuda">Convierte tu PDF a páginas con <code>herramientas/avance/pdf_a_paginas.sh</code> y arrastra las imágenes</p>
+      <p class="ayuda">Hasta 40 páginas, 600 KB por página. Las imágenes sustituyen las páginas del mismo número. Si sobran páginas de una versión anterior, borra la propuesta antes de subir la nueva.</p>
+      <div class="acciones">
+        <button type="button" id="ep-guardar" class="secundario">Guardar datos</button>
+        <label class="boton-foto" id="ep-arrastrar">Subir páginas
+          <input id="ep-archivos" type="file" multiple accept="image/webp,image/jpeg">
+        </label>
+        <button type="button" id="ep-borrar" class="peligro">Borrar propuesta</button>
+      </div>
+    </fieldset>
+    <progress id="ep-progreso" aria-label="Carga de páginas" hidden></progress>
+    <p id="ep-aviso" class="ayuda" role="status"></p>
+    <div id="ep-miniaturas" class="novedad-fotos"></div>
+  </section>
 </dialog>
 
 <dialog id="avance-dialog" aria-labelledby="avance-dialog-titulo">
@@ -1121,6 +1150,9 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   var avAvanceEditando = null;
   var avFotos = [];
   var avCargada = false;
+  var epLectura = 0;
+  var epCargada = false;
+  var epOcupada = false;
 
   function irA(pestana) {
     var esAvances = pestana === 'avances';
@@ -1449,6 +1481,161 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     porId('ed-activo').checked = !!proyecto.activo;
     porId('ed-aviso').textContent = '';
     abrirDialogo('proyecto-dialog');
+    cargarPropuestaAdmin(proyecto.id);
+  }
+
+  function rutaPropuestaAdmin(id) {
+    return '/api/avances/proyectos/' + id;
+  }
+
+  function actualizarCamposPropuesta() {
+    porId('ep-campos').disabled = epOcupada || !epCargada;
+  }
+
+  function esProyectoEditando(id) {
+    return avProyectoEditando && avProyectoEditando.id === id;
+  }
+
+  async function cargarPropuestaAdmin(id, conservarCampos) {
+    var lectura = ++epLectura;
+    var aviso = porId('ep-aviso');
+    var caja = porId('ep-miniaturas');
+    epCargada = false;
+    actualizarCamposPropuesta();
+    limpiar(caja);
+    if (!conservarCampos) {
+      aviso.textContent = 'Cargando propuesta…';
+      porId('ep-progreso').hidden = true;
+      ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) { porId('ep-' + campo).value = ''; });
+    }
+    try {
+      var datos = await pedir(rutaPropuestaAdmin(id), { cache: 'no-store' });
+      if (lectura !== epLectura || !esProyectoEditando(id)) return;
+      if (!conservarCampos) {
+        ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) {
+          porId('ep-' + campo).value = datos.proyecto.propuesta[campo];
+        });
+        aviso.textContent = '';
+      }
+      datos.numeros.forEach(function (n) {
+        var figura = crear('figure');
+        var imagen = crear('img');
+        imagen.alt = 'Página ' + n;
+        imagen.loading = 'lazy';
+        imagen.src = rutaPropuestaAdmin(id) + '/propuesta/' + n;
+        figura.appendChild(imagen);
+        figura.appendChild(crear('figcaption', '', 'Página ' + n));
+        caja.appendChild(figura);
+      });
+      epCargada = true;
+    } catch (error) {
+      if (lectura === epLectura && esProyectoEditando(id)) {
+        aviso.textContent = error.message === 'migracion'
+          ? 'Falta aplicar la migración de propuesta en D1.'
+          : 'No se pudo cargar la propuesta. Vuelve a abrir el proyecto.';
+      }
+    } finally {
+      if (lectura === epLectura) actualizarCamposPropuesta();
+    }
+  }
+
+  function encabezadosPropuesta(tipo) {
+    return { 'Content-Type': tipo, 'X-F33-Admin': '1', Accept: 'application/json' };
+  }
+
+  async function guardarOBorrarPropuesta(borrar) {
+    if (!avProyectoEditando || epOcupada || !epCargada) return;
+    if (borrar && !window.confirm('¿Borrar la propuesta y todas sus páginas?')) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('ep-aviso');
+    var ruta = rutaPropuestaAdmin(id) + (borrar ? '/propuesta' : '/propuesta-datos');
+    var datos = {};
+    ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) {
+      datos[campo] = porId('ep-' + campo).value;
+    });
+    epOcupada = true;
+    actualizarCamposPropuesta();
+    aviso.textContent = borrar ? 'Borrando propuesta…' : 'Guardando datos…';
+    try {
+      await pedir(ruta, {
+        method: borrar ? 'DELETE' : 'PUT',
+        headers: encabezadosPropuesta('application/json'),
+        body: borrar ? undefined : JSON.stringify(datos)
+      });
+      if (esProyectoEditando(id)) {
+        if (borrar) await cargarPropuestaAdmin(id);
+        if (esProyectoEditando(id) && epCargada) {
+          aviso.textContent = borrar ? 'Propuesta borrada.' : 'Datos guardados.';
+        }
+      }
+    } catch (error) {
+      if (esProyectoEditando(id)) {
+        aviso.textContent = error.message === 'migracion'
+          ? 'Falta aplicar la migración de propuesta en D1.'
+          : 'No se pudo guardar el cambio de la propuesta.';
+      }
+    } finally {
+      epOcupada = false;
+      actualizarCamposPropuesta();
+    }
+  }
+
+  function tipoArchivoPropuesta(archivo) {
+    if (archivo.type) return archivo.type;
+    if (/\.webp$/i.test(archivo.name)) return 'image/webp';
+    if (/\.jpe?g$/i.test(archivo.name)) return 'image/jpeg';
+    return '';
+  }
+
+  async function subirPaginasPropuesta(lista) {
+    if (!avProyectoEditando || epOcupada || !epCargada || !lista.length) return;
+    var archivos = Array.from(lista).sort(function (a, b) {
+      return a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' });
+    });
+    var aviso = porId('ep-aviso');
+    if (archivos.length > 40 || archivos.some(function (archivo) {
+      return archivo.size < 1 || archivo.size > 600 * 1024 ||
+        !['image/webp', 'image/jpeg'].includes(tipoArchivoPropuesta(archivo));
+    })) {
+      aviso.textContent = 'Elige hasta 40 imágenes WebP o JPEG de hasta 600 KB cada una.';
+      return;
+    }
+    var id = avProyectoEditando.id;
+    var progreso = porId('ep-progreso');
+    epOcupada = true;
+    actualizarCamposPropuesta();
+    progreso.max = archivos.length;
+    progreso.value = 0;
+    progreso.hidden = false;
+    var fallos = [];
+    try {
+      for (var i = 0; i < archivos.length; i += 1) {
+        var archivo = archivos[i];
+        var n = i + 1;
+        var ruta = rutaPropuestaAdmin(id) + '/propuesta/' + n;
+        var opciones = {
+          method: 'PUT', headers: encabezadosPropuesta(tipoArchivoPropuesta(archivo)), body: archivo
+        };
+        if (esProyectoEditando(id)) aviso.textContent = 'Subiendo página ' + n + ' de ' + archivos.length + '…';
+        try {
+          await pedir(ruta, opciones).catch(function () { return pedir(ruta, opciones); });
+        } catch {
+          fallos.push(n);
+        }
+        if (esProyectoEditando(id)) progreso.value = n;
+      }
+      if (esProyectoEditando(id)) {
+        await cargarPropuestaAdmin(id, true);
+        if (esProyectoEditando(id) && epCargada) {
+          aviso.textContent = fallos.length
+            ? 'No se pudieron subir las páginas ' + fallos.join(', ') + '.'
+            : 'Páginas subidas: ' + archivos.length + '.';
+        }
+      }
+    } finally {
+      epOcupada = false;
+      actualizarCamposPropuesta();
+    }
   }
 
   function cuerpoProyectoFormulario() {
@@ -1517,7 +1704,7 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   function eliminarProyecto() {
     if (!avProyectoEditando) return;
     if (!window.confirm('¿Eliminar el proyecto de ' + avProyectoEditando.cliente +
-        '? Se borran también sus avances y fotos. No se puede deshacer.')) return;
+        '? Se borran también sus avances, fotos y propuesta. No se puede deshacer.')) return;
     pedir('/api/avances/proyectos/' + avProyectoEditando.id, {
       method: 'DELETE',
       headers: {
@@ -1965,6 +2152,18 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     else avisarAvance('Primero agrega o elige un proyecto.', true);
   });
   porId('av-form-proyecto').addEventListener('submit', crearProyectoFormulario);
+  porId('ep-guardar').addEventListener('click', function () { guardarOBorrarPropuesta(false); });
+  porId('ep-borrar').addEventListener('click', function () { guardarOBorrarPropuesta(true); });
+  porId('ep-archivos').addEventListener('change', function () {
+    var campo = porId('ep-archivos');
+    subirPaginasPropuesta(campo.files);
+    campo.value = '';
+  });
+  porId('ep-arrastrar').addEventListener('dragover', function (evento) { evento.preventDefault(); });
+  porId('ep-arrastrar').addEventListener('drop', function (evento) {
+    evento.preventDefault();
+    subirPaginasPropuesta(evento.dataTransfer.files);
+  });
   porId('ed-guardar').addEventListener('click', guardarProyecto);
   porId('ed-cerrar').addEventListener('click', function () { cerrarDialogo('proyecto-dialog'); });
   porId('ed-regenerar').addEventListener('click', regenerarProyecto);

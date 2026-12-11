@@ -13,6 +13,10 @@
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   var token = '';
   var urlsFotos = [];
+  var bienvenidaVista = false;
+  var propuesta = null;
+  var portada = null;
+  var lectura = null;
 
   function porId(id) {
     return document.getElementById(id);
@@ -30,7 +34,7 @@
   }
 
   function mostrar(estado) {
-    var estados = ['cargando', 'invalido', 'error-red', 'contenido'];
+    var estados = ['cargando', 'invalido', 'error-red', 's-home', 'contenido'];
     estados.forEach(function (nombre) {
       porId(nombre).hidden = nombre !== estado;
     });
@@ -201,6 +205,194 @@
     });
   }
 
+  function mostrarProyecto(cliente) {
+    try {
+      bienvenidaVista = bienvenidaVista || sessionStorage.getItem('f33-avance-bienvenida') === '1';
+    } catch {
+      // El acceso sigue funcionando con el almacenamiento deshabilitado.
+    }
+    if (bienvenidaVista) {
+      mostrar('contenido');
+      return;
+    }
+
+    var titulo = porId('h-nombre');
+    var nombre = cliente.trim().split(/\s+/)[0];
+    titulo.textContent = nombre ? 'Bienvenido, ' : 'Bienvenido';
+    if (nombre) titulo.appendChild(crear('em', '', nombre));
+    var estrellas = porId('estrellas');
+    if (!estrellas.firstChild) {
+      for (var i = 0; i < 38; i += 1) {
+        var estrella = crear('i');
+        estrella.style.left = Math.random() * 100 + '%';
+        estrella.style.top = Math.random() * 62 + '%';
+        estrella.style.animationDelay = -Math.random() * 3.4 + 's';
+        estrellas.appendChild(estrella);
+      }
+    }
+    bienvenidaVista = true;
+    try {
+      sessionStorage.setItem('f33-avance-bienvenida', '1');
+    } catch { /* Se conserva en memoria hasta que se recargue la página. */ }
+    mostrar('s-home');
+  }
+
+  async function pedirPagina(n, signal) {
+    var respuesta = await fetch(API + '/avance/propuesta?n=' + n, {
+      headers: { 'X-F33-Avance': token },
+      cache: 'no-store',
+      signal: signal
+    });
+    if (!respuesta.ok) throw new Error('pagina');
+    return respuesta.blob();
+  }
+
+  function marcaDeAgua(ctx, ancho, alto, texto) {
+    ctx.save();
+    ctx.globalAlpha = .18;
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#0E2547';
+    ctx.lineWidth = Math.max(1, ancho / 600);
+    ctx.font = '600 ' + Math.max(8, Math.round(ancho / 42)) + 'px sans-serif';
+    ctx.translate(ancho / 2, alto / 2);
+    ctx.rotate(-Math.PI / 9);
+    ctx.textAlign = 'center';
+    var diagonal = Math.hypot(ancho, alto);
+    var pasoX = Math.max(ancho / 2.2, ctx.measureText(texto).width * 1.12);
+    var pasoY = Math.max(12, alto / 5);
+    for (var y = -Math.ceil(diagonal / pasoY) * pasoY; y <= diagonal; y += pasoY) {
+      for (var x = -Math.ceil(diagonal / pasoX) * pasoX; x <= diagonal; x += pasoX) {
+        ctx.strokeText(texto, x, y);
+        ctx.fillText(texto, x, y);
+      }
+    }
+    ctx.restore();
+  }
+
+  async function dibujarPagina(blob, canvas, texto, vigente) {
+    var url = URL.createObjectURL(blob);
+    try {
+      var imagen = new Image();
+      imagen.src = url;
+      await imagen.decode();
+      if (!vigente()) return;
+      var escala = Math.min(1, 2600 / Math.max(imagen.naturalWidth, imagen.naturalHeight));
+      canvas.width = Math.max(1, Math.round(imagen.naturalWidth * escala));
+      canvas.height = Math.max(1, Math.round(imagen.naturalHeight * escala));
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(imagen, 0, 0, canvas.width, canvas.height);
+      marcaDeAgua(ctx, canvas.width, canvas.height, texto);
+      canvas.hidden = false;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function vaciarCanvas(canvas) {
+    canvas.width = 0;
+    canvas.height = 0;
+    canvas.hidden = true;
+  }
+
+  function pintarPropuesta(datos) {
+    var actual = datos.propuesta;
+    propuesta = actual && Number.isInteger(actual.paginas) && actual.paginas > 0 && actual.paginas <= 40
+      ? { ...actual, marca: datos.cliente + ' · ' + new Date().toLocaleDateString('es-MX') }
+      : null;
+    porId('bloque-propuesta').hidden = !propuesta;
+    var canvas = porId('portada-propuesta');
+    vaciarCanvas(canvas);
+    portada = null;
+    if (!propuesta) return;
+    porId('propuesta-titulo').textContent = propuesta.titulo || 'Propuesta de diseño';
+    porId('propuesta-fecha').textContent = propuesta.fecha;
+    porId('propuesta-sub').textContent = [
+      propuesta.subtitulo, propuesta.paginas + (propuesta.paginas === 1 ? ' página' : ' páginas')
+    ].filter(Boolean).join(' · ');
+
+    var vigente = propuesta;
+    portada = pedirPagina(1);
+    portada.then(function (blob) {
+      return dibujarPagina(blob, canvas, vigente.marca, function () { return propuesta === vigente; });
+    }).catch(function () {
+      if (propuesta === vigente) portada = null;
+    });
+  }
+
+  function paginaDeLectura(sesion, n) {
+    if (n === 1 && portada) return portada;
+    if (!sesion.paginas.has(n)) {
+      sesion.paginas.set(n, pedirPagina(n, sesion.control.signal).catch(function (error) {
+        sesion.paginas.delete(n);
+        throw error;
+      }));
+    }
+    return sesion.paginas.get(n);
+  }
+
+  async function navegarPropuesta(n) {
+    var sesion = lectura;
+    if (!sesion || n < 1 || n > propuesta.paginas) return;
+    sesion.n = n;
+    var turno = ++sesion.turno;
+    function vigente() { return lectura === sesion && sesion.turno === turno; }
+    var canvas = porId('lienzo');
+    var estado = porId('v-estado');
+    vaciarCanvas(canvas);
+    porId('v-pos').textContent = n + ' / ' + propuesta.paginas;
+    porId('v-prev').disabled = n <= 1;
+    porId('v-next').disabled = n >= propuesta.paginas;
+    porId('v-giro').hidden = n !== 1;
+    estado.textContent = 'Cargando página…';
+
+    try {
+      var blob = await paginaDeLectura(sesion, n);
+      if (!vigente()) return;
+      await dibujarPagina(blob, canvas, propuesta.marca, vigente);
+      if (!vigente()) return;
+      estado.textContent = '';
+      sesion.paginas.forEach(function (_pagina, indice) {
+        if (indice !== n && indice !== n + 1) sesion.paginas.delete(indice);
+      });
+      if (n < propuesta.paginas) paginaDeLectura(sesion, n + 1).catch(function () {});
+    } catch {
+      if (vigente()) {
+        var reintentar = crear('button', 'boton', 'Reintentar');
+        reintentar.type = 'button';
+        reintentar.addEventListener('click', function () { navegarPropuesta(n); });
+        estado.textContent = 'No pudimos cargar la página. ';
+        estado.appendChild(reintentar);
+      }
+    }
+  }
+
+  function actualizarVelo() {
+    porId('velo').hidden = !lectura || (!document.hidden && document.hasFocus());
+  }
+
+  function abrirPropuesta() {
+    var visor = porId('visor-propuesta');
+    if (!propuesta || visor.open) return;
+    lectura = { n: 1, turno: 0, paginas: new Map(), control: new AbortController() };
+    visor.showModal();
+    actualizarVelo();
+    navegarPropuesta(1);
+  }
+
+  function limpiarLectura() {
+    if (lectura) lectura.control.abort();
+    lectura = null;
+    vaciarCanvas(porId('lienzo'));
+    porId('v-estado').textContent = '';
+    porId('velo').hidden = true;
+  }
+
+  function cerrarPropuesta() {
+    limpiarLectura();
+    var visor = porId('visor-propuesta');
+    if (visor.open) visor.close();
+  }
+
   function pintar(datos) {
     porId('saludo').textContent = 'Hola, ' + (datos.cliente || '');
     porId('titulo').textContent = datos.titulo || '';
@@ -224,6 +416,7 @@
     porId('porcentaje-caja').setAttribute('aria-label', 'Avance del proyecto');
 
     pintarRegla(datos);
+    pintarPropuesta(datos);
 
     var proximo = datos.proximo || {};
     var hayProximo = (proximo.titulo || '').trim() !== '' ||
@@ -262,11 +455,52 @@
     }).then(function (datos) {
       if (!datos) return;
       pintar(datos);
-      mostrar('contenido');
+      mostrarProyecto(datos.cliente || '');
     }).catch(function () {
       mostrar('error-red');
     });
   }
+
+  porId('h-entrar').addEventListener('click', function () {
+    mostrar('contenido');
+    porId('titulo').focus();
+  });
+  document.querySelector('.salto').addEventListener('click', function (evento) {
+    evento.preventDefault();
+    if (!porId('contenido').hidden) porId('titulo').focus();
+    else if (!porId('s-home').hidden) porId('h-entrar').focus();
+  });
+  porId('abrir-propuesta').addEventListener('click', abrirPropuesta);
+  porId('v-cerrar').addEventListener('click', cerrarPropuesta);
+  porId('v-prev').addEventListener('click', function () { if (lectura) navegarPropuesta(lectura.n - 1); });
+  porId('v-next').addEventListener('click', function () { if (lectura) navegarPropuesta(lectura.n + 1); });
+  porId('visor-propuesta').addEventListener('cancel', function (evento) {
+    evento.preventDefault();
+    cerrarPropuesta();
+  });
+  porId('visor-propuesta').addEventListener('close', function () {
+    if (!porId('visor-propuesta').open) limpiarLectura();
+  });
+  ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(function (tipo) {
+    ['visor-propuesta', 'bloque-propuesta'].forEach(function (id) {
+      porId(id).addEventListener(tipo, function (evento) { evento.preventDefault(); });
+    });
+  });
+  document.addEventListener('keydown', function (evento) {
+    if (!lectura) return;
+    var tecla = evento.key.toLowerCase();
+    if ((evento.ctrlKey || evento.metaKey) && ['s', 'p', 'c', 'x', 'a'].includes(tecla)) {
+      evento.preventDefault();
+    } else if (tecla === 'arrowleft' || tecla === 'arrowright') {
+      evento.preventDefault();
+      navegarPropuesta(lectura.n + (tecla === 'arrowright' ? 1 : -1));
+    }
+  });
+  window.addEventListener('blur', function () { if (lectura) porId('velo').hidden = false; });
+  window.addEventListener('focus', actualizarVelo);
+  document.addEventListener('visibilitychange', actualizarVelo);
+  window.addEventListener('beforeprint', function () { if (lectura) porId('velo').hidden = false; });
+  window.addEventListener('afterprint', actualizarVelo);
 
   porId('reintentar').addEventListener('click', cargar);
   porId('cerrar-visor').addEventListener('click', cerrarVisor);
@@ -277,6 +511,7 @@
     if (evento.key === 'Escape') cerrarVisor();
   });
   window.addEventListener('pagehide', function () {
+    cerrarPropuesta();
     urlsFotos.forEach(function (url) { URL.revokeObjectURL(url); });
   });
 

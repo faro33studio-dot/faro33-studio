@@ -203,3 +203,35 @@ export function etapasPublicas(etapa, fechas) {
     return { nombre, estado, fecha };
   });
 }
+
+export const PROPUESTA_MAX_PAGINAS = 40;
+export const PROPUESTA_PAGINA_MAX = 600 * 1024;
+
+export function numeroPaginaPropuesta(valor) {
+  if (!/^[1-9][0-9]?$/.test(String(valor || ''))) return null;
+  const n = Number(valor);
+  return n <= PROPUESTA_MAX_PAGINAS ? n : null;
+}
+
+export function esSinTablaPropuesta(error) {
+  return /no such table:\s*(main\.)?propuesta_paginas\b/i.test(String(error && error.message));
+}
+
+export function resumenPropuesta(datos, paginas) {
+  const propuesta = datos.propuesta || {};
+  return {
+    titulo: limitarTexto(propuesta.titulo, 80),
+    subtitulo: limitarTexto(propuesta.subtitulo, 120),
+    fecha: limitarTexto(propuesta.fecha, 30),
+    paginas
+  };
+}
+
+export async function abrirPaginaPropuesta(entorno, fila) {
+  if (fila.tipo !== 'image/jpeg' && fila.tipo !== 'image/webp') {
+    throw new Error('tipo_propuesta');
+  }
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
+    aadDe('propuesta_paginas', fila.id));
+}

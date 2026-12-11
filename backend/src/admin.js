@@ -575,11 +575,14 @@ async function crearProyecto(request, env, correo) {
 }
 
 async function actualizarProyecto(request, env, id, correo) {
-  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
-  if (!fila) return json(404, { ok: false, error: 'proyecto' });
   const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
   if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
 
+  return conProyectoActual(env, id, fila => aplicarEdicionProyecto(env, fila, cuerpo, correo));
+}
+
+async function aplicarEdicionProyecto(env, fila, cuerpo, correo) {
+  const id = Number(fila.id);
   const actuales = await abrirProyecto(env, fila);
   const revision = proyectoNormalizado(cuerpo.datos, actuales);
   if (!revision.ok) return json(400, { ok: false, error: revision.error });
@@ -596,11 +599,12 @@ async function actualizarProyecto(request, env, id, correo) {
   const { version, clave } = await claveActiva(env);
   const cifrado = await cifrar(clave, revision.datos, aadDe('proyectos', id));
   const cifradoToken = await cifrar(clave, { token }, aadDe('proyectos', id));
-  await env.DB.prepare(
+  const cambio = await env.DB.prepare(
     'UPDATE proyectos SET token_iv = ?, token_cifrado = ?, datos_iv = ?, datos_cifrado = ?, ' +
-    'activo = ?, key_version = ? WHERE id = ?'
+    'activo = ?, key_version = ? WHERE id = ? AND datos_cifrado = ?'
   ).bind(cifradoToken.iv, cifradoToken.ciphertext, cifrado.iv, cifrado.ciphertext,
-    activo, version, id).run();
+    activo, version, id, fila.datos_cifrado).run();
+  if (!cambio.meta.changes) return null;
 
   await auditar(env, correo, 'avance:proyecto:editar', 'P' + id);
   return json(200, {
@@ -613,20 +617,23 @@ async function actualizarProyecto(request, env, id, correo) {
 }
 
 async function regenerarProyecto(env, id, correo) {
-  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
-  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  return conProyectoActual(env, id, fila => aplicarRegeneracionProyecto(env, fila, correo));
+}
 
+async function aplicarRegeneracionProyecto(env, fila, correo) {
+  const id = Number(fila.id);
   const datos = await abrirProyecto(env, fila);
   const token = tokenNuevo();
   const tokenHmac = await hmacHex(env.HMAC_KEY, token);
   const { version, clave } = await claveActiva(env);
   const cifrado = await cifrar(clave, { token }, aadDe('proyectos', id));
   const cifradoDatos = await cifrar(clave, datos, aadDe('proyectos', id));
-  await env.DB.prepare(
+  const cambio = await env.DB.prepare(
     'UPDATE proyectos SET token_hmac = ?, token_iv = ?, token_cifrado = ?, datos_iv = ?, ' +
-    'datos_cifrado = ?, key_version = ? WHERE id = ?'
+    'datos_cifrado = ?, key_version = ? WHERE id = ? AND datos_cifrado = ?'
   ).bind(tokenHmac, cifrado.iv, cifrado.ciphertext, cifradoDatos.iv, cifradoDatos.ciphertext,
-    version, id).run();
+    version, id, fila.datos_cifrado).run();
+  if (!cambio.meta.changes) return null;
 
   await auditar(env, correo, 'avance:proyecto:regenerar', 'P' + id);
   return json(200, { ok: true, id, enlace: enlaceAvance(token) });
@@ -760,14 +767,16 @@ async function crearAvance(request, env, proyectoId, correo) {
     throw error;
   }
 
-  // El avance fija la etapa y el porcentaje del proyecto. Sus datos se
-  // re-cifran con la versión de llave de la fila (puede ser anterior a la activa).
-  const actualizado = { ...proyecto, etapa, porcentaje };
-  const { clave: claveProyecto } = await claveDeVersion(env, fila.key_version);
-  const cifradoProyecto = await cifrar(claveProyecto, actualizado, aadDe('proyectos', proyectoId));
-  await env.DB.prepare(
-    'UPDATE proyectos SET datos_iv = ?, datos_cifrado = ? WHERE id = ?'
-  ).bind(cifradoProyecto.iv, cifradoProyecto.ciphertext, proyectoId).run();
+  // Relee el proyecto si otra escritura cambió su JSON cifrado.
+  const resultado = await conProyectoActual(env, proyectoId, async actual => {
+    const datosActuales = await abrirProyecto(env, actual);
+    const { sentencia } = await prepararDatosProyecto(env, actual, { ...datosActuales, etapa, porcentaje });
+    return (await sentencia.run()).meta.changes ? true : null;
+  });
+  if (resultado !== true) {
+    await env.DB.prepare('DELETE FROM avances WHERE id = ?').bind(id).run();
+    return resultado;
+  }
 
   await auditar(env, correo, 'avance:nuevo', 'A' + id);
   const aviso = await avisarClienteAvance(env, proyecto, enlace,
@@ -948,6 +957,177 @@ async function borrarFotoAvance(request, env, avanceId, numero, correo) {
   return json(200, { ok: true, n: Number(numero) });
 }
 
+// Cualquier escritura del JSON parte de la versión que leyó. null indica que
+// otro cambio ganó la carrera y se debe releer antes de aplicar el siguiente.
+async function conProyectoActual(env, id, aplicar) {
+  for (let intento = 0; intento < 4; intento += 1) {
+    const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+    if (!fila) return json(404, { ok: false, error: 'proyecto' });
+    const resultado = await aplicar(fila);
+    if (resultado !== null) return resultado;
+  }
+  return json(409, { ok: false, error: 'conflicto' });
+}
+
+async function prepararDatosProyecto(env, fila, datos) {
+  const { clave } = await claveDeVersion(env, fila.key_version);
+  const cifrado = await cifrar(clave, datos, aadDe('proyectos', fila.id));
+  const sentencia = env.DB.prepare(
+    'UPDATE proyectos SET datos_iv = ?, datos_cifrado = ? WHERE id = ? AND datos_cifrado = ?'
+  ).bind(cifrado.iv, cifrado.ciphertext, fila.id, fila.datos_cifrado);
+  return { sentencia, ciphertext: cifrado.ciphertext };
+}
+
+async function paginasDePropuesta(env, id) {
+  const consulta = await env.DB.prepare(
+    'SELECT n FROM propuesta_paginas WHERE proyecto_id = ? ORDER BY n'
+  ).bind(id).all();
+  return consulta.results.map(fila => Number(fila.n));
+}
+
+async function detalleProyecto(env, id) {
+  const fila = await env.DB.prepare('SELECT * FROM proyectos WHERE id = ?').bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'proyecto' });
+  const numeros = await paginasDePropuesta(env, id);
+  const datos = await abrirProyecto(env, fila);
+  const token = await tokenDeProyecto(env, fila);
+  const ultimo = await env.DB.prepare(
+    'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
+    'ORDER BY fecha DESC, id DESC LIMIT 1'
+  ).bind(id).first();
+  const proyecto = proyectoParaPanel(fila, datos, token, ultimo?.fecha);
+  proyecto.propuesta = resumenPropuesta(datos, numeros.length);
+  return json(200, { ok: true, proyecto, numeros });
+}
+
+function mutacionPropuestaPermitida(request, url) {
+  const origen = request.headers.get('Origin');
+  return mutacionCrudaPermitida(request) && (origen === null || origen === url.origin);
+}
+
+async function auditarPropuesta(env, correo, accion, id) {
+  const actor = await hmacHex(env.HMAC_KEY, 'audit:' + correo);
+  await auditar(env, actor, 'avance:propuesta:' + accion, 'P' + id);
+}
+
+async function cambiarPropuesta(request, env, id, correo, borrar) {
+  let propuesta;
+  if (!borrar) {
+    const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO);
+    if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
+    const limites = { titulo: 80, subtitulo: 120, fecha: 30 };
+    propuesta = {};
+    for (const [campo, limite] of Object.entries(limites)) {
+      const valor = cuerpo.datos[campo] ?? '';
+      if (typeof valor !== 'string' || valor.trim().length > limite) {
+        return json(400, { ok: false, error: campo });
+      }
+      propuesta[campo] = valor.trim();
+    }
+  }
+
+  return conProyectoActual(env, id, async fila => {
+    const datos = await abrirProyecto(env, fila);
+    if (borrar) delete datos.propuesta;
+    else datos.propuesta = propuesta;
+    const { sentencia, ciphertext } = await prepararDatosProyecto(env, fila, datos);
+    let resultado;
+    if (borrar) {
+      // Si el UPDATE perdió la carrera, el DELETE tampoco debe ejecutarse.
+      [resultado] = await env.DB.batch([sentencia, env.DB.prepare(
+        'DELETE FROM propuesta_paginas WHERE proyecto_id = ? ' +
+        'AND EXISTS (SELECT 1 FROM proyectos WHERE id = ? AND datos_cifrado = ?)'
+      ).bind(id, id, ciphertext)]);
+    } else {
+      await paginasDePropuesta(env, id);
+      resultado = await sentencia.run();
+    }
+    if (!resultado.meta.changes) return null;
+    await auditarPropuesta(env, correo, borrar ? 'borrar' : 'datos', id);
+    return json(200, { ok: true });
+  });
+}
+
+function tipoPaginaPropuesta(bytes) {
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
+  if (bytes.length >= 16 &&
+      String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' &&
+      String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP' &&
+      ['VP8 ', 'VP8L', 'VP8X'].includes(String.fromCharCode(...bytes.subarray(12, 16)))) {
+    return 'image/webp';
+  }
+  return null;
+}
+
+async function subirPaginaPropuesta(request, env, id, n, correo) {
+  const declarado = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (declarado !== 'image/webp' && declarado !== 'image/jpeg') {
+    return json(415, { ok: false, error: 'contenido' });
+  }
+  if (Number(request.headers.get('Content-Length')) > PROPUESTA_PAGINA_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  const bytes = new Uint8Array(PROPUESTA_PAGINA_MAX);
+  const lector = request.body?.getReader();
+  let largo = 0;
+  try {
+    if (lector) {
+      for (;;) {
+        const bloque = await lector.read();
+        if (bloque.done) break;
+        if (largo + bloque.value.byteLength > PROPUESTA_PAGINA_MAX) {
+          await lector.cancel();
+          return json(413, { ok: false, error: 'tamano' });
+        }
+        bytes.set(bloque.value, largo);
+        largo += bloque.value.byteLength;
+      }
+    }
+  } catch {
+    return json(400, { ok: false, error: 'cuerpo' });
+  } finally {
+    lector?.releaseLock();
+  }
+  if (!largo) return json(413, { ok: false, error: 'tamano' });
+  const cuerpo = bytes.subarray(0, largo);
+  if (tipoPaginaPropuesta(cuerpo) !== declarado) return json(415, { ok: false, error: 'imagen' });
+
+  // El AAD necesita el id antes de guardar. Se inserta la fila completa en una
+  // sentencia que también verifica existencia y cuota, sin reservar filas vacías.
+  const azar = crypto.getRandomValues(new Uint32Array(2));
+  const paginaId = 1 + (azar[0] & 0xfffff) * 0x100000000 + azar[1];
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrarBytes(clave, cuerpo, aadDe('propuesta_paginas', paginaId));
+  const tope = entero(env.AVANCE_FOTOS_MAX_MB, AVANCE_FOTOS_MAX_MB_OMISION) * 1024 * 1024;
+  const cambio = await env.DB.prepare(
+    'INSERT INTO propuesta_paginas (id, proyecto_id, n, created_at, bytes, key_version, iv, datos, tipo) ' +
+    'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM proyectos WHERE id = ?) ' +
+    'AND (SELECT COALESCE(SUM(bytes),0) FROM propuesta_paginas WHERE proyecto_id != ? OR n != ?) + ? <= ? ' +
+    'ON CONFLICT (proyecto_id, n) DO UPDATE SET id = excluded.id, created_at = excluded.created_at, ' +
+    'bytes = excluded.bytes, key_version = excluded.key_version, iv = excluded.iv, ' +
+    'datos = excluded.datos, tipo = excluded.tipo'
+  ).bind(paginaId, id, n, ahoraISO(), largo, version, cifrado.iv, cifrado.datos, declarado,
+    id, id, n, largo, tope).run();
+  if (!cambio.meta.changes) {
+    const proyecto = await env.DB.prepare('SELECT id FROM proyectos WHERE id = ?').bind(id).first();
+    if (!proyecto) return json(404, { ok: false, error: 'proyecto' });
+    return json(507, { ok: false, error: 'espacio' });
+  }
+  await auditarPropuesta(env, correo, 'pagina:' + n, id);
+  return json(200, { ok: true, n, bytes: largo });
+}
+
+async function verPaginaPropuestaAdmin(env, id, n) {
+  const fila = await env.DB.prepare(
+    'SELECT * FROM propuesta_paginas WHERE proyecto_id = ? AND n = ?'
+  ).bind(id, n).first();
+  if (!fila) return json(404, { ok: false, error: 'pagina' });
+  const bytes = await abrirPaginaPropuesta(env, fila);
+  return new Response(bytes, {
+    headers: { ...SEGURIDAD, 'Content-Type': fila.tipo, 'Content-Disposition': 'inline' }
+  });
+}
+
 /** Despacha /api/avances/*; si falta la migración responde 503 sin romper el resto. */
 async function manejarAvances(request, env, correo, url, metodo) {
   const ruta = url.pathname.length > 1 && url.pathname.endsWith('/')
@@ -977,6 +1157,7 @@ async function manejarAvances(request, env, correo, url, metodo) {
 
     if (partes.length === 4 && partes[2] === 'proyectos' && idValido(partes[3])) {
       const id = Number(partes[3]);
+      if (metodo === 'GET') return await detalleProyecto(env, id);
       if (metodo === 'PATCH') {
         if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
         return await actualizarProyecto(request, env, id, correo);
@@ -985,11 +1166,20 @@ async function manejarAvances(request, env, correo, url, metodo) {
         if (!mutacionPermitida(request)) return json(403, { ok: false, error: 'origen' });
         return await borrarProyecto(env, id, correo);
       }
-      return json(405, { ok: false, error: 'metodo' }, { Allow: 'PATCH, DELETE' });
+      return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, PATCH, DELETE' });
     }
 
     if (partes.length === 5 && partes[2] === 'proyectos' && idValido(partes[3])) {
       const id = Number(partes[3]);
+      if (partes[4] === 'propuesta' || partes[4] === 'propuesta-datos') {
+        const borrar = partes[4] === 'propuesta';
+        const permitido = borrar ? 'DELETE' : 'PUT';
+        if (metodo !== permitido) return json(405, { ok: false, error: 'metodo' }, { Allow: permitido });
+        if (!mutacionPropuestaPermitida(request, url) || (!borrar && !tipoJSON(request))) {
+          return json(403, { ok: false, error: 'origen' });
+        }
+        return await cambiarPropuesta(request, env, id, correo, borrar);
+      }
       if (partes[4] === 'regenerar') {
         if (metodo !== 'POST') {
           return json(405, { ok: false, error: 'metodo' }, { Allow: 'POST' });
@@ -1005,6 +1195,19 @@ async function manejarAvances(request, env, correo, url, metodo) {
         if (metodo === 'GET') return await listarAvances(env, id);
         return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, POST' });
       }
+    }
+
+    if (partes.length === 6 && partes[2] === 'proyectos' &&
+        idValido(partes[3]) && partes[4] === 'propuesta') {
+      const id = Number(partes[3]);
+      const n = numeroPaginaPropuesta(partes[5]);
+      if (n === null) return json(400, { ok: false, error: 'n' });
+      if (metodo === 'GET') return await verPaginaPropuestaAdmin(env, id, n);
+      if (metodo !== 'PUT') return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, PUT' });
+      if (!mutacionPropuestaPermitida(request, url)) {
+        return json(403, { ok: false, error: 'origen' });
+      }
+      return await subirPaginaPropuesta(request, env, id, n, correo);
     }
 
     if (partes.length === 4 && idValido(partes[2]) && partes[3] === 'fotos') {
@@ -1037,7 +1240,7 @@ async function manejarAvances(request, env, correo, url, metodo) {
 
     return json(404, { ok: false, error: 'ruta' });
   } catch (error) {
-    if (esSinTablaAvance(error)) return json(503, { ok: false, error: 'migracion' });
+    if (esSinTablaAvance(error) || esSinTablaPropuesta(error)) return json(503, { ok: false, error: 'migracion' });
     throw error;
   }
 }

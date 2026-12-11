@@ -35,6 +35,52 @@
   <button id="reintentar" class="boton" type="button">Reintentar</button>
 </div>
 
+<section id="s-home" aria-labelledby="h-nombre" hidden>
+  <div class="estrellas" id="estrellas" aria-hidden="true"></div>
+  <div class="escena-faro" aria-hidden="true">
+    <svg viewBox="0 0 340 357" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gh" x1="0" x2="1"><stop offset="0" stop-color="#FFF3CF" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></linearGradient>
+        <radialGradient id="gl"><stop offset="0" stop-color="#FFE9A8" stop-opacity="1"/><stop offset=".4" stop-color="#E2C99A" stop-opacity=".45"/><stop offset="1" stop-color="#E2C99A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gt" x1="0" x2="1"><stop offset="0" stop-color="#E6DDCB"/><stop offset="1" stop-color="#C9BCA1"/></linearGradient>
+      </defs>
+      <g class="haz">
+        <polygon points="170,98 340,52 340,144" fill="url(#gh)" opacity=".85"/>
+        <polygon points="170,98 0,52 0,144" fill="url(#gh)" opacity=".0"/>
+      </g>
+      <circle class="halo" cx="170" cy="98" r="46" fill="url(#gl)"/>
+      <!-- torre estilo logo -->
+      <line x1="170" y1="56" x2="170" y2="72" stroke="#E6DDCB" stroke-width="2"/><circle cx="170" cy="72" r="3.2" fill="#E6DDCB"/>
+      <polygon points="154,90 186,90 178,76 162,76" fill="#E6DDCB"/>
+      <rect x="156" y="90" width="28" height="20" fill="#FFE9A8" opacity=".97"/>
+      <g stroke="#13305C" stroke-width="1.6"><line x1="163" y1="90" x2="163" y2="110"/><line x1="170" y1="90" x2="170" y2="110"/><line x1="177" y1="90" x2="177" y2="110"/></g>
+      <rect x="150" y="108" width="40" height="5" fill="#E6DDCB"/>
+      <g stroke="#E6DDCB" stroke-width="1.4"><line x1="153" y1="113" x2="153" y2="120"/><line x1="161" y1="113" x2="161" y2="120"/><line x1="170" y1="113" x2="170" y2="120"/><line x1="179" y1="113" x2="179" y2="120"/><line x1="187" y1="113" x2="187" y2="120"/></g>
+      <rect x="150" y="119" width="40" height="3" fill="#E6DDCB"/>
+      <polygon points="155.6,122 184.4,122 185.8,150 154.2,150" fill="#F4EFE5" />
+      <polygon points="154.2,150 185.8,150 186.9,172 153.1,172" fill="#2A5A94" stroke="#F4EFE5" stroke-width="1.2"/>
+      <polygon points="153.1,172 186.9,172 189.4,222 150.6,222" fill="#F4EFE5" />
+      <polygon points="150.6,222 189.4,222 190.6,246 149.4,246" fill="#2A5A94" stroke="#F4EFE5" stroke-width="1.2"/>
+      <polygon points="146,246 194,246 197,304 143,304" fill="#F4EFE5"/>
+      <polygon points="146,246 194,246 195,251 145,251" fill="#C9BCA1"/>
+      <rect x="165.5" y="184" width="9" height="18" rx="3" fill="#13305C"/><rect x="167.0" y="186" width="6" height="14" rx="2" fill="#FFE9A8" opacity=".55"/><rect x="166.5" y="228" width="7" height="13" rx="3" fill="#13305C"/><rect x="168.0" y="230" width="4" height="9" rx="2" fill="#FFE9A8" opacity=".55"/><rect x="165.0" y="262" width="10" height="24" rx="3" fill="#13305C"/><rect x="166.5" y="264" width="7" height="20" rx="2" fill="#FFE9A8" opacity=".55"/>
+      <!-- rocas -->
+      <path d="M92 318 L118 306 L136 312 L150 298 L170 304 L196 296 L214 308 L246 304 L258 320 Z" fill="#F4EFE5" opacity=".92"/>
+      <path d="M92 318 L258 320 L270 334 L80 334 Z" fill="#1E4276"/>
+      <g stroke="#F4EFE5" stroke-width="2.2" stroke-linecap="round" opacity=".8"><path d="M40 306 h40"/><path d="M262 300 h46"/><path d="M60 322 h24"/><path d="M276 316 h30"/></g>
+      <!-- mar -->
+      <path class="ola" d="M20 336 Q60 328 100 336 T180 336 T260 336 T320 336" stroke="#4972A8" stroke-width="2" fill="none" opacity=".7"/>
+      <path class="ola" d="M10 348 Q50 340 90 348 T170 348 T250 348 T330 348" stroke="#4972A8" stroke-width="2" fill="none" opacity=".45"/>
+    </svg>
+  </div>
+  <div class="bien">
+    <div class="lbl">Faro 33 · Studio</div>
+    <h1 id="h-nombre"></h1>
+    <p>Tu espacio, bien iluminado, de principio a fin.</p>
+    <button class="boton" id="h-entrar" type="button">Ver mi proyecto</button>
+  </div>
+</section>
+
 <div id="contenido" hidden>
   <header class="cabecera">
     <div class="cabecera-superior">
@@ -42,7 +88,7 @@
       <div class="etiqueta">Mi proyecto</div>
     </div>
     <div class="lbl saludo" id="saludo">Hola</div>
-    <h1 id="titulo"></h1>
+    <h1 id="titulo" tabindex="-1"></h1>
     <p class="lugar" id="lugar"></p>
     <div class="porcentaje" id="porcentaje-caja">
       <span class="cifra"><span id="porcentaje">0</span><small>%</small></span>
@@ -53,6 +99,19 @@
   </header>
 
   <main class="contenido" id="contenido-principal">
+    <section class="seccion" id="bloque-propuesta" aria-label="Propuesta" hidden>
+      <button class="tarjeta-propuesta" id="abrir-propuesta" type="button">
+        <canvas id="portada-propuesta" width="0" height="0" aria-hidden="true" hidden></canvas>
+        <span class="cuerpo">
+          <span class="lbl" id="propuesta-fecha"></span>
+          <span class="bo propuesta-titulo" id="propuesta-titulo"></span>
+          <span class="propuesta-sub" id="propuesta-sub"></span>
+          <span class="ver">Ver propuesta</span>
+        </span>
+      </button>
+      <p class="nota-propuesta">Para cuidar tu proyecto, la propuesta se ve solo aquí: no se puede descargar, copiar ni imprimir.</p>
+    </section>
+
     <section class="seccion" id="bloque-proximo" aria-labelledby="proximo-rotulo" hidden>
       <div class="proximo">
         <div class="lbl" id="proximo-rotulo">Lo que sigue</div>
@@ -82,6 +141,23 @@
     <button id="cerrar-visor" class="boton" type="button">Cerrar</button>
   </div>
   <img id="visor-imagen" alt="">
+</dialog>
+
+<dialog class="visor-pdf" id="visor-propuesta" aria-labelledby="v-titulo">
+  <div class="vbar">
+    <h2 class="lbl" id="v-titulo">Propuesta de diseño</h2>
+    <button id="v-cerrar" type="button" autofocus>Cerrar</button>
+  </div>
+  <div class="escena">
+    <canvas id="lienzo" width="0" height="0" aria-label="Página de la propuesta"></canvas>
+    <p id="v-estado" role="status"></p>
+    <div class="velo" id="velo" hidden>Contenido protegido<br>Vuelve a esta ventana para verlo</div>
+  </div>
+  <div class="vnav">
+    <button id="v-prev" type="button" aria-label="Página anterior">‹</button>
+    <span><span id="v-pos" aria-live="polite"></span><small id="v-giro">Gira el teléfono para verla más grande</small></span>
+    <button id="v-next" type="button" aria-label="Página siguiente">›</button>
+  </div>
 </dialog>
 
 <p id="anuncio" class="sr-only" aria-live="polite"></p>

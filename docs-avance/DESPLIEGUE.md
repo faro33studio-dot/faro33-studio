@@ -131,3 +131,11 @@ No agregues `/avance/` al sitemap. No hace falta tocar `aviso-de-privacidad/`, `
 - No compartas capturas con el enlace completo.
 - `AVISO_CLIENTE=1` solo debe activarse cuando el dominio y el correo estén verificados en Cloudflare; si falla, la publicación sigue funcionando.
 - Si algo sale mal, primero revisa los logs del Worker: solo muestran evento, código e id interno, nunca datos del cliente.
+
+---
+
+## Propuesta en PDF (2026-12-11)
+
+Orden: 1) D1 → ejecutar `backend/db/migracion-propuesta.sql` (idempotente; consola de D1). 2) Workers → pegar `backend/dist/intake.worker.js` y `backend/dist/admin.worker.js` (regenerar con `node backend/build.mjs --target intake --schema cuestionario/schema.json` y `--target admin`). 3) Sitio → `herramientas/cloudflare/preparar.sh` + wrangler. Para regresar: desplegar la versión anterior de cada Worker; la tabla nueva no estorba.
+
+Cargar una propuesta: `herramientas/avance/pdf_a_paginas.sh archivo.pdf salida/` → en el panel, Avances → Editar proyecto → Propuesta: título, fecha y «Subir páginas». Límite 40 páginas, 600 KB cada una.
