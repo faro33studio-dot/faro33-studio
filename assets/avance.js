@@ -247,25 +247,19 @@
     return respuesta.blob();
   }
 
+  /* Marca mínima: una línea pequeña en la esquina inferior derecha. */
   function marcaDeAgua(ctx, ancho, alto, texto) {
     ctx.save();
-    ctx.globalAlpha = .18;
+    ctx.globalAlpha = .4;
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#0E2547';
-    ctx.lineWidth = Math.max(1, ancho / 600);
-    ctx.font = '600 ' + Math.max(8, Math.round(ancho / 42)) + 'px sans-serif';
-    ctx.translate(ancho / 2, alto / 2);
-    ctx.rotate(-Math.PI / 9);
-    ctx.textAlign = 'center';
-    var diagonal = Math.hypot(ancho, alto);
-    var pasoX = Math.max(ancho / 2.2, ctx.measureText(texto).width * 1.12);
-    var pasoY = Math.max(12, alto / 5);
-    for (var y = -Math.ceil(diagonal / pasoY) * pasoY; y <= diagonal; y += pasoY) {
-      for (var x = -Math.ceil(diagonal / pasoX) * pasoX; x <= diagonal; x += pasoX) {
-        ctx.strokeText(texto, x, y);
-        ctx.fillText(texto, x, y);
-      }
-    }
+    ctx.lineWidth = Math.max(1, ancho / 900);
+    ctx.font = '600 ' + Math.max(7, Math.round(ancho / 105)) + 'px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    var margen = Math.round(ancho / 90);
+    ctx.strokeText(texto, ancho - margen, alto - margen);
+    ctx.fillText(texto, ancho - margen, alto - margen);
     ctx.restore();
   }
 
