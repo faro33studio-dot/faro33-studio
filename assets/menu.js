@@ -13,6 +13,7 @@
       ['Ver todo', '/muebles/']
     ],
     especialidades: [
+      ['Servicios profesionales de diseño', '/servicios-profesionales/'],
       ['Interiorismo integral', '/proyecto-integral/'],
       ['Proyectos integrales con planos', '/proyectos-integrales/'],
       ['Cocinas a la medida', '/cocinas/'],

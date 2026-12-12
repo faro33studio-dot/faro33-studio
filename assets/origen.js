@@ -119,6 +119,7 @@
 
   /* ---------- código de página ---------- */
   var PAGES = {
+    'servicios-profesionales': 'servicios',
     '': 'inicio', 'muebles': 'muebles', 'proyecto-integral': 'integral', 'proyectos-integrales': 'integrales', 'cocinas': 'cocinas',
     'acabados-de-pared': 'acabados', 'cortinas': 'cortinas', 'cortinas-cotizacion': 'cotizador-cortinas', 'centros-de-entretenimiento': 'centros', 'proyectos': 'proyectos',
     'nosotros': 'nosotros', 'contacto': 'contacto', 'cuestionario': 'cuestionario', 'caso-oshio': 'oshio', 'casa-en-la-colina': 'colina',
