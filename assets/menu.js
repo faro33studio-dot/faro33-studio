@@ -31,7 +31,8 @@
       ['Cocina Oxford (Un rincón cerca del cielo)', '/cocina-oxford/'],
       ['Rincón de delicias (cocina)', '/rincon-de-delicias/'],
       ['OSHIO · ejemplo comercial (oct. 2026)', '/caso-oshio/'],
-      ['Un pedacito de cielo', '/un-pedacito-de-cielo/']
+      ['Un pedacito de cielo', '/un-pedacito-de-cielo/'],
+      ['Casa Azul Faro (Mazatlán)', '/casa-azul-faro/']
     ],
     estudio: [
       ['Faro 33 en breve', '/faro-33-en-breve/'],

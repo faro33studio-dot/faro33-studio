@@ -122,7 +122,7 @@
     '': 'inicio', 'muebles': 'muebles', 'proyecto-integral': 'integral', 'proyectos-integrales': 'integrales', 'cocinas': 'cocinas',
     'acabados-de-pared': 'acabados', 'cortinas': 'cortinas', 'cortinas-cotizacion': 'cotizador-cortinas', 'centros-de-entretenimiento': 'centros', 'proyectos': 'proyectos',
     'nosotros': 'nosotros', 'contacto': 'contacto', 'cuestionario': 'cuestionario', 'caso-oshio': 'oshio', 'casa-en-la-colina': 'colina',
-    'casa-quintas': 'quintas', 'un-rincon-cerca-del-cielo': 'rincon', 'un-pedacito-de-cielo': 'pedacito',
+    'casa-quintas': 'quintas', 'un-rincon-cerca-del-cielo': 'rincon', 'un-pedacito-de-cielo': 'pedacito', 'casa-azul-faro': 'azul',
     'cocina-oxford': 'oxford', 'rincon-de-delicias': 'delicias', 'aviso-de-privacidad': 'aviso',
     'faro-33-en-breve': 'breve', 'blog': 'blog',
     'blog/cineteca-nacional-chapultepec': 'blog-cineteca'
