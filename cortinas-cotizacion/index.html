@@ -467,9 +467,9 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
           <figcaption>Obra real · Traslúcida</figcaption>
         </figure>
         <figure id="tela-doble">
-          <template><picture><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" sizes="(max-width:699px) 78vw, 360px" width="576" height="1024" loading="lazy" alt="Doble cortina de piso a techo en una recámara, con tela traslúcida y black out"></picture></template>
+          <template><picture><source type="image/webp" srcset="/assets/cortinas/recamara-doble-cortina-poster.webp 576w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" sizes="(max-width:699px) 78vw, 360px" width="576" height="1024" loading="lazy" alt="Doble cortina de piso a techo en una recámara, con tela traslúcida y black out"></picture></template>
           <span class="cz-foto-espera" aria-hidden="true"></span>
-          <noscript><picture><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" sizes="(max-width:699px) 78vw, 360px" width="576" height="1024" loading="lazy" alt="Doble cortina de piso a techo en una recámara, con tela traslúcida y black out"></picture></noscript>
+          <noscript><picture><source type="image/webp" srcset="/assets/cortinas/recamara-doble-cortina-poster.webp 576w" sizes="(max-width:699px) 78vw, 360px"><img src="/assets/cortinas/recamara-doble-cortina-poster.jpg" sizes="(max-width:699px) 78vw, 360px" width="576" height="1024" loading="lazy" alt="Doble cortina de piso a techo en una recámara, con tela traslúcida y black out"></picture></noscript>
           <figcaption>Obra real · Doble cortina</figcaption>
         </figure>
       </div>
@@ -524,7 +524,7 @@ window.COTIZADOR_DATOS.telas.doble = {
     blackout:   { n: 'Black out',      c: '#6E6A64', s: '#4F4B46', o: 0.97, foto: 'sala-gris-opaca-720', pos: '50% 30%' },
     semi:       { n: 'Semitraslúcida', c: '#E8DFCF', s: '#CDBFA6', o: 0.78, foto: 'sala-semi-beige-720', pos: '78% 40%' },
     traslucida: { n: 'Traslúcida',     c: '#FBF8F2', s: '#E2D8C6', o: 0.45, foto: 'sala-translucida-ancha-720', pos: '60% 45%' },
-    doble:      { n: 'Doble cortina', foto: 'recamara-doble-cortina-poster', pos: '50% 40%', soloJpg: true }
+    doble:      { n: 'Doble cortina', foto: 'recamara-doble-cortina-poster', pos: '50% 40%' }
   };
   var LIM = { ancho: [1, 8], alto: [2, 3.5] };
   var EST = { tipo: 'ventana', tela: 'semi', ancho: 3, alto: 2.6, real: {} };
@@ -695,7 +695,7 @@ window.COTIZADOR_DATOS.telas.doble = {
     img.style.objectPosition = t.pos;
     porId('cz-foto-n').textContent = 'Obra real en Culiacán · ' + t.n;
     enlace.href = '#tela-' + EST.tela;
-    enlace.setAttribute('aria-label', 'Ver foto grande: obra real con ' + (t.soloJpg ? 'doble cortina' : 'cortina ' + t.n.toLowerCase()));
+    enlace.setAttribute('aria-label', 'Ver foto grande: obra real con ' + (t.n === 'Doble cortina' ? 'doble cortina' : 'cortina ' + t.n.toLowerCase()));
   }
 
   function precargarFotos() {

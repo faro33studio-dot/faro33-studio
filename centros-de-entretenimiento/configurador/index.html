@@ -67,6 +67,22 @@ gtag('config', 'G-HPXKBVSZ5D');
   html{ scroll-behavior:smooth; }
   body{ background:var(--bg); color:var(--fg); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
   a{ color:inherit; }
+  .skip-link {
+    position: absolute;
+    top: 0;
+    left: 16px;
+    z-index: 120;
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 12px;
+    background: #0a1b36;
+    color: #fff;
+    transform: translateY(-110%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
 
   /* ---------- header ---------- */
   .top{
@@ -335,12 +351,13 @@ gtag('config', 'G-HPXKBVSZ5D');
 </head>
 <body>
 
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header class="top">
   <a class="mark" href="/"><img src="/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png" alt="">FARO 33</a>
   <a class="back" href="/centros-de-entretenimiento/">← Centros de entretenimiento</a>
 </header>
 
-<main>
+<main id="contenido">
   <section class="f33-w" id="f33-welcome" aria-label="Bienvenida" hidden>
     <p class="f33-w-title">Bienvenido a Faro 33</p>
     <div class="f33-w-copy">
@@ -383,30 +400,30 @@ gtag('config', 'G-HPXKBVSZ5D');
 
       <div class="fld-group">
         <div class="fld">
-          <div class="lbl"><span>Ancho total (muro)</span><b id="out-w">280 cm</b></div>
+          <label class="lbl" for="in-w"><span>Ancho total (muro)</span><b id="out-w">280 cm</b></label>
           <input type="range" id="in-w" min="180" max="450" step="5" value="280">
         </div>
         <div class="fld">
-          <div class="lbl"><span>Alto total (muro)</span><b id="out-h">220 cm</b></div>
+          <label class="lbl" for="in-h"><span>Alto total (muro)</span><b id="out-h">220 cm</b></label>
           <input type="range" id="in-h" min="150" max="280" step="5" value="220">
         </div>
         <div class="fld">
-          <div class="lbl"><span>Profundidad</span><b id="out-d">40 cm</b></div>
+          <label class="lbl" for="in-d"><span>Profundidad</span><b id="out-d">40 cm</b></label>
           <input type="range" id="in-d" min="30" max="60" step="5" value="40">
         </div>
       </div>
 
       <div class="fld-group">
         <div class="fld">
-          <div class="lbl"><span>Largo de la consola de TV</span><b id="out-consolelen">200 cm</b></div>
+          <label class="lbl" for="in-consolelen"><span>Largo de la consola de TV</span><b id="out-consolelen">200 cm</b></label>
           <input type="range" id="in-consolelen" min="120" max="320" step="5" value="200">
         </div>
         <div class="fld">
-          <div class="lbl"><span>Alto de la consola</span><b id="out-consoleh">35 cm</b></div>
+          <label class="lbl" for="in-consoleh"><span>Alto de la consola</span><b id="out-consoleh">35 cm</b></label>
           <input type="range" id="in-consoleh" min="20" max="45" step="1" value="35">
         </div>
         <div class="fld">
-          <div class="lbl"><span>Compartimentos</span><b id="out-cols">4</b></div>
+          <label class="lbl" for="in-cols"><span>Compartimentos</span><b id="out-cols">4</b></label>
           <input type="range" id="in-cols" min="2" max="6" step="1" value="4">
         </div>
         <div class="hint">Haz clic sobre cada compartimento de la consola en el dibujo de frente para cambiar entre abierto, puerta lisa, puerta con vidrio y cajón.</div>
@@ -414,7 +431,7 @@ gtag('config', 'G-HPXKBVSZ5D');
 
       <div class="fld-group">
         <div class="switch-row">
-          <div class="lbl" style="margin:0;"><span>Pantalla de TV</span></div>
+          <label class="lbl" for="in-tv" style="margin:0;"><span>Pantalla de TV</span></label>
           <label class="switch">
             <input type="checkbox" id="in-tv" checked>
             <span class="track"></span><span class="knob"></span>
@@ -422,15 +439,15 @@ gtag('config', 'G-HPXKBVSZ5D');
         </div>
         <div class="tv-subfields" id="tv-subfields">
           <div class="fld">
-            <div class="lbl"><span>Ancho de pantalla</span><b id="out-tvw">130 cm</b></div>
+            <label class="lbl" for="in-tvw"><span>Ancho de pantalla</span><b id="out-tvw">130 cm</b></label>
             <input type="range" id="in-tvw" min="40" max="260" step="5" value="130">
           </div>
           <div class="fld">
-            <div class="lbl"><span>Alto de pantalla</span><b id="out-tvh">70 cm</b></div>
+            <label class="lbl" for="in-tvh"><span>Alto de pantalla</span><b id="out-tvh">70 cm</b></label>
             <input type="range" id="in-tvh" min="30" max="120" step="5" value="70">
           </div>
           <div class="switch-row">
-            <div class="lbl" style="margin:0;"><span>Panel flotante detrás</span></div>
+            <label class="lbl" for="in-tvpanel" style="margin:0;"><span>Panel flotante detrás</span></label>
             <label class="switch">
               <input type="checkbox" id="in-tvpanel">
               <span class="track"></span><span class="knob"></span>
@@ -438,7 +455,7 @@ gtag('config', 'G-HPXKBVSZ5D');
           </div>
           <div class="tv-subfields" id="tvpanel-sub" style="display:none;">
             <div class="switch-row">
-              <div class="lbl" style="margin:0;"><span>Luz detrás del panel</span></div>
+              <label class="lbl" for="in-tvpanellit" style="margin:0;"><span>Luz detrás del panel</span></label>
               <label class="switch">
                 <input type="checkbox" id="in-tvpanellit" checked>
                 <span class="track"></span><span class="knob"></span>
@@ -473,20 +490,20 @@ gtag('config', 'G-HPXKBVSZ5D');
             </div>
           </div>
           <div class="fld">
-            <div class="lbl"><span>Mover torre</span><b id="out-toweroff">0 cm</b></div>
+            <label class="lbl" for="in-toweroff"><span>Mover torre</span><b id="out-toweroff">0 cm</b></label>
             <input type="range" id="in-toweroff" min="0" max="120" step="5" value="0">
             <p class="mini-hint" id="hint-toweroff">Separa la torre del mueble (en 0 queda pegada).</p>
           </div>
           <div class="fld">
-            <div class="lbl"><span>Ancho de torre</span><b id="out-towerw">28 cm</b></div>
+            <label class="lbl" for="in-towerw"><span>Ancho de torre</span><b id="out-towerw">28 cm</b></label>
             <input type="range" id="in-towerw" min="20" max="35" step="1" value="28">
           </div>
           <div class="fld">
-            <div class="lbl"><span>Alto de torre</span><b id="out-towerh">200 cm</b></div>
+            <label class="lbl" for="in-towerh"><span>Alto de torre</span><b id="out-towerh">200 cm</b></label>
             <input type="range" id="in-towerh" min="80" max="240" step="5" value="200">
           </div>
           <div class="switch-row">
-            <div class="lbl" style="margin:0;"><span>Luz en las repisas</span></div>
+            <label class="lbl" for="in-towerslit" style="margin:0;"><span>Luz en las repisas</span></label>
             <label class="switch">
               <input type="checkbox" id="in-towerslit" checked>
               <span class="track"></span><span class="knob"></span>

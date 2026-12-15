@@ -11,7 +11,7 @@
 <link rel="dns-prefetch" href="https://www.google-analytics.com">
 <link rel="dns-prefetch" href="https://www.facebook.com">
 
-<script>/* F33_CONSENT_EARLY: si el visitante rechazó cookies, la página corre en local o el cliente parece un bot/automatizado (UA de rastreador, headless, webdriver) no se carga el Pixel ni GA4 */try{var c=JSON.parse(localStorage.getItem('f33-consent')||'null'),L=/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname),B=/bot|crawl|spider|slurp|mediapartners|inspectiontool|facebookexternalhit|headless|lighthouse|pagespeed|gtmetrix/i.test(navigator.userAgent)||navigator.webdriver===!0||(function(){try{var h=(document.referrer.match(/^https?:\/\/([^\/:?#]+)/i)||[])[1]||'';if(/(^|\.)(amunxy\.com|uplayying\.com|skillnoro\.com|marimengenal\.com|lsmagazineimg\.com)$/i.test(h))sessionStorage.setItem('f33-basura','1');return sessionStorage.getItem('f33-basura')==='1'}catch(e){return!1}})();window.__f33bot=B;if(L||B||(c&&c.c==='no'&&Date.now()-c.t<31536e6)){window['ga-disable-G-91L2N1S9T3']=!0;window['ga-disable-G-HPXKBVSZ5D']=!0;window.fbq=function(){};window.fbq.loaded=!0;}}catch(e){}</script>
+<script>/* F33_CONSENT_EARLY: si el visitante rechazó cookies —o la página corre en local— no se carga el Pixel (ni GA4 si rechazó) */try{var c=JSON.parse(localStorage.getItem('f33-consent')||'null'),L=/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);if(L||(c&&c.c==='no'&&Date.now()-c.t<31536e6)){if(!L)window['ga-disable-G-91L2N1S9T3']=true;window['ga-disable-G-HPXKBVSZ5D']=true;window.fbq=function(){};window.fbq.loaded=!0;}}catch(e){}</script>
 <!-- Google Analytics (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-91L2N1S9T3"></script>
 <script>
@@ -66,6 +66,12 @@ src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"/></n
 <link rel="stylesheet" href="/assets/motion.css">
 <link rel="stylesheet" href="/assets/muebles.css">
 <link rel="stylesheet" href="/assets/glass.css">
+<style>
+.foot .row{
+  display:flex; gap:24px 48px; flex-wrap:wrap; flex-basis:100%;
+  padding-top:24px; border-top:1px solid rgba(255,255,255,0.18);
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#coleccion">Saltar al contenido</a>
@@ -2814,6 +2820,12 @@ src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"/></n
 <footer class="foot">
   <span>© 2026 Faro 33 Studio · Culiacán, Sin.</span>
   <span><a href="/aviso-de-privacidad/">Aviso de privacidad</a> · <a href="/aviso-de-privacidad/#cookies" data-cookie-prefs>Cookies</a></span>
+  <div class="row">
+    <a href="https://wa.me/526675402559?text=Hola%2C%20vengo%20del%20cat%C3%A1logo%20de%20muebles%20de%20Faro%2033." target="_blank" rel="noopener">WhatsApp · +52 667 540 2559</a>
+    <a href="mailto:faro33studio@gmail.com">faro33studio@gmail.com</a>
+    <span>Blv. Pedro María Anaya 1142-E, Col. Chapultepec, 80040 Culiacán</span>
+    <span>Lun–Vie 10:00–17:00 · Sáb 10:00–14:00</span>
+  </div>
 </footer>
 
 <!-- WhatsApp flotante -->
@@ -2834,6 +2846,7 @@ src="https://www.facebook.com/tr?id=883854600914341&ev=PageView&noscript=1"/></n
     if (ids && ids.length) contact.content_ids = ids;
     if (typeof fbq === 'function'){
       try { fbq('track', 'Lead', lead); } catch(e){}
+      try { fbq('track', 'Contact', contact); } catch(e){}
     }
     if (typeof gtag === 'function'){
       try { gtag('event', 'generate_lead', { event_category: 'WhatsApp', event_label: label || 'WhatsApp', cta: window.__f33cta || '' }); } catch(e){}
