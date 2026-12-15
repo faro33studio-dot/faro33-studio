@@ -163,7 +163,7 @@
   </url>
   <url>
     <loc>https://faro33studio.com/blog/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <image:image><image:loc>https://faro33studio.com/assets/blog/cineteca/f1-aerea-1200.jpg</image:loc></image:image>
   </url>
   <url>
@@ -175,5 +175,19 @@
     <loc>https://faro33studio.com/blog/vivienda-infonavit-culiacan/</loc>
     <lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://faro33studio.com/assets/blog/infonavit/f1-fraccionamiento-1200.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://faro33studio.com/blog/lambrin-o-placa-pvc/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://faro33studio.com/acabados-de-pared/assets/lambrin-nogal-led-1.jpg</image:loc><image:title>Lambrín o placa PVC tipo mármol: cuál conviene para tu muro — Faro 33 Studio</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://faro33studio.com/blog/cuantos-rollos-papel-tapiz/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://faro33studio.com/acabados-de-pared/assets/acabado-tapiz.jpg</image:loc><image:title>Cuántos rollos de papel tapiz necesitas para tu muro — Faro 33 Studio</image:title></image:image>
   </url>
 </urlset>
