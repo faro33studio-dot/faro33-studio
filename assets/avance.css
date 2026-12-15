@@ -573,6 +573,7 @@ a { color: inherit; }
   padding: 0 8px;
   position: relative;
   overflow: hidden;
+  touch-action: pinch-zoom;
 }
 .visor-pdf canvas {
   max-width: 100%;
@@ -626,7 +627,91 @@ a { color: inherit; }
 #v-pos { display: block; text-align: center; }
 #v-giro { display: none; text-align: center; font-size: 11px; opacity: .7; margin-top: 4px; }
 @media (orientation: portrait) and (pointer: coarse) {
-  #v-giro:not([hidden]) { display: block; }
+  #v-giro { display: block; }
+}
+
+/* Invitación a girar el teléfono; no tapa los gestos. */
+.girar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(10, 27, 54, .95);
+  text-align: center;
+  pointer-events: none;
+  animation: aparece .35s ease both;
+}
+.girar[hidden] { display: none; }
+.girar p { margin: 8px 0 0; font-size: 18px; line-height: 1.35; }
+.girar small { font: 12px var(--font-ui); color: #C2D2E4; }
+.girar .tel {
+  width: 46px;
+  height: 82px;
+  border: 3px solid var(--gold-300);
+  border-radius: 10px;
+  position: relative;
+  animation: voltear 2s ease-in-out infinite;
+}
+.girar .tel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 14px;
+  height: 2px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: var(--gold-300);
+}
+@keyframes voltear {
+  0%, 20% { transform: rotate(0); }
+  55%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .girar { animation: none; }
+  .girar .tel { animation: none; transform: rotate(-90deg); }
+}
+
+/* Teléfono en horizontal: la página ocupa toda la pantalla y los controles flotan encima. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .visor-pdf .escena {
+    position: absolute;
+    inset: 0;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .visor-pdf canvas { border-radius: 0; }
+  .vbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 4;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 0;
+  }
+  .vbar .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vbar button { background: rgba(10, 27, 54, .75); }
+  .vnav {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    justify-content: space-between;
+    padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+  .vnav button { pointer-events: auto; background: rgba(10, 27, 54, .6); }
+  .vnav > span {
+    align-self: flex-end;
+    margin-bottom: max(6px, env(safe-area-inset-bottom));
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: rgba(10, 27, 54, .7);
+  }
 }
 
 /* Tarjeta de la propuesta */

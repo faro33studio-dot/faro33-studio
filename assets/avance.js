@@ -324,9 +324,31 @@
     return sesion.paginas.get(n);
   }
 
+  /* La página entra por el lado hacia el que se avanzó; la primera vez, invita a girar el teléfono. */
+  function entrarPagina(canvas, sesion) {
+    var lado = sesion.lado;
+    sesion.lado = 0;
+    if (lado && canvas.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      canvas.animate([{ transform: 'translateX(' + (lado * 48) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 220, easing: 'ease-out' });
+    }
+    if (!sesion.invitado) {
+      sesion.invitado = true;
+      if (window.matchMedia('(orientation: portrait) and (pointer: coarse)').matches) {
+        porId('v-girar').hidden = false;
+        sesion.aviso = setTimeout(ocultarGiro, 4000);
+      }
+    }
+  }
+
+  function ocultarGiro() {
+    porId('v-girar').hidden = true;
+  }
+
   async function navegarPropuesta(n) {
     var sesion = lectura;
     if (!sesion || n < 1 || n > propuesta.paginas) return;
+    sesion.lado = n > sesion.n ? 1 : n < sesion.n ? -1 : 0;
     sesion.n = n;
     var turno = ++sesion.turno;
     function vigente() { return lectura === sesion && sesion.turno === turno; }
@@ -336,7 +358,7 @@
     porId('v-pos').textContent = n + ' / ' + propuesta.paginas;
     porId('v-prev').disabled = n <= 1;
     porId('v-next').disabled = n >= propuesta.paginas;
-    porId('v-giro').hidden = n !== 1;
+    canvas.style.transform = '';
     estado.textContent = 'Cargando página…';
 
     try {
@@ -345,6 +367,7 @@
       await dibujarPagina(blob, canvas, propuesta.marca, vigente);
       if (!vigente()) return;
       estado.textContent = '';
+      entrarPagina(canvas, sesion);
       sesion.paginas.forEach(function (_pagina, indice) {
         if (indice !== n && indice !== n + 1) sesion.paginas.delete(indice);
       });
@@ -374,7 +397,12 @@
   }
 
   function limpiarLectura() {
-    if (lectura) lectura.control.abort();
+    if (lectura) {
+      lectura.control.abort();
+      clearTimeout(lectura.aviso);
+    }
+    ocultarGiro();
+    porId('lienzo').style.transform = '';
     lectura = null;
     vaciarCanvas(porId('lienzo'));
     porId('v-estado').textContent = '';
@@ -385,6 +413,41 @@
     limpiarLectura();
     var visor = porId('visor-propuesta');
     if (visor.open) visor.close();
+  }
+
+  /* Deslizar de lado cambia de página. Con zoom o dos dedos no hace nada. */
+  function prepararGestos() {
+    var escena = porId('lienzo').parentElement;
+    var lienzo = porId('lienzo');
+    var x0 = null, y0 = 0, t0 = 0, eje = '';
+    var vista = window.visualViewport;
+    function conZoom() { return vista && vista.scale > 1.01; }
+    function soltar() { x0 = null; lienzo.style.transform = ''; }
+    if (vista) vista.addEventListener('resize', function () { escena.style.touchAction = conZoom() ? 'auto' : ''; });
+    escena.addEventListener('touchstart', function (e) {
+      if (!lectura || e.touches.length !== 1 || conZoom()) { soltar(); return; }
+      ocultarGiro();
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); eje = '';
+    }, { passive: true });
+    escena.addEventListener('touchmove', function (e) {
+      if (x0 === null) return;
+      if (e.touches.length !== 1) { soltar(); return; }
+      var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      if (!eje && Math.max(Math.abs(dx), Math.abs(dy)) > 10) eje = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (eje !== 'x') return;
+      var tope = (dx > 0 && lectura.n <= 1) || (dx < 0 && lectura.n >= propuesta.paginas);
+      lienzo.style.transform = 'translateX(' + (tope ? dx / 4 : dx) + 'px)';
+    }, { passive: true });
+    escena.addEventListener('touchend', function (e) {
+      if (x0 === null || !lectura) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      var pasa = eje === 'x' && (Math.abs(dx) > 60 || (Math.abs(dx) > 30 && Date.now() - t0 < 250));
+      var n = lectura.n + (dx < 0 ? 1 : -1);
+      soltar();
+      if (pasa && n >= 1 && n <= propuesta.paginas) navegarPropuesta(n);
+    });
+    escena.addEventListener('touchcancel', soltar);
+    window.addEventListener('orientationchange', ocultarGiro);
   }
 
   function pintar(datos) {
@@ -496,6 +559,7 @@
   window.addEventListener('beforeprint', function () { if (lectura) porId('velo').hidden = false; });
   window.addEventListener('afterprint', actualizarVelo);
 
+  prepararGestos();
   porId('reintentar').addEventListener('click', cargar);
   porId('cerrar-visor').addEventListener('click', cerrarVisor);
   porId('visor').addEventListener('click', function (evento) {

@@ -151,11 +151,12 @@
   <div class="escena">
     <canvas id="lienzo" width="0" height="0" aria-label="Página de la propuesta"></canvas>
     <p id="v-estado" role="status"></p>
+    <div class="girar" id="v-girar" aria-hidden="true" hidden><span class="tel"></span><p>Gira tu teléfono<br>para verla en grande</p><small>o desliza para pasar de página</small></div>
     <div class="velo" id="velo" hidden>Contenido protegido<br>Vuelve a esta ventana para verlo</div>
   </div>
   <div class="vnav">
     <button id="v-prev" type="button" aria-label="Página anterior">‹</button>
-    <span><span id="v-pos" aria-live="polite"></span><small id="v-giro">Gira el teléfono para verla más grande</small></span>
+    <span><span id="v-pos" aria-live="polite"></span><small id="v-giro">Gíralo para verla más grande · desliza para avanzar</small></span>
     <button id="v-next" type="button" aria-label="Página siguiente">›</button>
   </div>
 </dialog>
