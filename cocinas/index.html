@@ -299,6 +299,17 @@ p.lead{
 .back::after,.mbs-more a::after,.mb-link::after,.row a.val::after,a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-14px -8px}
 .ls-dots button::after{content:"";position:absolute;inset:-9px}
 /* PREGUNTAS FRECUENTES */
+.br-grid{ display:grid; gap:32px; align-items:center; }
+.br-portada{ display:block; width:min(240px,62vw); margin:0 auto; box-shadow:0 18px 40px rgba(10,27,54,.18); border-radius:4px; overflow:hidden; transition:transform .26s cubic-bezier(.2,.7,.2,1); }
+.br-portada:hover{ transform:translateY(-4px); }
+.br-portada img{ display:block; width:100%; height:auto; }
+.br-texto .lead{ max-width:52ch; }
+.bro{ display:inline-flex; align-items:center; gap:12px; min-height:52px; margin-top:22px; padding:0 26px; border-radius:999px; background:var(--navy-800); color:#fff; text-decoration:none; font-family:var(--font-ui); font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; transition:background-color .2s; }
+.bro span{ font-weight:400; letter-spacing:.04em; text-transform:none; opacity:.8; }
+.bro:hover{ background:var(--navy-900); }
+.bro:focus-visible,.br-portada:focus-visible{ outline:2px solid var(--brass-500); outline-offset:3px; }
+@media (min-width:900px){ .br-grid{ grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:72px; } .br-portada{ width:100%; margin:0; } }
+@media (prefers-reduced-motion:reduce){ .br-portada{ transition:none; } .br-portada:hover{ transform:none; } }
 .faq{ background:var(--linen-100); }
 .faq-list{ border-top:1px solid var(--sand-200); max-width:820px; }
 .faq-item{ border-bottom:1px solid var(--sand-200); }
@@ -590,6 +601,21 @@ html.js .faq .reveal{ opacity:1; transform:none; }
   </div>
 </section>
 
+<!-- BROCHURE (2026-12-15, PDF hecho por el dueño) -->
+<section class="block cream brochure" id="brochure" aria-labelledby="brochure-title">
+  <div class="wrap br-grid">
+    <a class="br-portada" href="/assets/brochure/faro33-cocinas.pdf" download="Faro33-Cocinas.pdf" type="application/pdf" data-brochure="cocinas-brochure-portada" aria-label="Descargar el brochure de cocinas en PDF">
+      <picture><source type="image/webp" srcset="/cocinas/assets/brochure-portada.webp"><img src="/cocinas/assets/brochure-portada.jpg" alt="Portada del brochure Cocinas diseñadas" width="600" height="1067" loading="lazy"></picture>
+    </a>
+    <div class="br-texto">
+      <p class="eyebrow">Brochure</p>
+      <h2 class="section-title" id="brochure-title">Todo en un solo <em>brochure.</em></h2>
+      <p class="lead">Cuatro cocinas del estudio, los materiales, cómo trabajamos y la garantía. Nueve páginas para ver con calma o compartir con quien decide contigo.</p>
+      <a class="bro" href="/assets/brochure/faro33-cocinas.pdf" download="Faro33-Cocinas.pdf" type="application/pdf" data-brochure="cocinas-brochure">Descargar el brochure <span>PDF · 4.1 MB</span></a>
+    </div>
+  </div>
+</section>
+
 <section class="block faq" id="preguntas" aria-labelledby="faq-title">
   <div class="wrap">
     <p class="eyebrow">Preguntas frecuentes</p>
@@ -867,6 +893,14 @@ html.js .gal-layer.is-on{ transform:scale(1); }
     if (a) fire(a.getAttribute('aria-label') || (function(n){var c=n.cloneNode(true);[].forEach.call(c.querySelectorAll('[aria-hidden="true"]'),function(x){x.parentNode&&x.parentNode.removeChild(x)});return c.textContent.replace(/\s+/g,' ').trim().slice(0,40)})(a) || 'WhatsApp');
   }, true);
   window.f33TrackWhatsApp = fire; // callable from form handlers
+  /* Brochure: evento propio, nunca Lead (patrón de /cortinas/) */
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[data-brochure]') : null;
+    if (!a) return;
+    var src = (a.getAttribute('data-brochure') || 'brochure').slice(0,40);
+    try { if (typeof fbq === 'function') fbq('trackCustom','DescargaBrochure',{content_name:'Brochure cocinas',content_category:'Cocinas',src:src,source_url:location.pathname}); } catch(err){}
+    try { if (typeof gtag === 'function') gtag('event','brochure_download',{event_category:'Brochure',event_label:'Cocinas: '+src,file_name:'faro33-cocinas.pdf',src:src}); } catch(err){}
+  }, true);
 })();
 </script>
 <script>
