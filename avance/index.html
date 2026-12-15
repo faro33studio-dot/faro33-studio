@@ -26,121 +26,148 @@
   <h1>Este enlace ya no está activo.</h1>
   <p>Escríbenos por WhatsApp y con gusto te compartimos uno nuevo.</p>
   <a id="wa-invalido" class="whatsapp" href="https://wa.me/526675402559" target="_blank" rel="noopener noreferrer">Escribirnos por WhatsApp</a>
+  <button id="reintentar-invalido" class="boton reintentar" type="button">Reintentar</button>
 </div>
 
 <div id="error-red" class="estado" hidden>
   <p class="lbl">Sin conexión</p>
   <h1>No pudimos cargar tu proyecto.</h1>
   <p>Revisa tu conexión e inténtalo de nuevo.</p>
-  <button id="reintentar" class="boton" type="button">Reintentar</button>
+  <button id="reintentar" class="boton reintentar" type="button">Reintentar</button>
 </div>
 
-<section id="s-home" aria-labelledby="h-nombre" hidden>
-  <div class="estrellas" id="estrellas" aria-hidden="true"></div>
-  <div class="escena-faro" aria-hidden="true">
-    <svg viewBox="0 0 340 357" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="gh" x1="0" x2="1"><stop offset="0" stop-color="#FFF3CF" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3CF" stop-opacity="0"/></linearGradient>
-        <radialGradient id="gl"><stop offset="0" stop-color="#FFE9A8" stop-opacity="1"/><stop offset=".4" stop-color="#E2C99A" stop-opacity=".45"/><stop offset="1" stop-color="#E2C99A" stop-opacity="0"/></radialGradient>
-        <linearGradient id="gt" x1="0" x2="1"><stop offset="0" stop-color="#E6DDCB"/><stop offset="1" stop-color="#C9BCA1"/></linearGradient>
-      </defs>
-      <g class="haz">
-        <polygon points="170,98 340,52 340,144" fill="url(#gh)" opacity=".85"/>
-        <polygon points="170,98 0,52 0,144" fill="url(#gh)" opacity=".0"/>
-      </g>
-      <circle class="halo" cx="170" cy="98" r="46" fill="url(#gl)"/>
-      <!-- torre estilo logo -->
-      <line x1="170" y1="56" x2="170" y2="72" stroke="#E6DDCB" stroke-width="2"/><circle cx="170" cy="72" r="3.2" fill="#E6DDCB"/>
-      <polygon points="154,90 186,90 178,76 162,76" fill="#E6DDCB"/>
-      <rect x="156" y="90" width="28" height="20" fill="#FFE9A8" opacity=".97"/>
-      <g stroke="#13305C" stroke-width="1.6"><line x1="163" y1="90" x2="163" y2="110"/><line x1="170" y1="90" x2="170" y2="110"/><line x1="177" y1="90" x2="177" y2="110"/></g>
-      <rect x="150" y="108" width="40" height="5" fill="#E6DDCB"/>
-      <g stroke="#E6DDCB" stroke-width="1.4"><line x1="153" y1="113" x2="153" y2="120"/><line x1="161" y1="113" x2="161" y2="120"/><line x1="170" y1="113" x2="170" y2="120"/><line x1="179" y1="113" x2="179" y2="120"/><line x1="187" y1="113" x2="187" y2="120"/></g>
-      <rect x="150" y="119" width="40" height="3" fill="#E6DDCB"/>
-      <polygon points="155.6,122 184.4,122 185.8,150 154.2,150" fill="#F4EFE5" />
-      <polygon points="154.2,150 185.8,150 186.9,172 153.1,172" fill="#2A5A94" stroke="#F4EFE5" stroke-width="1.2"/>
-      <polygon points="153.1,172 186.9,172 189.4,222 150.6,222" fill="#F4EFE5" />
-      <polygon points="150.6,222 189.4,222 190.6,246 149.4,246" fill="#2A5A94" stroke="#F4EFE5" stroke-width="1.2"/>
-      <polygon points="146,246 194,246 197,304 143,304" fill="#F4EFE5"/>
-      <polygon points="146,246 194,246 195,251 145,251" fill="#C9BCA1"/>
-      <rect x="165.5" y="184" width="9" height="18" rx="3" fill="#13305C"/><rect x="167.0" y="186" width="6" height="14" rx="2" fill="#FFE9A8" opacity=".55"/><rect x="166.5" y="228" width="7" height="13" rx="3" fill="#13305C"/><rect x="168.0" y="230" width="4" height="9" rx="2" fill="#FFE9A8" opacity=".55"/><rect x="165.0" y="262" width="10" height="24" rx="3" fill="#13305C"/><rect x="166.5" y="264" width="7" height="20" rx="2" fill="#FFE9A8" opacity=".55"/>
-      <!-- rocas -->
-      <path d="M92 318 L118 306 L136 312 L150 298 L170 304 L196 296 L214 308 L246 304 L258 320 Z" fill="#F4EFE5" opacity=".92"/>
-      <path d="M92 318 L258 320 L270 334 L80 334 Z" fill="#1E4276"/>
-      <g stroke="#F4EFE5" stroke-width="2.2" stroke-linecap="round" opacity=".8"><path d="M40 306 h40"/><path d="M262 300 h46"/><path d="M60 322 h24"/><path d="M276 316 h30"/></g>
-      <!-- mar -->
-      <path class="ola" d="M20 336 Q60 328 100 336 T180 336 T260 336 T320 336" stroke="#4972A8" stroke-width="2" fill="none" opacity=".7"/>
-      <path class="ola" d="M10 348 Q50 340 90 348 T170 348 T250 348 T330 348" stroke="#4972A8" stroke-width="2" fill="none" opacity=".45"/>
+<section id="s-home" class="welcome" aria-labelledby="h-bienvenida" hidden>
+  <div class="stars" id="estrellas" aria-hidden="true"></div>
+  <div class="brand">FARO 33 · STUDIO</div>
+  <div class="lighthouse">
+    <svg class="beam" viewBox="0 0 300 100" aria-hidden="true">
+      <path d="M150 50 L300 0 L300 100 Z" fill="#ead7a8" opacity=".35"/>
+      <path d="M150 50 L0 0 L0 100 Z" fill="#ead7a8" opacity=".2"/>
     </svg>
+    <span class="halo" aria-hidden="true"></span>
+    <img class="logo" src="/assets/avance/faro-logo.svg" alt="Faro de Faro 33 Studio" width="146" height="254">
   </div>
-  <div class="bien">
-    <div class="lbl">Faro 33 · Studio</div>
-    <h1 id="h-nombre"></h1>
-    <p>Tu espacio, bien diseñado, de principio a fin.</p>
-    <button class="boton" id="h-entrar" type="button">Ver mi proyecto</button>
-  </div>
+  <h1 id="h-bienvenida">Tu proyecto,<br><em>en camino.</em></h1>
+  <p><span class="name-reveal" id="h-nombre"></span><br>Un espacio para mirar todo lo que vamos creando contigo.</p>
+  <button class="btn" id="h-entrar" type="button">Ver mi proyecto →</button>
+  <small>Espacios que inspiran</small>
 </section>
 
 <div id="contenido" hidden>
-  <header class="cabecera">
-    <div class="cabecera-superior">
-      <div class="lbl">Faro 33 · Studio</div>
-      <div class="etiqueta">Mi proyecto</div>
+  <div class="compact" id="compact" aria-hidden="true">
+    <span id="compact-titulo"></span>
+    <strong id="compact-porcentaje"></strong>
+  </div>
+
+  <header class="hero">
+    <div class="shell">
+      <div class="top">
+        <span class="brand">FARO 33 · STUDIO</span>
+        <span>Tu espacio privado</span>
+      </div>
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow" id="saludo"></p>
+          <h1 id="titulo" tabindex="-1"></h1>
+          <p class="details" id="lugar"></p>
+        </div>
+        <div>
+          <div class="progress-row">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44"></circle>
+                <circle id="anillo-progreso" cx="50" cy="50" r="44" pathLength="100"></circle>
+              </svg>
+              <div class="percent"><span id="porcentaje">0</span><small>%</small></div>
+            </div>
+            <div class="progress-label">de avance<br>de tu proyecto</div>
+          </div>
+          <div class="bar" id="progreso" role="progressbar" aria-label="Avance del proyecto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="barra"></span>
+          </div>
+          <div class="week-marks" id="regla" aria-hidden="true"></div>
+          <div class="weeks">
+            <span>Semana 1</span>
+            <span id="semana-texto"></span>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="lbl saludo" id="saludo">Hola</div>
-    <h1 id="titulo" tabindex="-1"></h1>
-    <p class="lugar" id="lugar"></p>
-    <div class="porcentaje" id="porcentaje-caja">
-      <span class="cifra"><span id="porcentaje">0</span><small>%</small></span>
-      <span class="lbl">de avance</span>
-    </div>
-    <div class="regla" id="regla" aria-hidden="true"></div>
-    <div class="regla-texto"><span>Semana 1</span><span id="semana-texto"></span></div>
   </header>
 
-  <main class="contenido" id="contenido-principal">
-    <section class="seccion" id="bloque-propuesta" aria-label="Propuesta" hidden>
-      <button class="tarjeta-propuesta" id="abrir-propuesta" type="button">
-        <canvas id="portada-propuesta" width="0" height="0" aria-hidden="true" hidden></canvas>
-        <span class="cuerpo">
-          <span class="lbl" id="propuesta-fecha"></span>
-          <span class="bo propuesta-titulo" id="propuesta-titulo"></span>
-          <span class="propuesta-sub" id="propuesta-sub"></span>
-          <span class="ver">Ver propuesta</span>
-        </span>
-      </button>
-      <p class="nota-propuesta">Para cuidar tu proyecto, la propuesta se ve solo aquí: no se puede descargar, copiar ni imprimir.</p>
-    </section>
-
-    <section class="seccion" id="bloque-proximo" aria-labelledby="proximo-rotulo" hidden>
-      <div class="proximo">
-        <div class="lbl" id="proximo-rotulo">Lo que sigue</div>
+  <main class="content shell" id="contenido-principal">
+    <div class="grid" id="rejilla">
+      <section class="card next" id="bloque-proximo" aria-labelledby="proximo-rotulo" hidden>
+        <p class="eyebrow" id="proximo-rotulo">01 / Lo que sigue</p>
         <h2 id="proximo-titulo"></h2>
         <p id="proximo-texto"></p>
+      </section>
+
+      <section class="seccion-propuesta" id="bloque-propuesta" aria-label="Propuesta" hidden>
+        <button class="card proposal" id="abrir-propuesta" type="button">
+          <span class="proposal-art" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <canvas id="portada-propuesta" width="0" height="0" aria-hidden="true" hidden></canvas>
+          </span>
+          <span class="propuesta-cuerpo">
+            <span class="eyebrow" id="propuesta-fecha"></span>
+            <h2 class="propuesta-titulo" id="propuesta-titulo"></h2>
+            <p class="propuesta-sub" id="propuesta-sub"></p>
+            <span class="link">Abrir propuesta ↗</span>
+          </span>
+        </button>
+        <p class="nota-propuesta">Para cuidar tu proyecto, la propuesta se ve solo aquí: no se puede descargar, copiar ni imprimir.</p>
+      </section>
+    </div>
+
+    <section class="section" aria-labelledby="etapas-rotulo">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow muted">Tu recorrido</p>
+          <h2 id="etapas-rotulo">Cada paso cuenta.</h2>
+        </div>
+        <p class="muted">Toca una etapa<br>para conocer más</p>
       </div>
+      <ol class="stages" id="etapas" aria-label="Etapas del proyecto"></ol>
     </section>
 
-    <section class="seccion" aria-labelledby="etapas-rotulo">
-      <div class="lbl rotulo" id="etapas-rotulo">Etapas</div>
-      <ol class="etapas" id="etapas" aria-label="Etapas del proyecto"></ol>
+    <section class="section" aria-labelledby="novedades-rotulo">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow muted">Diario del proyecto</p>
+          <h2 id="novedades-rotulo">Las últimas novedades.</h2>
+        </div>
+      </div>
+      <div class="news-grid" id="novedades" tabindex="0" aria-label="Carrusel de novedades"></div>
+      <div class="dots" id="novedades-puntos" aria-label="Elegir novedad"></div>
     </section>
 
-    <section class="seccion" aria-labelledby="novedades-rotulo">
-      <div class="lbl rotulo" id="novedades-rotulo">Novedades</div>
-      <div id="novedades"></div>
-    </section>
-
-    <a id="wa-proyecto" class="whatsapp" href="https://wa.me/526675402559" target="_blank" rel="noopener noreferrer">Escribirnos por WhatsApp</a>
-    <p class="pie">Esta página es privada y solo la ves tú.<br>Faro 33 Studio · Blv. Pedro María Anaya 1142-E, Culiacán</p>
+    <footer class="footer">
+      <a id="wa-proyecto" href="https://wa.me/526675402559" target="_blank" rel="noopener noreferrer">¿Tienes dudas? Escríbenos por WhatsApp ↗</a>
+      <p>Esta página es privada y solo la ves tú.<br>Faro 33 Studio · Espacios que inspiran</p>
+    </footer>
   </main>
 </div>
 
-<dialog id="visor" class="visor" aria-labelledby="visor-titulo">
-  <div class="visor-cabecera">
-    <h2 id="visor-titulo">Foto</h2>
-    <button id="cerrar-visor" class="boton" type="button">Cerrar</button>
+<dialog class="modal" id="visor-novedad" aria-labelledby="novedad-titulo">
+  <div class="modal-head">
+    <h2 id="novedad-titulo"></h2>
+    <button class="close" id="novedad-cerrar" type="button" autofocus>Cerrar</button>
   </div>
-  <img id="visor-imagen" alt="">
+  <div class="modal-body">
+    <p id="novedad-texto"></p>
+    <div id="novedad-galeria">
+      <div class="photos" id="novedad-fotos" tabindex="0" aria-label="Galería de fotos"></div>
+      <div class="dots" id="novedad-puntos-foto" aria-label="Elegir foto"></div>
+      <div class="nav">
+        <button id="foto-anterior" type="button" aria-label="Foto anterior">←</button>
+        <span id="foto-contador" aria-live="polite"></span>
+        <button id="foto-siguiente" type="button" aria-label="Foto siguiente">→</button>
+      </div>
+      <p class="hint">Desliza o usa las flechas para ver las fotos</p>
+    </div>
+  </div>
 </dialog>
 
 <dialog class="visor-pdf" id="visor-propuesta" aria-labelledby="v-titulo">

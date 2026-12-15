@@ -11,12 +11,29 @@
   const WHATSAPP = '526675402559';
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun',
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var NOTAS_ETAPA = {
+    'Medición': 'Medimos tu espacio con detalle.',
+    'Diseño y aprobación': 'Damos forma a la propuesta y la revisamos contigo.',
+    'Fabricación en taller': 'Fabricamos cada pieza en nuestro taller.',
+    'Instalación': 'Instalamos en tu espacio.',
+    'Entrega y revisión': 'Revisamos todo contigo y te entregamos.'
+  };
   var token = '';
   var urlsFotos = [];
+  var fotosCache = new Map();
   var bienvenidaVista = false;
   var propuesta = null;
   var portada = null;
   var lectura = null;
+  var porcentajeActual = 0;
+  var tituloProyecto = '';
+  var observador = null;
+  var celebradas = new Set();
+  var contadorToken = null;
+  var temporizadorHero = null;
+  var novedadActual = null;
+  var fotosActuales = [];
+  var fotoIndice = 0;
 
   function porId(id) {
     return document.getElementById(id);
@@ -31,6 +48,11 @@
 
   function limpiar(nodo) {
     while (nodo.firstChild) nodo.removeChild(nodo.firstChild);
+  }
+
+  function reducidoMovimiento() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   function mostrar(estado) {
@@ -86,7 +108,8 @@
     var regla = porId('regla');
     limpiar(regla);
     for (var i = 1; i <= semanas; i += 1) {
-      var marca = crear('span', 'marca ' + (i <= actual ? 'hecha' : 'pendiente'));
+      var marca = crear('i', i === actual ? 'current' : '');
+      marca.style.setProperty('--i', String(i - 1));
       marca.setAttribute('aria-hidden', 'true');
       regla.appendChild(marca);
     }
@@ -102,66 +125,107 @@
     return fecha ? 'Programada · ' + fecha : 'Pendiente';
   }
 
+  function notaEtapa(nombre) {
+    return Object.prototype.hasOwnProperty.call(NOTAS_ETAPA, nombre)
+      ? NOTAS_ETAPA[nombre]
+      : '';
+  }
+
+  function marcaCheck() {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'check');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M4 12 L9 17 L20 6');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function alternarEtapa(boton, detalle, plus) {
+    var abierta = boton.getAttribute('aria-expanded') === 'true';
+    boton.setAttribute('aria-expanded', abierta ? 'false' : 'true');
+    if (abierta) {
+      detalle.setAttribute('inert', '');
+      detalle.inert = true;
+    } else {
+      detalle.removeAttribute('inert');
+      detalle.inert = false;
+    }
+    plus.textContent = abierta ? '+' : '−';
+  }
+
   function pintarEtapas(etapas) {
     var lista = porId('etapas');
     limpiar(lista);
-    etapas.forEach(function (etapa, indice) {
-      var elemento = crear('li', 'etapa ' + etapa.estado);
-      if (etapa.estado === 'now') elemento.setAttribute('aria-current', 'step');
+    var validas = Array.isArray(etapas) ? etapas : [];
+    validas.forEach(function (etapa, indice) {
+      if (!etapa || typeof etapa !== 'object') return;
+      var estado = etapa.estado === 'ok' || etapa.estado === 'now' || etapa.estado === 'next'
+        ? etapa.estado
+        : 'next';
+      var elemento = crear('li', 'stage ' + estado);
+      if (estado === 'now') elemento.setAttribute('aria-current', 'step');
 
-      var marca = crear('div', 'marca');
-      var circulo = crear('span', 'circulo');
-      if (etapa.estado === 'ok') circulo.textContent = '✓';
-      else if (etapa.estado === 'now') circulo.textContent = '●';
-      else circulo.textContent = String(indice + 1);
-      circulo.setAttribute('aria-hidden', 'true');
-      marca.appendChild(circulo);
-      marca.appendChild(crear('span', 'linea'));
-      elemento.appendChild(marca);
+      var nombre = etapa.nombre === undefined || etapa.nombre === null
+        ? ''
+        : String(etapa.nombre);
+      var nota = notaEtapa(nombre);
 
-      var texto = crear('div', 'texto');
-      texto.appendChild(crear('h3', '', etapa.nombre));
-      texto.appendChild(crear('p', '', textoEtapa(etapa)));
-      elemento.appendChild(texto);
+      var numero = crear('span', 'number');
+      numero.setAttribute('aria-hidden', 'true');
+      if (estado === 'ok') numero.appendChild(marcaCheck());
+      else numero.textContent = String(indice + 1).padStart(2, '0');
+
+      var texto = crear('span', 'stage-text');
+      texto.appendChild(crear('strong', '', nombre));
+      texto.appendChild(crear('span', 'status', textoEtapa(etapa)));
+
+      if (nota) {
+        var boton = crear('button');
+        boton.type = 'button';
+        boton.setAttribute('aria-expanded', 'false');
+        var idDetalle = 'detalle-etapa-' + indice;
+        boton.setAttribute('aria-controls', idDetalle);
+        boton.appendChild(numero);
+        boton.appendChild(texto);
+        var plus = crear('span', 'plus', '+');
+        plus.setAttribute('aria-hidden', 'true');
+        boton.appendChild(plus);
+        elemento.appendChild(boton);
+
+        var detalle = crear('div', 'stage-detail');
+        detalle.id = idDetalle;
+        detalle.setAttribute('inert', '');
+        detalle.inert = true;
+        detalle.appendChild(crear('div', '', nota));
+        elemento.appendChild(detalle);
+
+        boton.addEventListener('click', function () {
+          alternarEtapa(boton, detalle, plus);
+        });
+        if (estado === 'now') {
+          boton.setAttribute('aria-expanded', 'true');
+          detalle.removeAttribute('inert');
+          detalle.inert = false;
+          plus.textContent = '−';
+        }
+      } else {
+        var fila = crear('div', 'stage-cabeza');
+        fila.appendChild(numero);
+        fila.appendChild(texto);
+        elemento.appendChild(fila);
+      }
       lista.appendChild(elemento);
     });
   }
 
-  function abrirVisor(url, alt) {
-    var visor = porId('visor');
-    var imagen = porId('visor-imagen');
-    imagen.src = url;
-    imagen.alt = alt || 'Foto del avance';
-    porId('visor-titulo').textContent = alt || 'Foto';
-    if (typeof visor.showModal === 'function') {
-      if (!visor.open) visor.showModal();
-    } else {
-      visor.setAttribute('open', 'open');
-    }
-  }
-
-  function cerrarVisor() {
-    var visor = porId('visor');
-    if (typeof visor.close === 'function' && visor.open) visor.close();
-    else {
-      visor.removeAttribute('open');
-      porId('visor-imagen').removeAttribute('src');
-    }
-  }
-
-  function cargarFoto(contenedor, avance, n, alt) {
-    var boton = crear('button', 'foto');
-    boton.type = 'button';
-    boton.setAttribute('aria-label', 'Abrir foto ' + n + ' del avance');
-    var imagen = document.createElement('img');
-    imagen.alt = alt;
-    imagen.loading = 'lazy';
-    boton.appendChild(imagen);
-    contenedor.appendChild(boton);
-
-    var url = API + '/avance/foto?id=' + encodeURIComponent(String(avance.id)) +
+  function cargarFotoUrl(idAvance, n) {
+    var clave = String(idAvance) + '|' + String(n);
+    if (fotosCache.has(clave)) return fotosCache.get(clave);
+    var url = API + '/avance/foto?id=' + encodeURIComponent(String(idAvance)) +
       '&n=' + encodeURIComponent(String(n));
-    fetch(url, {
+    var promesa = fetch(url, {
       headers: { 'X-F33-Avance': token },
       cache: 'no-store'
     }).then(function (respuesta) {
@@ -170,71 +234,505 @@
     }).then(function (blob) {
       var objeto = URL.createObjectURL(blob);
       urlsFotos.push(objeto);
-      imagen.src = objeto;
-      boton.addEventListener('click', function () { abrirVisor(objeto, alt); });
+      return objeto;
     }).catch(function () {
-      boton.remove();
+      fotosCache.delete(clave);
+      return null;
     });
+    fotosCache.set(clave, promesa);
+    return promesa;
+  }
+
+  function abrirDialogo(dialogo, origen) {
+    if (!dialogo) return;
+    if (typeof dialogo.showModal === 'function') {
+      if (!dialogo.open) dialogo.showModal();
+    } else {
+      dialogo.setAttribute('open', 'open');
+    }
+    if (origen && !reducidoMovimiento()) animarApertura(origen, dialogo);
+  }
+
+  function cerrarDialogo(dialogo) {
+    if (!dialogo) return;
+    if (typeof dialogo.close === 'function' && dialogo.open) dialogo.close();
+    else dialogo.removeAttribute('open');
+  }
+
+  function animarApertura(origen, dialogo) {
+    if (!origen || !dialogo || typeof dialogo.animate !== 'function') return;
+    var a = origen.getBoundingClientRect();
+    var b = dialogo.getBoundingClientRect();
+    var ancho = b.width || 1;
+    var alto = b.height || 1;
+    dialogo.animate([
+      {
+        transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' +
+          (a.width / ancho) + ',' + (a.height / alto) + ')',
+        opacity: .55,
+        transformOrigin: 'top left'
+      },
+      { transform: 'none', opacity: 1, transformOrigin: 'top left' }
+    ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+
+  function actualizarFoto() {
+    var total = fotosActuales.length;
+    var contador = porId('foto-contador');
+    var anterior = porId('foto-anterior');
+    var siguiente = porId('foto-siguiente');
+    if (!total) {
+      contador.textContent = '';
+      anterior.disabled = true;
+      siguiente.disabled = true;
+      return;
+    }
+    if (fotoIndice < 0) fotoIndice = 0;
+    if (fotoIndice > total - 1) fotoIndice = total - 1;
+    contador.textContent = 'Foto ' + (fotoIndice + 1) + ' de ' + total;
+    anterior.disabled = fotoIndice === 0;
+    siguiente.disabled = fotoIndice === total - 1;
+    var puntos = porId('novedad-puntos-foto').querySelectorAll('button');
+    Array.prototype.forEach.call(puntos, function (b, i) {
+      b.setAttribute('aria-current', i === fotoIndice ? 'true' : 'false');
+    });
+  }
+
+  function irAFoto(indice) {
+    var total = fotosActuales.length;
+    if (!total) return;
+    if (indice < 0) indice = 0;
+    if (indice > total - 1) indice = total - 1;
+    fotoIndice = indice;
+    var cont = porId('novedad-fotos');
+    if (cont) {
+      cont.scrollTo({
+        left: fotoIndice * cont.clientWidth,
+        behavior: reducidoMovimiento() ? 'auto' : 'smooth'
+      });
+    }
+    actualizarFoto();
+  }
+
+  function moverFoto(delta) {
+    irAFoto(fotoIndice + delta);
+  }
+
+  function abrirNovedad(avance, origen) {
+    var dialogo = porId('visor-novedad');
+    novedadActual = avance || {};
+    fotosActuales = (Array.isArray(novedadActual.fotos) ? novedadActual.fotos : [])
+      .filter(function (foto) { return foto && foto.n !== undefined && foto.n !== null; });
+    fotoIndice = 0;
+    porId('novedad-titulo').textContent = novedadActual.titulo || '';
+    porId('novedad-texto').textContent = novedadActual.texto || '';
+
+    var cont = porId('novedad-fotos');
+    var puntos = porId('novedad-puntos-foto');
+    limpiar(cont);
+    limpiar(puntos);
+    porId('novedad-galeria').hidden = fotosActuales.length === 0;
+
+    fotosActuales.forEach(function (foto, i) {
+      var div = crear('div', 'photo');
+      var img = document.createElement('img');
+      img.alt = 'Foto ' + (i + 1) + ' del avance: ' + tituloProyecto;
+      img.decoding = 'async';
+      div.appendChild(img);
+      cont.appendChild(div);
+      cargarFotoUrl(novedadActual.id, foto.n).then(function (url) {
+        if (url && novedadActual === avance) img.src = url;
+      });
+      var punto = crear('button');
+      punto.type = 'button';
+      punto.setAttribute('aria-label', 'Ver foto ' + (i + 1));
+      punto.addEventListener('click', function () { irAFoto(i); });
+      puntos.appendChild(punto);
+    });
+
+    abrirDialogo(dialogo, origen);
+    actualizarFoto();
+    cont.scrollLeft = 0;
+  }
+
+  function cerrarNovedad() {
+    cerrarDialogo(porId('visor-novedad'));
+    novedadActual = null;
+    fotosActuales = [];
+    fotoIndice = 0;
   }
 
   function pintarNovedades(novedades, titulo) {
     var caja = porId('novedades');
+    var puntos = porId('novedades-puntos');
     limpiar(caja);
+    limpiar(puntos);
     if (!Array.isArray(novedades) || novedades.length === 0) {
       caja.appendChild(crear('p', 'vacio', 'Aquí verás las novedades del proyecto.'));
       return;
     }
     novedades.forEach(function (avance, indice) {
-      var articulo = crear('article', 'novedad');
-      var fecha = fechaCorta(avance.fecha);
-      articulo.appendChild(crear('div', 'lbl fecha',
-        fecha + (indice === 0 ? ' · nuevo' : '')));
-      articulo.appendChild(crear('h3', '', avance.titulo));
-      articulo.appendChild(crear('p', 'texto', avance.texto));
-
-      if (Array.isArray(avance.fotos) && avance.fotos.length > 0) {
-        var fotos = crear('div', 'fotos-novedad' +
-          (avance.fotos.length === 1 ? ' una' : ''));
-        avance.fotos.forEach(function (foto) {
-          cargarFoto(fotos, avance, foto.n,
-            'Foto ' + foto.n + ' del avance: ' + (titulo || ''));
+      if (!avance || typeof avance !== 'object') return;
+      var articulo = crear('article', 'card news');
+      var boton = crear('button');
+      boton.type = 'button';
+      var thumb = crear('span', 'thumb');
+      var fotos = (Array.isArray(avance.fotos) ? avance.fotos : [])
+        .filter(function (foto) { return foto && foto.n !== undefined && foto.n !== null; });
+      if (fotos.length > 0) {
+        thumb.appendChild(crear('span', 'chip',
+          fotos.length + (fotos.length === 1 ? ' foto' : ' fotos')));
+        var img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        cargarFotoUrl(avance.id, fotos[0].n).then(function (url) {
+          if (url) {
+            img.src = url;
+            if (thumb.firstChild) thumb.insertBefore(img, thumb.firstChild);
+            else thumb.appendChild(img);
+          }
         });
-        articulo.appendChild(fotos);
       }
+      boton.appendChild(thumb);
+      var copy = crear('span', 'news-copy');
+      var fecha = fechaCorta(avance.fecha);
+      var etiqueta = fecha + (indice === 0 ? (fecha ? ' · nuevo' : 'nuevo') : '');
+      copy.appendChild(crear('span', 'eyebrow muted', etiqueta));
+      copy.appendChild(crear('h3', '', avance.titulo || ''));
+      copy.appendChild(crear('p', '', avance.texto || ''));
+      copy.appendChild(crear('span', 'link', 'Ver novedad →'));
+      boton.appendChild(copy);
+      boton.addEventListener('click', function () { abrirNovedad(avance, boton); });
+      articulo.appendChild(boton);
       caja.appendChild(articulo);
+
+      var punto = crear('button');
+      punto.type = 'button';
+      punto.setAttribute('aria-label', 'Ver novedad ' + (indice + 1));
+      punto.setAttribute('aria-current', indice === 0 ? 'true' : 'false');
+      punto.addEventListener('click', function () {
+        articulo.scrollIntoView({
+          behavior: reducidoMovimiento() ? 'auto' : 'smooth',
+          block: 'nearest',
+          inline: 'start'
+        });
+      });
+      puntos.appendChild(punto);
+    });
+    if (!caja.querySelector('.news')) {
+      caja.appendChild(crear('p', 'vacio', 'Aquí verás las novedades del proyecto.'));
+      limpiar(puntos);
+    }
+  }
+
+  function actualizarPuntosNovedad() {
+    var caja = porId('novedades');
+    var botones = porId('novedades-puntos').querySelectorAll('button');
+    if (!caja || botones.length === 0) return;
+    var tarjetas = caja.querySelectorAll('.news');
+    if (!tarjetas.length) return;
+    var x = caja.scrollLeft;
+    var mejor = 0;
+    var mejorDistancia = Infinity;
+    for (var j = 0; j < tarjetas.length; j += 1) {
+      var distancia = Math.abs(tarjetas[j].offsetLeft - tarjetas[0].offsetLeft - x);
+      if (distancia < mejorDistancia) {
+        mejorDistancia = distancia;
+        mejor = j;
+      }
+    }
+    Array.prototype.forEach.call(botones, function (b, j) {
+      b.setAttribute('aria-current', j === mejor ? 'true' : 'false');
     });
   }
 
   function mostrarProyecto(cliente) {
     try {
-      bienvenidaVista = bienvenidaVista || sessionStorage.getItem('f33-avance-bienvenida') === '1';
+      bienvenidaVista = bienvenidaVista ||
+        sessionStorage.getItem('f33-avance-bienvenida') === '1';
     } catch {
       // El acceso sigue funcionando con el almacenamiento deshabilitado.
     }
     if (bienvenidaVista) {
       mostrar('contenido');
+      prepararContenido();
       return;
     }
 
-    var titulo = porId('h-nombre');
-    var nombre = cliente.trim().split(/\s+/)[0];
-    titulo.textContent = nombre ? 'Bienvenido, ' : 'Bienvenido';
-    if (nombre) titulo.appendChild(crear('em', '', nombre));
-    var estrellas = porId('estrellas');
-    if (!estrellas.firstChild) {
-      for (var i = 0; i < 38; i += 1) {
-        var estrella = crear('i');
-        estrella.style.left = Math.random() * 100 + '%';
-        estrella.style.top = Math.random() * 62 + '%';
-        estrella.style.animationDelay = -Math.random() * 3.4 + 's';
-        estrellas.appendChild(estrella);
-      }
-    }
+    var nombre = String(cliente || '').trim().split(/\s+/)[0];
+    var saludo = porId('h-nombre');
+    saludo.textContent = nombre ? 'Hola, ' + nombre + '.' : 'Hola.';
     bienvenidaVista = true;
     try {
       sessionStorage.setItem('f33-avance-bienvenida', '1');
     } catch { /* Se conserva en memoria hasta que se recargue la página. */ }
     mostrar('s-home');
+  }
+
+  function splitTitle() {
+    var h = porId('titulo');
+    if (!h || h.querySelector('.w')) return;
+    var texto = String(h.textContent || '');
+    limpiar(h);
+    var trozos = texto.split(/(\s+)/);
+    trozos.forEach(function (trozo) {
+      if (!trozo) return;
+      if (/^\s+$/.test(trozo)) {
+        h.appendChild(document.createTextNode(' '));
+        return;
+      }
+      var w = crear('span', 'w');
+      w.appendChild(crear('span', '', trozo));
+      h.appendChild(w);
+    });
+  }
+
+  function heroIn(demora) {
+    var d = porId('contenido');
+    if (!d || d.hidden) return;
+    splitTitle();
+    if (reducidoMovimiento() || typeof d.animate !== 'function') {
+      d.classList.remove('intro');
+      activarContenido();
+      return;
+    }
+    d.classList.add('intro');
+    var secuencia = [
+      ['.hero .top', 0, -10],
+      ['#saludo', 120, 14],
+      ['.hero h1 .w>span', 220, '100%'],
+      ['#lugar', 480, 14],
+      ['.progress-row', 560, 18],
+      ['.bar', 700, 0],
+      ['.week-marks', 760, 0],
+      ['.weeks', 820, 8]
+    ];
+    var E = 'cubic-bezier(.22,1,.36,1)';
+    secuencia.forEach(function (item) {
+      var selector = item[0];
+      var t = item[1];
+      var y = item[2];
+      var ty = typeof y === 'string' ? y : y + 'px';
+      var nodos = document.querySelectorAll(selector);
+      Array.prototype.forEach.call(nodos, function (el, i) {
+        if (typeof el.animate !== 'function') return;
+        var esPalabra = selector.indexOf('.w') !== -1;
+        el.animate([
+          { opacity: 0, transform: 'translateY(' + ty + ')' },
+          { opacity: 1, transform: 'none' }
+        ], {
+          duration: esPalabra ? 900 : 700,
+          delay: demora + t + (esPalabra ? i * 90 : 0),
+          easing: E,
+          fill: 'both'
+        });
+      });
+    });
+    clearTimeout(temporizadorHero);
+    temporizadorHero = setTimeout(function () {
+      d.classList.remove('intro');
+      activarContenido();
+    }, demora + 560);
+  }
+
+  function cineEnter() {
+    var w = porId('s-home');
+    if (w.hidden) {
+      mostrar('contenido');
+      prepararContenido();
+      return;
+    }
+    if (reducidoMovimiento() || typeof w.animate !== 'function') {
+      w.hidden = true;
+      w.classList.remove('cine');
+      w.removeAttribute('style');
+      mostrar('contenido');
+      prepararContenido();
+      porId('titulo').focus({ preventScroll: true });
+      return;
+    }
+    var boton = porId('h-entrar');
+    if (boton.disabled) return;
+    boton.disabled = true;
+    window.scrollTo(0, 0);
+    var r = w.getBoundingClientRect();
+    var lh = w.querySelector('.lighthouse').getBoundingClientRect();
+    var lx = lh.left - r.left + lh.width * .5;
+    var ly = lh.top - r.top + lh.height * .11;
+    w.style.top = (r.top + window.pageYOffset) + 'px';
+    w.style.height = r.height + 'px';
+    w.classList.add('cine');
+    ['cargando', 'invalido', 'error-red'].forEach(function (id) {
+      porId(id).hidden = true;
+    });
+    var d = porId('contenido');
+    d.hidden = false;
+    d.classList.add('intro');
+
+    var lamp = document.createElement('i');
+    lamp.className = 'lamp';
+    lamp.style.left = (lx - 7) + 'px';
+    lamp.style.top = (ly - 7) + 'px';
+    w.appendChild(lamp);
+
+    var E = 'cubic-bezier(.65,0,.35,1)';
+    Array.prototype.forEach.call(w.querySelectorAll('h1,p,.btn,small,.brand'), function (el, i) {
+      if (typeof el.animate !== 'function') return;
+      el.animate([
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateY(-18px)' }
+      ], { duration: 380, delay: i * 45, easing: 'ease-in', fill: 'forwards' });
+    });
+    var haz = w.querySelector('.beam');
+    if (haz && typeof haz.animate === 'function') {
+      haz.animate([
+        { transform: 'translate(-50%,-50%) scaleX(1)', opacity: .8 },
+        { transform: 'translate(-50%,-50%) scaleX(2.4) scaleY(1.6)', opacity: 1 }
+      ], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+    }
+    if (typeof lamp.animate === 'function') {
+      lamp.animate([
+        { opacity: 0, transform: 'scale(.4)' },
+        { opacity: 1, transform: 'scale(1.6)', offset: .45 },
+        { opacity: 1, transform: 'scale(1)', offset: .8 },
+        { opacity: 0, transform: 'scale(.2)' }
+      ], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
+    }
+    var R = Math.hypot(Math.max(lx, r.width - lx), Math.max(ly, r.height - ly));
+    var iris = w.animate([
+      { clipPath: 'circle(' + R + 'px at ' + lx + 'px ' + ly + 'px)' },
+      { clipPath: 'circle(' + R + 'px at ' + lx + 'px ' + ly + 'px)', offset: .3 },
+      { clipPath: 'circle(0px at ' + lx + 'px ' + ly + 'px)' }
+    ], { duration: 1150, easing: E, fill: 'forwards' });
+
+    function terminarIris() {
+      if (w.hidden) return;
+      w.hidden = true;
+      w.classList.remove('cine');
+      w.removeAttribute('style');
+      if (lamp.parentNode) lamp.parentNode.removeChild(lamp);
+      boton.disabled = false;
+      porId('titulo').focus({ preventScroll: true });
+    }
+    iris.onfinish = terminarIris;
+    setTimeout(terminarIris, 1300);
+    heroIn(520);
+  }
+
+  function prepararContenido() {
+    porId('compact').classList.remove('visible');
+    window.scrollTo(0, 0);
+    heroIn(0);
+  }
+
+  function animarProgreso(porcentaje) {
+    var anillo = porId('anillo-progreso');
+    var numero = porId('porcentaje');
+    var barra = porId('barra');
+    var medidor = porId('progreso');
+    medidor.setAttribute('aria-valuenow', String(porcentaje));
+    porId('compact-porcentaje').textContent = porcentaje + '%';
+    barra.style.width = porcentaje + '%';
+    if (reducidoMovimiento()) {
+      anillo.style.transition = 'none';
+      anillo.style.strokeDashoffset = String(100 - porcentaje);
+      numero.textContent = String(porcentaje);
+      barra.style.animation = 'none';
+      return;
+    }
+    barra.style.animation = 'none';
+    void barra.offsetWidth;
+    barra.style.animation = '';
+    anillo.style.transition = 'none';
+    anillo.style.strokeDashoffset = '100';
+    void anillo.getBoundingClientRect();
+    anillo.style.transition = '';
+    window.requestAnimationFrame(function () {
+      anillo.style.strokeDashoffset = String(100 - porcentaje);
+    });
+    numero.textContent = '0';
+    var inicio = performance.now();
+    var duracion = 1000;
+    var miToken = {};
+    contadorToken = miToken;
+    function paso(ahora) {
+      if (contadorToken !== miToken) return;
+      var q = Math.min(1, (ahora - inicio) / duracion);
+      numero.textContent = String(Math.round(porcentaje * (1 - Math.pow(1 - q, 3))));
+      if (q < 1) window.requestAnimationFrame(paso);
+    }
+    window.requestAnimationFrame(paso);
+  }
+
+  function observarRevelados() {
+    if (typeof IntersectionObserver !== 'function') {
+      Array.prototype.forEach.call(
+        document.querySelectorAll('.content > .grid > *, .content > .section, .footer'),
+        function (el) { el.classList.add('in-view'); }
+      );
+      Array.prototype.forEach.call(document.querySelectorAll('.stage.ok'), function (el) {
+        el.classList.add('seen');
+      });
+      return;
+    }
+    if (observador) observador.disconnect();
+    observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (!entrada.isIntersecting) return;
+        var el = entrada.target;
+        if (el.classList.contains('stage')) {
+          var strong = el.querySelector('strong');
+          var clave = strong ? strong.textContent : '';
+          if (!celebradas.has(clave)) {
+            el.classList.add('seen');
+            celebradas.add(clave);
+          } else {
+            el.classList.add('seen');
+            el.classList.add('already');
+          }
+        } else {
+          el.classList.add('in-view');
+        }
+      });
+    }, { threshold: .15 });
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.content > .grid > *, .content > .section, .footer'),
+      function (el) {
+        el.classList.add('reveal-section');
+        observador.observe(el);
+      }
+    );
+    Array.prototype.forEach.call(document.querySelectorAll('.stage.ok'), function (el) {
+      observador.observe(el);
+    });
+  }
+
+  function actualizarLinea() {
+    var contenido = porId('contenido');
+    if (!contenido || contenido.hidden) return;
+    var hero = document.querySelector('.hero');
+    var compact = porId('compact');
+    if (hero && compact) {
+      compact.classList.toggle('visible', hero.getBoundingClientRect().bottom < 0);
+    }
+    var stages = porId('etapas');
+    if (!stages) return;
+    var ahora = stages.querySelector('.stage.now');
+    if (!ahora) {
+      stages.style.setProperty('--line', '0');
+      return;
+    }
+    var r = stages.getBoundingClientRect();
+    var objetivo = ahora.offsetTop + ahora.offsetHeight / 2 - 35;
+    var total = Math.max(1, stages.offsetHeight - 70);
+    var visible = Math.max(0, Math.min(objetivo, window.innerHeight * .8 - r.top - 35));
+    stages.style.setProperty('--line', String(Math.max(0, Math.min(1, visible / total))));
+  }
+
+  function activarContenido() {
+    animarProgreso(porcentajeActual);
+    observarRevelados();
+    actualizarLinea();
   }
 
   async function pedirPagina(n, signal) {
@@ -291,7 +789,9 @@
   function pintarPropuesta(datos) {
     var actual = datos.propuesta;
     propuesta = actual && Number.isInteger(actual.paginas) && actual.paginas > 0 && actual.paginas <= 40
-      ? { ...actual, marca: datos.cliente + ' · ' + new Date().toLocaleDateString('es-MX') }
+      ? Object.assign({}, actual, {
+        marca: (datos.cliente || '') + ' · ' + new Date().toLocaleDateString('es-MX')
+      })
       : null;
     porId('bloque-propuesta').hidden = !propuesta;
     var canvas = porId('portada-propuesta');
@@ -299,7 +799,10 @@
     portada = null;
     if (!propuesta) return;
     porId('propuesta-titulo').textContent = propuesta.titulo || 'Propuesta de diseño';
-    porId('propuesta-fecha').textContent = propuesta.fecha;
+    var fechaPropuesta = propuesta.fecha
+      ? (fechaCorta(String(propuesta.fecha)) || String(propuesta.fecha))
+      : '';
+    porId('propuesta-fecha').textContent = fechaPropuesta;
     porId('propuesta-sub').textContent = [
       propuesta.subtitulo, propuesta.paginas + (propuesta.paginas === 1 ? ' página' : ' páginas')
     ].filter(Boolean).join(' · ');
@@ -392,6 +895,7 @@
     if (!propuesta || visor.open) return;
     lectura = { n: 1, turno: 0, paginas: new Map(), control: new AbortController() };
     visor.showModal();
+    if (!reducidoMovimiento()) animarApertura(porId('abrir-propuesta'), visor);
     actualizarVelo();
     navegarPropuesta(1);
   }
@@ -451,46 +955,62 @@
   }
 
   function pintar(datos) {
+    tituloProyecto = datos.titulo === undefined || datos.titulo === null
+      ? ''
+      : String(datos.titulo);
     porId('saludo').textContent = 'Hola, ' + (datos.cliente || '');
-    porId('titulo').textContent = datos.titulo || '';
+    porId('titulo').textContent = tituloProyecto;
 
     var lugar = [];
     if (datos.ciudad) lugar.push(datos.ciudad);
-    if (fechaCorta(datos.inicio)) lugar.push('inicio ' + fechaCorta(datos.inicio));
+    if (fechaCorta(datos.inicio)) lugar.push('Inicio ' + fechaCorta(datos.inicio));
     if (fechaCorta(datos.entrega)) {
-      lugar.push('entrega estimada ' + fechaCorta(datos.entrega));
+      lugar.push('Entrega estimada ' + fechaCorta(datos.entrega));
     }
     porId('lugar').textContent = lugar.join(' · ');
 
     var porcentaje = Number(datos.porcentaje);
     if (!Number.isFinite(porcentaje)) porcentaje = 0;
     porcentaje = Math.max(0, Math.min(100, Math.round(porcentaje)));
+    porcentajeActual = porcentaje;
     porId('porcentaje').textContent = String(porcentaje);
-    porId('porcentaje-caja').setAttribute('role', 'progressbar');
-    porId('porcentaje-caja').setAttribute('aria-valuemin', '0');
-    porId('porcentaje-caja').setAttribute('aria-valuemax', '100');
-    porId('porcentaje-caja').setAttribute('aria-valuenow', String(porcentaje));
-    porId('porcentaje-caja').setAttribute('aria-label', 'Avance del proyecto');
+    porId('progreso').setAttribute('role', 'progressbar');
+    porId('progreso').setAttribute('aria-valuemin', '0');
+    porId('progreso').setAttribute('aria-valuemax', '100');
+    porId('progreso').setAttribute('aria-valuenow', String(porcentaje));
+    porId('progreso').setAttribute('aria-label', 'Avance del proyecto');
+    porId('compact-titulo').textContent = tituloProyecto;
+    porId('compact-porcentaje').textContent = porcentaje + '%';
 
     pintarRegla(datos);
     pintarPropuesta(datos);
 
     var proximo = datos.proximo || {};
-    var hayProximo = (proximo.titulo || '').trim() !== '' ||
-      (proximo.texto || '').trim() !== '';
+    var hayProximo = String(proximo.titulo || '').trim() !== '' ||
+      String(proximo.texto || '').trim() !== '';
     porId('bloque-proximo').hidden = !hayProximo;
     porId('proximo-titulo').textContent = proximo.titulo || '';
     porId('proximo-texto').textContent = proximo.texto || '';
 
     pintarEtapas(Array.isArray(datos.etapas) ? datos.etapas : []);
-    pintarNovedades(datos.novedades, datos.titulo);
-    prepararWhatsApp(datos.cliente || '', datos.titulo || '');
+    pintarNovedades(datos.novedades, tituloProyecto);
+    var tarjetas = (hayProximo ? 1 : 0) + (propuesta ? 1 : 0);
+    porId('rejilla').classList.toggle('solo', tarjetas === 1);
+    prepararWhatsApp(datos.cliente || '', tituloProyecto);
     porId('anuncio').textContent = 'Proyecto cargado.';
   }
 
   function cargar() {
     urlsFotos.forEach(function (url) { URL.revokeObjectURL(url); });
     urlsFotos = [];
+    fotosCache = new Map();
+    celebradas = new Set();
+    if (observador) {
+      observador.disconnect();
+      observador = null;
+    }
+    clearTimeout(temporizadorHero);
+    contadorToken = null;
     mostrar('cargando');
     token = tokenDeHash();
     prepararWhatsApp('', '');
@@ -511,6 +1031,7 @@
       return respuesta.json();
     }).then(function (datos) {
       if (!datos) return;
+      if (typeof datos !== 'object') throw new Error('datos');
       pintar(datos);
       mostrarProyecto(datos.cliente || '');
     }).catch(function () {
@@ -518,10 +1039,29 @@
     });
   }
 
-  porId('h-entrar').addEventListener('click', function () {
-    mostrar('contenido');
-    porId('titulo').focus();
-  });
+  function prepararAbanico() {
+    var boton = porId('abrir-propuesta');
+    if (!boton) return;
+    boton.addEventListener('pointerdown', function () { boton.classList.add('fan'); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (tipo) {
+      boton.addEventListener(tipo, function () { boton.classList.remove('fan'); });
+    });
+    if (typeof IntersectionObserver !== 'function') {
+      boton.classList.add('fanned');
+      return;
+    }
+    var observadorAbanico = new IntersectionObserver(function (entradas, obs) {
+      entradas.forEach(function (entrada) {
+        if (entrada.isIntersecting) {
+          setTimeout(function () { boton.classList.add('fanned'); }, 250);
+          obs.disconnect();
+        }
+      });
+    }, { threshold: .6 });
+    observadorAbanico.observe(boton);
+  }
+
+  porId('h-entrar').addEventListener('click', cineEnter);
   document.querySelector('.salto').addEventListener('click', function (evento) {
     evento.preventDefault();
     if (!porId('contenido').hidden) porId('titulo').focus();
@@ -543,34 +1083,71 @@
       porId(id).addEventListener(tipo, function (evento) { evento.preventDefault(); });
     });
   });
+
   document.addEventListener('keydown', function (evento) {
-    if (!lectura) return;
-    var tecla = evento.key.toLowerCase();
-    if ((evento.ctrlKey || evento.metaKey) && ['s', 'p', 'c', 'x', 'a'].includes(tecla)) {
+    if (lectura) {
+      var tecla = evento.key.toLowerCase();
+      if ((evento.ctrlKey || evento.metaKey) && ['s', 'p', 'c', 'x', 'a'].includes(tecla)) {
+        evento.preventDefault();
+      } else if (tecla === 'arrowleft' || tecla === 'arrowright') {
+        evento.preventDefault();
+        navegarPropuesta(lectura.n + (tecla === 'arrowright' ? 1 : -1));
+      }
+    } else if (porId('visor-novedad').open &&
+      (evento.key === 'ArrowLeft' || evento.key === 'ArrowRight')) {
       evento.preventDefault();
-    } else if (tecla === 'arrowleft' || tecla === 'arrowright') {
-      evento.preventDefault();
-      navegarPropuesta(lectura.n + (tecla === 'arrowright' ? 1 : -1));
+      moverFoto(evento.key === 'ArrowRight' ? 1 : -1);
     }
   });
+
   window.addEventListener('blur', function () { if (lectura) porId('velo').hidden = false; });
   window.addEventListener('focus', actualizarVelo);
   document.addEventListener('visibilitychange', actualizarVelo);
   window.addEventListener('beforeprint', function () { if (lectura) porId('velo').hidden = false; });
   window.addEventListener('afterprint', actualizarVelo);
+  window.addEventListener('scroll', actualizarLinea, { passive: true });
+  window.addEventListener('resize', actualizarLinea);
+
+  porId('novedad-cerrar').addEventListener('click', cerrarNovedad);
+  porId('foto-anterior').addEventListener('click', function () { moverFoto(-1); });
+  porId('foto-siguiente').addEventListener('click', function () { moverFoto(1); });
+  porId('novedad-fotos').addEventListener('scroll', function () {
+    var ancho = this.clientWidth;
+    if (!ancho) return;
+    var i = Math.round(this.scrollLeft / ancho);
+    if (i !== fotoIndice && fotosActuales[i]) {
+      fotoIndice = i;
+      actualizarFoto();
+    }
+  }, { passive: true });
+  porId('novedades').addEventListener('scroll', actualizarPuntosNovedad, { passive: true });
+
+  var toqueY = 0;
+  var toqueX = 0;
+  var dialogoNovedad = porId('visor-novedad');
+  dialogoNovedad.addEventListener('touchstart', function (e) {
+    if (!e.touches[0]) return;
+    toqueY = e.touches[0].clientY;
+    toqueX = e.touches[0].clientX;
+  }, { passive: true });
+  dialogoNovedad.addEventListener('touchend', function (e) {
+    if (!e.changedTouches[0]) return;
+    var dy = e.changedTouches[0].clientY - toqueY;
+    var dx = e.changedTouches[0].clientX - toqueX;
+    if (dy > 100 && dy > Math.abs(dx) * 1.5 && dialogoNovedad.scrollTop === 0) {
+      cerrarNovedad();
+    }
+  }, { passive: true });
 
   prepararGestos();
-  porId('reintentar').addEventListener('click', cargar);
-  porId('cerrar-visor').addEventListener('click', cerrarVisor);
-  porId('visor').addEventListener('click', function (evento) {
-    if (evento.target === porId('visor')) cerrarVisor();
-  });
-  document.addEventListener('keydown', function (evento) {
-    if (evento.key === 'Escape') cerrarVisor();
+  prepararAbanico();
+  document.querySelectorAll('.reintentar').forEach(function (boton) {
+    boton.addEventListener('click', cargar);
   });
   window.addEventListener('pagehide', function () {
     cerrarPropuesta();
     urlsFotos.forEach(function (url) { URL.revokeObjectURL(url); });
+    urlsFotos = [];
   });
 
   cargar();
