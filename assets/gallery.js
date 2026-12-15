@@ -17,7 +17,7 @@
     + '.lb-hint{position:absolute;right:14px;bottom:14px;z-index:3;width:34px;height:34px;border-radius:50%;--lg-alpha:.3;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.85;transition:opacity .2s}'
     + '.lb-hint svg{width:16px;height:16px;position:relative;z-index:1}'
     + '@media (hover:hover){.lb-hint{opacity:0}.lb-z:hover .lb-hint{opacity:1}}'
-    + '.lb{position:fixed;inset:0;z-index:300;background:rgba(10,27,54,.96);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}'
+    + '.lb{position:fixed;inset:0;z-index:300;background:rgba(10,27,54,.96);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease;touch-action:pinch-zoom;overscroll-behavior:contain}'
     + '.lb.on{opacity:1;pointer-events:auto}'
     + '.lb img{max-width:min(92vw,1600px);max-height:82vh;object-fit:contain;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:scale(.96);transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease;opacity:0}'
     + '.lb.on img.ok{transform:none;opacity:1}'
@@ -82,7 +82,8 @@
     lb.querySelector('.lb-x').addEventListener('click', close);
     lb.querySelector('.lb-p').addEventListener('click', function (e) { e.stopPropagation(); go(-1); });
     lb.querySelector('.lb-n').addEventListener('click', function (e) { e.stopPropagation(); go(1); });
-    lb.addEventListener('click', function (e) { if (e.target === lb || e.target === img) close(); });
+    /* cerrar: tocar en cualquier parte que no sea un botón */
+    lb.addEventListener('click', function (e) { if (!e.target.closest('button')) close(); });
     doc.addEventListener('keydown', function (e) {
       if (!lb.classList.contains('on')) return;
       if (e.key === 'Tab') {
@@ -96,16 +97,40 @@
       else if (e.key === 'ArrowRight') go(1);
       else if (e.key === 'ArrowLeft') go(-1);
     });
-    var x0 = null;
-    lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    /* gestos: horizontal = otra foto; vertical (arriba o abajo) = cerrar. Con zoom o dos dedos no hacen nada. */
+    var x0 = null, y0 = 0, t0 = 0, axis = '';
+    var vv = window.visualViewport;
+    function zoomed() { return vv && vv.scale > 1.01; }
+    if (vv) vv.addEventListener('resize', function () { lb.style.touchAction = zoomed() ? 'auto' : ''; });
+    lb.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || zoomed()) { x0 = null; settle(); return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); axis = '';
+    }, { passive: true });
+    lb.addEventListener('touchmove', function (e) {
+      if (x0 === null) return;
+      if (e.touches.length !== 1) { x0 = null; settle(); return; }
+      var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      if (!axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+      if (axis !== 'y') return;
+      lb.style.transition = img.style.transition = 'none';
+      img.style.transform = 'translateY(' + dy + 'px)';
+      lb.style.opacity = Math.max(.35, 1 - Math.abs(dy) / 400);
+    }, { passive: true });
     lb.addEventListener('touchend', function (e) {
-      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (axis === 'y' && (Math.abs(dy) > 70 || (Math.abs(dy) > 30 && Date.now() - t0 < 250))) { lb.style.transition = lb.style.opacity = ''; close(); return; }
+      settle();
+      if (axis === 'x' && Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
     });
+    lb.addEventListener('touchcancel', function () { x0 = null; settle(); });
   }
+  function settle() { lb.style.transition = lb.style.opacity = img.style.transition = img.style.transform = ''; }
   function show(i) {
     cur = (i + items.length) % items.length;
     var it = items[cur];
+    settle();
     img.classList.remove('ok');
     img.onload = function () { img.classList.add('ok'); };
     img.src = it.src; img.alt = it.cap;
@@ -127,7 +152,7 @@
   function close() {
     lb.classList.remove('on');
     doc.documentElement.style.overflow = '';
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
   function collect() {
