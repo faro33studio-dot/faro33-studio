@@ -8,7 +8,7 @@ export const VIEW_STATES = {
 };
 
 export const VIEW_NOTES = {
-  carpinteria: 'En madera: todo lo que fabricamos en nuestro taller.',
+  carpinteria: 'En madera: todo lo que se fabrica a la medida.',
   planta: 'Planta · cotas en centímetros'
 };
 

@@ -14,7 +14,7 @@
   var NOTAS_ETAPA = {
     'Medición': 'Medimos tu espacio con detalle.',
     'Diseño y aprobación': 'Damos forma a la propuesta y la revisamos contigo.',
-    'Fabricación en taller': 'Fabricamos cada pieza en nuestro taller.',
+    'Fabricación en taller': 'Talleres aliados fabrican cada pieza sobre nuestros planos.',
     'Instalación': 'Instalamos en tu espacio.',
     'Entrega y revisión': 'Revisamos todo contigo y te entregamos.'
   };
