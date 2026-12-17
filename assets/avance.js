@@ -35,6 +35,22 @@
   var fotosActuales = [];
   var fotoIndice = 0;
 
+  /* iPhone/iPad (incluido iPadOS 13+, que se presenta como Mac con pantalla
+   * táctil), Android o computadora. Solo decide qué botones de Wallet se ven. */
+  function plataformaDe(agente, toques) {
+    var ua = String(agente || '');
+    var tactil = Number(toques) || 0;
+    if (/iPad|iPhone|iPod/i.test(ua)) return 'ios';
+    if (/Macintosh/i.test(ua) && tactil > 1) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'computadora';
+  }
+
+  var PLATAFORMA = plataformaDe(
+    typeof navigator !== 'undefined' ? navigator.userAgent : '',
+    typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0
+  );
+
   function porId(id) {
     return document.getElementById(id);
   }
@@ -954,6 +970,235 @@
     window.addEventListener('orientationchange', ocultarGiro);
   }
 
+  /* ---- Tarjeta de pases de Wallet ---- */
+
+  /* El token del cliente NUNCA entra en una URL: solo va en la cabecera. La
+   * navegación del iPhone lleva el código de un solo uso (y nada más). */
+  function urlCodigoApple() {
+    return API + '/avance/pase/apple/codigo';
+  }
+
+  function urlCanjeApple(codigo) {
+    return API + '/avance/pase/apple?c=' + encodeURIComponent(String(codigo));
+  }
+
+  function urlPaseGoogle() {
+    return API + '/avance/pase/google';
+  }
+
+  function iconoCartera() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'wallet-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var cuerpo = document.createElementNS(NS, 'rect');
+    cuerpo.setAttribute('x', '3');
+    cuerpo.setAttribute('y', '6');
+    cuerpo.setAttribute('width', '18');
+    cuerpo.setAttribute('height', '13');
+    cuerpo.setAttribute('rx', '2.5');
+    cuerpo.setAttribute('fill', 'none');
+    cuerpo.setAttribute('stroke', 'currentColor');
+    cuerpo.setAttribute('stroke-width', '1.8');
+    svg.appendChild(cuerpo);
+    var linea = document.createElementNS(NS, 'path');
+    linea.setAttribute('d', 'M3 9.5h18');
+    linea.setAttribute('fill', 'none');
+    linea.setAttribute('stroke', 'currentColor');
+    linea.setAttribute('stroke-width', '1.8');
+    svg.appendChild(linea);
+    var broche = document.createElementNS(NS, 'circle');
+    broche.setAttribute('cx', '17');
+    broche.setAttribute('cy', '13');
+    broche.setAttribute('r', '1.3');
+    broche.setAttribute('fill', 'currentColor');
+    svg.appendChild(broche);
+    return svg;
+  }
+
+  function botonCartera(tipo, texto, alTocar) {
+    var boton = crear('button', 'wallet-btn wallet-' + tipo);
+    boton.type = 'button';
+    boton.appendChild(iconoCartera());
+    boton.appendChild(crear('span', 'wallet-texto', texto));
+    boton.addEventListener('click', alTocar);
+    return boton;
+  }
+
+  function estadoDePase(tarjeta) {
+    return tarjeta.querySelector('.pase-estado');
+  }
+
+  function deshabilitarPases(acciones, si) {
+    Array.prototype.forEach.call(acciones.querySelectorAll('button'), function (boton) {
+      boton.disabled = si;
+    });
+  }
+
+  function preparandoPase(tarjeta, acciones) {
+    deshabilitarPases(acciones, true);
+    acciones.setAttribute('aria-busy', 'true');
+    var estado = estadoDePase(tarjeta);
+    limpiar(estado);
+    estado.className = 'pase-estado cargando';
+    estado.textContent = 'Preparando tu pase…';
+  }
+
+  function mostrarErrorPase(tarjeta, acciones, mensaje, alReintentar) {
+    acciones.removeAttribute('aria-busy');
+    deshabilitarPases(acciones, true);
+    var estado = estadoDePase(tarjeta);
+    limpiar(estado);
+    estado.className = 'pase-estado error';
+    estado.appendChild(document.createTextNode(mensaje + ' '));
+    var reintentar = crear('button', 'pase-reintentar', 'Reintentar');
+    reintentar.type = 'button';
+    reintentar.addEventListener('click', alReintentar);
+    estado.appendChild(reintentar);
+  }
+
+  function pedirPaseApple(tarjeta, acciones) {
+    preparandoPase(tarjeta, acciones);
+    var control = typeof AbortController === 'function' ? new AbortController() : null;
+    var reloj = setTimeout(function () {
+      if (control) control.abort();
+    }, 20000);
+    fetch(urlCodigoApple(), {
+      method: 'POST',
+      headers: { 'X-F33-Avance': token },
+      cache: 'no-store',
+      signal: control ? control.signal : undefined
+    }).then(function (respuesta) {
+      if (respuesta.status === 401) throw new Error('token');
+      if (!respuesta.ok) throw new Error('servidor');
+      return respuesta.json();
+    }).then(function (datos) {
+      clearTimeout(reloj);
+      acciones.removeAttribute('aria-busy');
+      if (!datos || typeof datos.codigo !== 'string' ||
+          !/^[A-Za-z0-9_-]{43}$/.test(datos.codigo)) {
+        throw new Error('codigo');
+      }
+      // Navegación real: Safari ofrece «Agregar a Wallet» con el .pkpass.
+      location.href = urlCanjeApple(datos.codigo);
+    }).catch(function (error) {
+      clearTimeout(reloj);
+      var mensaje = error && error.message === 'token'
+        ? 'Tu enlace privado ya no es válido. Vuelve a abrirlo desde tu enlace de avance.'
+        : 'No pudimos preparar tu pase de Apple. Revisa tu conexión e inténtalo de nuevo.';
+      mostrarErrorPase(tarjeta, acciones, mensaje, function () {
+        pedirPaseApple(tarjeta, acciones);
+      });
+    });
+  }
+
+  function pedirPaseGoogle(tarjeta, acciones) {
+    preparandoPase(tarjeta, acciones);
+    var control = typeof AbortController === 'function' ? new AbortController() : null;
+    var reloj = setTimeout(function () {
+      if (control) control.abort();
+    }, 20000);
+    fetch(urlPaseGoogle(), {
+      headers: { 'X-F33-Avance': token },
+      cache: 'no-store',
+      signal: control ? control.signal : undefined
+    }).then(function (respuesta) {
+      if (respuesta.status === 401) throw new Error('token');
+      if (!respuesta.ok) throw new Error('servidor');
+      return respuesta.json();
+    }).then(function (datos) {
+      clearTimeout(reloj);
+      acciones.removeAttribute('aria-busy');
+      if (!datos || typeof datos.enlace !== 'string' ||
+          !/^https:\/\/pay\.google\.com\/gp\/v\/save\//.test(datos.enlace)) {
+        throw new Error('enlace');
+      }
+      // Sin ventana emergente: el navegador no puede bloquear una navegación.
+      location.href = datos.enlace;
+    }).catch(function (error) {
+      clearTimeout(reloj);
+      var mensaje = error && error.message === 'token'
+        ? 'Tu enlace privado ya no es válido. Vuelve a abrirlo desde tu enlace de avance.'
+        : 'No pudimos preparar tu pase de Google. Revisa tu conexión e inténtalo de nuevo.';
+      mostrarErrorPase(tarjeta, acciones, mensaje, function () {
+        pedirPaseGoogle(tarjeta, acciones);
+      });
+    });
+  }
+
+  function crearTarjetaPases(pases) {
+    var apple = Boolean(pases && pases.apple === true);
+    var google = Boolean(pases && pases.google === true);
+    if (!apple && !google) return null;
+
+    var seccion = crear('section', 'section pases');
+    seccion.id = 'bloque-pases';
+    seccion.setAttribute('aria-labelledby', 'pases-rotulo');
+
+    var cabeza = crear('div', 'section-head');
+    var titulos = crear('div');
+    titulos.appendChild(crear('p', 'eyebrow muted', 'Tu cartera'));
+    var titulo = crear('h2', '', 'Lleva tu proyecto en el teléfono');
+    titulo.id = 'pases-rotulo';
+    titulos.appendChild(titulo);
+    cabeza.appendChild(titulos);
+    seccion.appendChild(cabeza);
+
+    var tarjeta = crear('div', 'card pase-card');
+    tarjeta.appendChild(crear('p', 'pase-linea',
+      'Guárdalo en tu cartera y te avisamos cuando tu proyecto cambie de etapa.'));
+
+    var acciones = crear('div', 'pase-acciones');
+    var mostrarApple = apple;
+    var mostrarGoogle = google;
+    if (PLATAFORMA === 'ios') {
+      mostrarApple = apple;
+      mostrarGoogle = !apple && google;
+    } else if (PLATAFORMA === 'android') {
+      mostrarGoogle = google;
+      mostrarApple = !google && apple;
+    }
+
+    if (mostrarApple) {
+      acciones.appendChild(botonCartera('apple', 'Agregar a Apple Wallet', function () {
+        pedirPaseApple(tarjeta, acciones);
+      }));
+    }
+    if (mostrarGoogle) {
+      acciones.appendChild(botonCartera('google', 'Agregar a Google Wallet', function () {
+        pedirPaseGoogle(tarjeta, acciones);
+      }));
+    }
+    tarjeta.appendChild(acciones);
+
+    if (PLATAFORMA === 'computadora') {
+      tarjeta.appendChild(crear('p', 'pase-nota',
+        'Ábrelo desde tu teléfono para guardarlo.'));
+    }
+
+    var estado = crear('p', 'pase-estado');
+    estado.setAttribute('role', 'status');
+    estado.setAttribute('aria-live', 'polite');
+    tarjeta.appendChild(estado);
+    seccion.appendChild(tarjeta);
+    return seccion;
+  }
+
+  function pintarPases(pases) {
+    var previa = porId('bloque-pases');
+    if (previa && previa.parentNode) previa.parentNode.removeChild(previa);
+    var seccion = crearTarjetaPases(pases);
+    if (!seccion) return;
+    var novedades = document.querySelector('section[aria-labelledby="novedades-rotulo"]');
+    if (novedades && novedades.parentNode) {
+      novedades.parentNode.insertBefore(seccion, novedades);
+    } else {
+      porId('contenido-principal').appendChild(seccion);
+    }
+  }
+
   function pintar(datos) {
     tituloProyecto = datos.titulo === undefined || datos.titulo === null
       ? ''
@@ -993,6 +1238,7 @@
     porId('proximo-texto').textContent = proximo.texto || '';
 
     pintarEtapas(Array.isArray(datos.etapas) ? datos.etapas : []);
+    pintarPases(datos.pases);
     pintarNovedades(datos.novedades, tituloProyecto);
     var tarjetas = (hayProximo ? 1 : 0) + (propuesta ? 1 : 0);
     porId('rejilla').classList.toggle('solo', tarjetas === 1);

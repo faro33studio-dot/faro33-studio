@@ -341,7 +341,13 @@ async function servirAvance(request, entorno, cabecerasCors) {
     },
     etapas: etapasPublicas(etapa, fechas),
     novedades,
-    ...(paginas > 0 ? { propuesta: resumenPropuesta(datos, paginas) } : {})
+    ...(paginas > 0 ? { propuesta: resumenPropuesta(datos, paginas) } : {}),
+    // La página decide con esto si muestra la tarjeta de Wallet. Con la bandera
+    // apagada ambos vienen en false; el resto de la respuesta no cambia.
+    pases: {
+      apple: pasesActivos(entorno) && configAppleCompleta(entorno),
+      google: pasesActivos(entorno) && configGoogleCompleta(entorno)
+    }
   });
 }
 
@@ -448,6 +454,354 @@ async function servirPaginaPropuesta(request, entorno, url, cabecerasCors) {
   }
 }
 
+/* ---- Pases de Wallet (detrás de PASES_ACTIVOS) ---- */
+
+const PASES_MENSAJE_SIN_CONFIG =
+  'Los pases todavía no están configurados en este entorno. ' +
+  'Faltan los certificados o identificadores de Wallet.';
+
+function pasesActivos(entorno) {
+  return ['1', 'true', 'si', 'sí'].includes(
+    String(entorno.PASES_ACTIVOS || '').trim().toLowerCase()
+  );
+}
+
+/* Código de un solo uso para el .pkpass. iPhone solo ofrece «Agregar a Wallet»
+ * si NAVEGA a una respuesta application/vnd.apple.pkpass; un fetch + blob no
+ * es fiable. El código evita poner el token del cliente en la URL. */
+const PASES_CODIGO_VIDA_MS = 5 * 60 * 1000;
+const PASES_CODIGO_CADUCADO =
+  'El enlace del pase caducó. Vuelve a tu página de avance y tócalo de nuevo.';
+const PASES_CODIGO_ERROR =
+  'No pudimos preparar tu pase. Vuelve a tu página de avance e inténtalo de nuevo.';
+
+/** Respuesta de texto sencilla para la navegación del iPhone (nunca HTML). */
+function respuestaTextoPase(estado, texto, extra) {
+  return new Response(texto + '\n', {
+    status: estado,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+      ...(extra || {})
+    }
+  });
+}
+
+function urlServicioApple(entorno, request) {
+  const configurada = typeof entorno.PASES_APPLE_WEB_SERVICE_URL === 'string'
+    ? entorno.PASES_APPLE_WEB_SERVICE_URL.trim()
+    : '';
+  if (configurada !== '') return configurada.replace(/\/+$/, '');
+  return new URL(request.url).origin + '/v1';
+}
+
+/** Datos neutros del pase a partir de la fila cifrada de `proyectos`. */
+async function datosPaseDeProyecto(entorno, fila) {
+  const datos = await abrirProyecto(entorno, fila);
+  const etapa = etapaValida(datos.etapa) ? Number(datos.etapa) : 0;
+  const etapas = etapasPublicas(etapa, []);
+  const token = await tokenDeProyecto(entorno, fila);
+
+  let novedad = null;
+  try {
+    const consulta = await entorno.DB.prepare(
+      'SELECT id, fecha, key_version, datos_iv, datos_cifrado FROM avances ' +
+      'WHERE proyecto_id = ? AND publicado = 1 ORDER BY fecha DESC, id DESC'
+    ).bind(Number(fila.id)).all();
+    const filas = consulta && Array.isArray(consulta.results) ? consulta.results : [];
+    for (const avanceFila of filas) {
+      try {
+        const abierto = await abrirAvance(entorno, avanceFila);
+        novedad = { titulo: abierto.titulo, texto: abierto.texto };
+        break;
+      } catch {
+        // Una fila dañada no impide armar el pase con la siguiente.
+      }
+    }
+  } catch {
+    novedad = null;
+  }
+
+  return datosDelPase({
+    titulo: datos.titulo,
+    tipo: datos.tipo,
+    etapa,
+    etapas,
+    proximo: {
+      titulo: datos.proximo_titulo,
+      texto: datos.proximo_texto
+    },
+    novedad,
+    url: enlaceAvance(token),
+    cocina: datos.cocina === true
+  });
+}
+
+/** Construye los bytes del .pkpass de una fila de `pases`. */
+async function bytesPkpassDeProyecto(entorno, pase, urlBase) {
+  const fila = await entorno.DB.prepare(
+    'SELECT * FROM proyectos WHERE id = ?'
+  ).bind(Number(pase.proyecto_id)).first();
+  if (!fila || Number(fila.activo) !== 1) throw new Error('proyecto_inactivo');
+
+  const datos = await datosPaseDeProyecto(entorno, fila);
+  const token = await tokenDePase(entorno, String(pase.serial));
+  const pass = passJson(datos, {
+    passTypeIdentifier: pase.pass_type || entorno.PASES_APPLE_PASS_TYPE,
+    teamIdentifier: entorno.PASES_APPLE_TEAM_ID,
+    serial: String(pase.serial),
+    authenticationToken: token,
+    webServiceURL: urlBase
+  });
+  return crearPkpass({
+    passJson: pass,
+    imagenes: {},
+    certPem: entorno.PASES_APPLE_CERT_PEM,
+    keyPem: entorno.PASES_APPLE_KEY_PEM,
+    wwdrPem: entorno.PASES_APPLE_WWDR_PEM
+  });
+}
+
+/**
+ * POST /avance/pase/apple/codigo: emite un código de un solo uso (5 minutos)
+ * para el proyecto del token. En D1 solo se guarda su SHA-256.
+ */
+async function emitirCodigoApple(request, entorno, cabecerasCors) {
+  const cabeceras = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const responder = (estado, cuerpo) => respuestaJSON(estado, cuerpo, cabeceras);
+
+  if (!pasesActivos(entorno)) {
+    return responder(404, { ok: false, error: 'ruta' });
+  }
+  if (request.method.toUpperCase() !== 'POST') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabeceras, Allow: 'POST, OPTIONS' });
+  }
+  if (!configAppleCompleta(entorno)) {
+    return responder(503, {
+      ok: false,
+      error: 'pases_sin_configurar',
+      mensaje: PASES_MENSAJE_SIN_CONFIG
+    });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return responder(429, { ok: false, error: 'limite' });
+  }
+
+  const fila = await proyectoPorToken(entorno, request.headers.get('X-F33-Avance'));
+  if (!fila) {
+    // A diferencia de /avance, aquí el cliente ya tiene un token: si falta o no
+    // sirve, se responde 401 para que la página pueda distinguirlo de «no hay pase».
+    registrarAvance('rechazo', 401, null);
+    return responder(401, { ok: false, error: 'token' });
+  }
+
+  const ahora = new Date();
+  const codigo = codigoPaseNuevo();
+  // Los códigos que nadie canjeó se quedan en la tabla: se podan al emitir.
+  await entorno.DB.prepare(
+    'DELETE FROM pases_codigos WHERE expira_en < ?'
+  ).bind(ahora.toISOString()).run();
+  await entorno.DB.prepare(
+    'INSERT INTO pases_codigos (proyecto_id, codigo_hash, creado_en, expira_en) ' +
+    'VALUES (?, ?, ?, ?)'
+  ).bind(
+    Number(fila.id), await hashTokenPase(codigo),
+    ahora.toISOString(),
+    new Date(ahora.getTime() + PASES_CODIGO_VIDA_MS).toISOString()
+  ).run();
+
+  registrarAvance('avance-pase-codigo', 200, Number(fila.id));
+  return responder(200, { codigo });
+}
+
+/**
+ * GET /avance/pase/apple?c=<codigo>: canjea el código (se borra al usarlo) y
+ * entrega el .pkpass como descarga directa. Llega como navegación del iPhone,
+ * sin cabecera Origin, por eso se atiende antes del filtro CORS.
+ */
+async function canjearCodigoApple(request, entorno, url, cabecerasCors) {
+  const cabeceras = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const caducado = () => respuestaTextoPase(410, PASES_CODIGO_CADUCADO, cabeceras);
+
+  if (!pasesActivos(entorno)) {
+    return respuestaTextoPase(404, 'Esta página no está disponible.', cabeceras);
+  }
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaTextoPase(405, 'Método no permitido.', { ...cabeceras, Allow: 'GET' });
+  }
+  if (!configAppleCompleta(entorno)) {
+    return respuestaTextoPase(503, PASES_MENSAJE_SIN_CONFIG, cabeceras);
+  }
+  if (!await avancePermitido(entorno, request)) {
+    return respuestaTextoPase(429,
+      'Demasiados intentos. Espera un momento y vuelve a tocar el botón.', cabeceras);
+  }
+
+  const codigo = url.searchParams.get('c');
+  if (!codigoPaseValido(codigo)) return caducado();
+  const hash = await hashTokenPase(codigo);
+  const fila = await entorno.DB.prepare(
+    'SELECT proyecto_id, expira_en FROM pases_codigos WHERE codigo_hash = ?'
+  ).bind(hash).first();
+  if (!fila) return caducado();
+
+  // Se borra antes de mirar la fecha: un código caducado tampoco se reutiliza.
+  const borrado = await entorno.DB.prepare(
+    'DELETE FROM pases_codigos WHERE codigo_hash = ?'
+  ).bind(hash).run();
+  const cambios = borrado && borrado.meta ? Number(borrado.meta.changes) : 0;
+  if (cambios !== 1) return caducado();
+  if (!(Date.parse(fila.expira_en) > Date.now())) return caducado();
+
+  const proyecto = await entorno.DB.prepare(
+    'SELECT * FROM proyectos WHERE id = ?'
+  ).bind(Number(fila.proyecto_id)).first();
+  if (!proyecto || Number(proyecto.activo) !== 1) return caducado();
+
+  try {
+    const pase = await asegurarPaseApple(entorno, {
+      proyectoId: Number(proyecto.id),
+      passType: entorno.PASES_APPLE_PASS_TYPE
+    });
+    const bytes = await bytesPkpassDeProyecto(
+      entorno, pase, urlServicioApple(entorno, request)
+    );
+    registrarAvance('avance-pase-apple-codigo', 200, Number(proyecto.id));
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        ...cabeceras,
+        'Content-Type': 'application/vnd.apple.pkpass',
+        'Content-Disposition': 'attachment; filename="faro33-avance.pkpass"',
+        'Cache-Control': 'no-store'
+      }
+    });
+  } catch {
+    registrarAvance('error', 500, Number(proyecto.id));
+    return respuestaTextoPase(500, PASES_CODIGO_ERROR, cabeceras);
+  }
+}
+
+/** GET /avance/pase/apple: descarga el .pkpass del proyecto del token. */
+async function servirPaseApple(request, entorno, cabecerasCors) {
+  const cabeceras = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const responder = (estado, cuerpo) =>
+    respuestaJSON(estado, cuerpo, cabeceras);
+
+  if (!pasesActivos(entorno)) {
+    return responder(404, { ok: false, error: 'ruta' });
+  }
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabeceras, Allow: 'GET' });
+  }
+  if (!configAppleCompleta(entorno)) {
+    return responder(503, {
+      ok: false,
+      error: 'pases_sin_configurar',
+      mensaje: PASES_MENSAJE_SIN_CONFIG
+    });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return responder(429, { ok: false, error: 'limite' });
+  }
+  const fila = await proyectoPorToken(entorno, request.headers.get('X-F33-Avance'));
+  if (!fila) {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabeceras);
+  }
+
+  try {
+    const pase = await asegurarPaseApple(entorno, {
+      proyectoId: Number(fila.id),
+      passType: entorno.PASES_APPLE_PASS_TYPE
+    });
+    const bytes = await bytesPkpassDeProyecto(
+      entorno, pase, urlServicioApple(entorno, request)
+    );
+    registrarAvance('avance-pase-apple', 200, Number(fila.id));
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        ...cabeceras,
+        'Content-Type': 'application/vnd.apple.pkpass',
+        'Content-Disposition': 'attachment; filename="' + pase.serial + '.pkpass"',
+        'Cache-Control': 'no-store'
+      }
+    });
+  } catch {
+    registrarAvance('error', 500, Number(fila.id));
+    return responder(500, { ok: false, error: 'interno' });
+  }
+}
+
+/** GET /avance/pase/google: enlace firmado «Guardar en Google Wallet». */
+async function servirPaseGoogle(request, entorno, cabecerasCors) {
+  const cabeceras = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const responder = (estado, cuerpo) =>
+    respuestaJSON(estado, cuerpo, cabeceras);
+
+  if (!pasesActivos(entorno)) {
+    return responder(404, { ok: false, error: 'ruta' });
+  }
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabeceras, Allow: 'GET' });
+  }
+  if (!configGoogleCompleta(entorno)) {
+    return responder(503, {
+      ok: false,
+      error: 'pases_sin_configurar',
+      mensaje: PASES_MENSAJE_SIN_CONFIG
+    });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return responder(429, { ok: false, error: 'limite' });
+  }
+  const fila = await proyectoPorToken(entorno, request.headers.get('X-F33-Avance'));
+  if (!fila) {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabeceras);
+  }
+
+  try {
+    const pase = await asegurarPaseGoogle(entorno, { proyectoId: Number(fila.id) });
+    const datos = await datosPaseDeProyecto(entorno, fila);
+    const objeto = objetoGenerico(datos, entorno.PASES_GOOGLE_ISSUER_ID, pase.serial);
+    const enlace = await enlaceGuardar(objeto, {
+      email: entorno.PASES_GOOGLE_SA_EMAIL,
+      private_key: entorno.PASES_GOOGLE_SA_KEY_PEM
+    });
+    registrarAvance('avance-pase-google', 200, Number(fila.id));
+    return responder(200, { ok: true, enlace, serial: pase.serial });
+  } catch {
+    registrarAvance('error', 500, Number(fila.id));
+    return responder(500, { ok: false, error: 'interno' });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const entorno = env || {};
@@ -480,6 +834,33 @@ export default {
         return respuestaJSON(200, { ok: true }, cabecerasCors);
       }
 
+      // 2b. PassKit Web Service de Apple. No lleva Origin (no es un navegador),
+      // por eso se atiende antes del filtro CORS. Va apagado por omisión.
+      if (url.pathname.startsWith('/v1/')) {
+        if (!pasesActivos(entorno)) {
+          return respuestaJSON(404, { ok: false, error: 'ruta' });
+        }
+        if (!configAppleCompleta(entorno)) {
+          return respuestaJSON(503, {
+            ok: false,
+            error: 'pases_sin_configurar',
+            mensaje: PASES_MENSAJE_SIN_CONFIG
+          });
+        }
+        return await manejarApple(request, entorno, {
+          construirPase: pase => bytesPkpassDeProyecto(
+            entorno, pase, urlServicioApple(entorno, request)
+          )
+        });
+      }
+
+      // 2c. Canje del .pkpass con código de un solo uso. Es una navegación del
+      // iPhone y no lleva Origin; por eso se atiende antes del filtro CORS.
+      if (metodo === 'GET' && url.pathname === '/avance/pase/apple' &&
+          url.searchParams.has('c')) {
+        return await canjearCodigoApple(request, entorno, url, cabecerasCors);
+      }
+
       // 3. CORS: el origen debe estar permitido (el navegador siempre lo envía).
       if (!permitido) {
         registrar('rechazo', 403, null);
@@ -495,6 +876,15 @@ export default {
       }
       if (url.pathname === '/avance/propuesta') {
         return await servirPaginaPropuesta(request, entorno, url, cabecerasCors);
+      }
+      if (url.pathname === '/avance/pase/apple') {
+        return await servirPaseApple(request, entorno, cabecerasCors);
+      }
+      if (url.pathname === '/avance/pase/apple/codigo') {
+        return await emitirCodigoApple(request, entorno, cabecerasCors);
+      }
+      if (url.pathname === '/avance/pase/google') {
+        return await servirPaseGoogle(request, entorno, cabecerasCors);
       }
       if (url.pathname === '/foto') {
         return await recibirFoto(request, entorno, url, cabecerasCors);

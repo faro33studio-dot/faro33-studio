@@ -499,8 +499,151 @@ class Sentencia {
     throw new Error('d1falso: sentencia de propuesta_paginas no reconocida: ' + sql);
   }
 
+  _pases() {
+    const sql = this.normalizada;
+    const args = this.args;
+    if (sql === 'INSERT INTO PASES (PROYECTO_ID, TIPO, SERIAL, PASS_TYPE, TOKEN_HASH, CREADO_EN, ACTUALIZADO_EN, ACTIVO) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, 1)') {
+      const [proyecto_id, tipo, serial, pass_type, token_hash, creado_en, actualizado_en] = args;
+      if (this.db.pases.some(fila => fila.tipo === tipo && fila.serial === serial)) {
+        throw new Error('d1falso: UNIQUE constraint failed: pases.tipo, pases.serial');
+      }
+      const fila = {
+        id: this.db.siguientePase,
+        proyecto_id,
+        tipo,
+        serial,
+        pass_type,
+        token_hash,
+        creado_en,
+        actualizado_en,
+        activo: 1
+      };
+      this.db.siguientePase += 1;
+      this.db.pases.push(fila);
+      return { success: true, meta: { changes: 1, last_row_id: fila.id } };
+    }
+    if (sql === 'UPDATE PASES SET ACTUALIZADO_EN = ? WHERE TIPO = ? AND SERIAL = ?') {
+      let cambios = 0;
+      for (const fila of this.db.pases) {
+        if (fila.tipo === args[1] && fila.serial === args[2]) {
+          fila.actualizado_en = args[0];
+          cambios += 1;
+        }
+      }
+      return { success: true, meta: { changes: cambios } };
+    }
+    if (sql === 'SELECT * FROM PASES WHERE TIPO = ? AND SERIAL = ?') {
+      return this.db.pases
+        .filter(fila => fila.tipo === args[0] && fila.serial === args[1])
+        .map(fila => ({ ...fila }));
+    }
+    if (sql === 'SELECT * FROM PASES WHERE PROYECTO_ID = ?') {
+      return this.db.pases
+        .filter(fila => Number(fila.proyecto_id) === Number(args[0]))
+        .map(fila => ({ ...fila }));
+    }
+    throw new Error('d1falso: sentencia de pases no reconocida: ' + sql);
+  }
+
+  _pasesDispositivos() {
+    const sql = this.normalizada;
+    const args = this.args;
+    if (sql === 'INSERT INTO PASES_DISPOSITIVOS (DEVICE_ID, PASS_TYPE, SERIAL, PUSH_TOKEN, CREADO_EN, ACTUALIZADO_EN) ' +
+        'VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(DEVICE_ID, PASS_TYPE, SERIAL) DO UPDATE SET ' +
+        'PUSH_TOKEN = EXCLUDED.PUSH_TOKEN, ACTUALIZADO_EN = EXCLUDED.ACTUALIZADO_EN') {
+      const [device_id, pass_type, serial, push_token, creado_en, actualizado_en] = args;
+      const existente = this.db.pasesDispositivos.find(fila =>
+        fila.device_id === device_id && fila.pass_type === pass_type && fila.serial === serial);
+      if (existente) {
+        existente.push_token = push_token;
+        existente.actualizado_en = actualizado_en;
+        return { success: true, meta: { changes: 1 } };
+      }
+      this.db.pasesDispositivos.push({
+        device_id, pass_type, serial, push_token, creado_en, actualizado_en
+      });
+      return { success: true, meta: { changes: 1 } };
+    }
+    if (sql === 'SELECT DEVICE_ID FROM PASES_DISPOSITIVOS WHERE DEVICE_ID = ? AND PASS_TYPE = ? AND SERIAL = ?') {
+      return this.db.pasesDispositivos
+        .filter(fila => fila.device_id === args[0] && fila.pass_type === args[1] &&
+          fila.serial === args[2])
+        .map(fila => ({ device_id: fila.device_id }));
+    }
+    if (sql === 'DELETE FROM PASES_DISPOSITIVOS WHERE DEVICE_ID = ? AND PASS_TYPE = ? AND SERIAL = ?') {
+      const antes = this.db.pasesDispositivos.length;
+      this.db.pasesDispositivos = this.db.pasesDispositivos.filter(fila =>
+        !(fila.device_id === args[0] && fila.pass_type === args[1] && fila.serial === args[2]));
+      return { success: true, meta: { changes: antes - this.db.pasesDispositivos.length } };
+    }
+    if (sql === 'SELECT SERIAL, ACTUALIZADO_EN FROM PASES_DISPOSITIVOS WHERE DEVICE_ID = ? AND PASS_TYPE = ? ORDER BY SERIAL') {
+      return this.db.pasesDispositivos
+        .filter(fila => fila.device_id === args[0] && fila.pass_type === args[1])
+        .sort((a, b) => (a.serial < b.serial ? -1 : (a.serial > b.serial ? 1 : 0)))
+        .map(fila => ({ serial: fila.serial, actualizado_en: fila.actualizado_en }));
+    }
+    if (sql === 'UPDATE PASES_DISPOSITIVOS SET ACTUALIZADO_EN = ? WHERE SERIAL = ?') {
+      let cambios = 0;
+      for (const fila of this.db.pasesDispositivos) {
+        if (fila.serial === args[1]) {
+          fila.actualizado_en = args[0];
+          cambios += 1;
+        }
+      }
+      return { success: true, meta: { changes: cambios } };
+    }
+    if (sql === 'SELECT PUSH_TOKEN FROM PASES_DISPOSITIVOS WHERE SERIAL = ?') {
+      return this.db.pasesDispositivos
+        .filter(fila => fila.serial === args[0])
+        .map(fila => ({ push_token: fila.push_token }));
+    }
+    throw new Error('d1falso: sentencia de pases_dispositivos no reconocida: ' + sql);
+  }
+
+  _pasesCodigos() {
+    const sql = this.normalizada;
+    const args = this.args;
+    if (sql === 'INSERT INTO PASES_CODIGOS (PROYECTO_ID, CODIGO_HASH, CREADO_EN, EXPIRA_EN) ' +
+        'VALUES (?, ?, ?, ?)') {
+      const [proyecto_id, codigo_hash, creado_en, expira_en] = args;
+      if (this.db.pasesCodigos.some(fila => fila.codigo_hash === codigo_hash)) {
+        throw new Error('d1falso: UNIQUE constraint failed: pases_codigos.codigo_hash');
+      }
+      const fila = {
+        id: this.db.siguientePaseCodigo,
+        proyecto_id,
+        codigo_hash,
+        creado_en,
+        expira_en
+      };
+      this.db.siguientePaseCodigo += 1;
+      this.db.pasesCodigos.push(fila);
+      return { success: true, meta: { changes: 1, last_row_id: fila.id } };
+    }
+    if (sql === 'SELECT PROYECTO_ID, EXPIRA_EN FROM PASES_CODIGOS WHERE CODIGO_HASH = ?') {
+      return this.db.pasesCodigos
+        .filter(fila => fila.codigo_hash === args[0])
+        .map(fila => ({ proyecto_id: fila.proyecto_id, expira_en: fila.expira_en }));
+    }
+    if (sql === 'DELETE FROM PASES_CODIGOS WHERE CODIGO_HASH = ?') {
+      const antes = this.db.pasesCodigos.length;
+      this.db.pasesCodigos = this.db.pasesCodigos.filter(fila => fila.codigo_hash !== args[0]);
+      return { success: true, meta: { changes: antes - this.db.pasesCodigos.length } };
+    }
+    if (sql === 'DELETE FROM PASES_CODIGOS WHERE EXPIRA_EN < ?') {
+      const antes = this.db.pasesCodigos.length;
+      this.db.pasesCodigos = this.db.pasesCodigos.filter(fila => !(fila.expira_en < args[0]));
+      return { success: true, meta: { changes: antes - this.db.pasesCodigos.length } };
+    }
+    throw new Error('d1falso: sentencia de pases_codigos no reconocida: ' + sql);
+  }
+
   async run() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bPASES_CODIGOS\b/.test(this.normalizada)) return this._pasesCodigos();
+    if (/\bPASES_DISPOSITIVOS\b/.test(this.normalizada)) return this._pasesDispositivos();
+    if (/\bPASES\b/.test(this.normalizada)) return this._pases();
     if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) return this._propuestaPaginas();
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos();
     if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos();
@@ -528,6 +671,9 @@ class Sentencia {
 
   async first(columna) {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bPASES_CODIGOS\b/.test(this.normalizada)) return this._pasesCodigos()[0] || null;
+    if (/\bPASES_DISPOSITIVOS\b/.test(this.normalizada)) return this._pasesDispositivos()[0] || null;
+    if (/\bPASES\b/.test(this.normalizada)) return this._pases()[0] || null;
     if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) return this._propuestaPaginas()[0] || null;
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos()[0] || null;
     if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos()[0] || null;
@@ -561,6 +707,15 @@ class Sentencia {
 
   async all() {
     this.db.consultas.push({ sql: this.normalizada, args: this.args });
+    if (/\bPASES_CODIGOS\b/.test(this.normalizada)) {
+      return { success: true, results: this._pasesCodigos() };
+    }
+    if (/\bPASES_DISPOSITIVOS\b/.test(this.normalizada)) {
+      return { success: true, results: this._pasesDispositivos() };
+    }
+    if (/\bPASES\b/.test(this.normalizada)) {
+      return { success: true, results: this._pases() };
+    }
     if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) {
       return { success: true, results: this._propuestaPaginas() };
     }
@@ -599,12 +754,17 @@ export class D1Falso {
     this.avances = [];
     this.avanceFotos = [];
     this.propuestaPaginas = [];
+    this.pases = [];
+    this.pasesDispositivos = [];
+    this.pasesCodigos = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;
     this.siguienteProyecto = 1;
     this.siguienteAvance = 1;
     this.siguienteAvanceFoto = 1;
+    this.siguientePase = 1;
+    this.siguientePaseCodigo = 1;
     this.consultas = [];
   }
 
@@ -637,12 +797,17 @@ export class D1Falso {
     this.avances = [];
     this.avanceFotos = [];
     this.propuestaPaginas = [];
+    this.pases = [];
+    this.pasesDispositivos = [];
+    this.pasesCodigos = [];
     this.audit = this.auditoria;
     this.siguienteId = 1;
     this.siguienteAuditoria = 1;
     this.siguienteProyecto = 1;
     this.siguienteAvance = 1;
     this.siguienteAvanceFoto = 1;
+    this.siguientePase = 1;
+    this.siguientePaseCodigo = 1;
     this.consultas = [];
   }
 }

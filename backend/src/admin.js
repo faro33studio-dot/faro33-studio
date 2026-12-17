@@ -578,6 +578,13 @@ async function actualizarProyecto(request, env, id, correo) {
   const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
   if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
 
+  /* GANCHO FUTURO (este lote NO lo conecta): al guardar un proyecto de Avance,
+   * aquí iría la llamada a `alCambiarProyecto(antes, despues)` con los datos
+   * normalizados antes y después. Si devuelve `aviso`, el panel enviaría el
+   * push de Apple (`avisarApple`) y el `addMessage` de Google; si devuelve
+   * `cambio`, solo marcaría el pase como actualizado con
+   * `marcarPaseActualizado`; si es `nada`, no haría nada. Las rutas y la
+   * decisión ya están probadas en src/lib/pases.js y en pases.test.mjs. */
   return conProyectoActual(env, id, fila => aplicarEdicionProyecto(env, fila, cuerpo, correo));
 }
 

@@ -23,7 +23,7 @@ const LEYENDA = 'ARCHIVO GENERADO: no editar a mano';
 
 /* Orden explícito: el dist de intake no debe cambiar al añadir librerías del
  * panel admin. Para admin se concatenan solo las que necesita. */
-const LIBRERIAS_INTAKE = ['cripto.js', 'llaves.js', 'turnstile.js', 'util.js', 'validar.js', 'avance.js'];
+const LIBRERIAS_INTAKE = ['cripto.js', 'llaves.js', 'turnstile.js', 'util.js', 'validar.js', 'avance.js', 'pases.js'];
 const LIBRERIAS_ADMIN = ['cripto.js', 'llaves.js', 'util.js', 'access.js', 'csv.js', 'envio.js', 'avance.js'];
 
 function ayuda() {

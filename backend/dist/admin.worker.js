@@ -1,7 +1,7 @@
 /*
  * faro33-admin — Worker de administración de envíos (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-11T20:18:18.228Z
+ * Fecha de generación: 2026-12-17T17:53:10.928Z
  * Fuente: src/lib (7 módulos) + src/admin-ui.js + src/admin.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
@@ -3712,6 +3712,13 @@ async function actualizarProyecto(request, env, id, correo) {
   const cuerpo = await leerCuerpoJSON(request, MAX_CUERPO_AVANCE);
   if (!cuerpo.ok) return json(400, { ok: false, error: cuerpo.error });
 
+  /* GANCHO FUTURO (este lote NO lo conecta): al guardar un proyecto de Avance,
+   * aquí iría la llamada a `alCambiarProyecto(antes, despues)` con los datos
+   * normalizados antes y después. Si devuelve `aviso`, el panel enviaría el
+   * push de Apple (`avisarApple`) y el `addMessage` de Google; si devuelve
+   * `cambio`, solo marcaría el pase como actualizado con
+   * `marcarPaseActualizado`; si es `nada`, no haría nada. Las rutas y la
+   * decisión ya están probadas en src/lib/pases.js y en pases.test.mjs. */
   return conProyectoActual(env, id, fila => aplicarEdicionProyecto(env, fila, cuerpo, correo));
 }
 

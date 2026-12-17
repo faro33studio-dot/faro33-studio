@@ -1094,6 +1094,88 @@ a { color: inherit; }
   }
 }
 
+/* ---- Pases de Wallet ---- */
+.pases .section-head { margin-bottom: 14px; }
+.pase-card {
+  background: linear-gradient(135deg, #ffffff 0%, var(--linen-50) 100%);
+  border: 1px solid #e1d9cb;
+  border-left: 3px solid var(--brass-500);
+  padding: 24px 22px;
+}
+.pase-linea {
+  max-width: 52ch;
+  color: var(--stone-700);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.pase-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.wallet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid #000;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 2px 0 rgba(19, 48, 92, .16);
+}
+.wallet-btn:hover { background: #1a1a1a; }
+.wallet-btn:active { transform: scale(.97); }
+.wallet-btn:disabled { opacity: .62; cursor: progress; }
+.wallet-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+.wallet-apple .wallet-icon { color: var(--gold-300); }
+.wallet-google .wallet-icon { color: #fff; }
+.pase-nota {
+  margin-top: 12px;
+  color: var(--stone-500);
+  font-size: 12.5px;
+}
+.pase-estado {
+  min-height: 0;
+  margin-top: 14px;
+  color: var(--stone-700);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pase-estado:empty { display: none; }
+.pase-estado.cargando {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brass-700);
+}
+.pase-estado.cargando::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: girar-pase .8s linear infinite;
+}
+@keyframes girar-pase { to { transform: rotate(360deg); } }
+.pase-estado.error { color: #8a2c1f; }
+.pase-reintentar {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+
 /* ---- Reveal / animaciones de entrada ---- */
 .reveal-section {
   opacity: 0;
@@ -1181,6 +1263,7 @@ a { color: inherit; }
   .stage.now .number:after { display: none; }
   .intro * { opacity: 1 !important; }
   .punto { animation: none; opacity: 1; }
+  .pase-estado.cargando::after { animation: none; }
   .girar { animation: none; }
   .girar .tel { animation: none; transform: rotate(-90deg); }
   *, *::before, *::after {
