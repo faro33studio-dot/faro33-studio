@@ -21,6 +21,8 @@
   var token = '';
   var urlsFotos = [];
   var fotosCache = new Map();
+  var heroUrl = null;
+  var heroPedido = 0;
   var bienvenidaVista = false;
   var propuesta = null;
   var portada = null;
@@ -257,6 +259,88 @@
     });
     fotosCache.set(clave, promesa);
     return promesa;
+  }
+
+  function limpiarHero() {
+    heroPedido += 1;
+    if (heroUrl) {
+      URL.revokeObjectURL(heroUrl);
+      heroUrl = null;
+    }
+    var picture = document.querySelector('.hero-media');
+    if (!picture) return;
+    picture.hidden = true;
+    picture.classList.remove('visible');
+    var imagen = picture.querySelector('img');
+    if (imagen) imagen.removeAttribute('src');
+  }
+
+  function cargarHero() {
+    var picture = document.querySelector('.hero-media');
+    if (!picture) return;
+    var imagen = picture.querySelector('img');
+    if (!imagen) return;
+    var tokenPedido = token;
+    var pedido = ++heroPedido;
+    picture.hidden = true;
+    picture.classList.remove('visible');
+    fetch(API + '/avance/hero', {
+      headers: { 'X-F33-Avance': tokenPedido },
+      cache: 'no-store'
+    }).then(function (respuesta) {
+      if (!respuesta.ok) throw new Error('hero');
+      return respuesta.blob();
+    }).then(function (blob) {
+      if (pedido !== heroPedido || tokenPedido !== token) return null;
+      if (!blob || !blob.size) throw new Error('hero');
+      return new Promise(function (resolve, reject) {
+        function listo() {
+          imagen.removeEventListener('load', listo);
+          imagen.removeEventListener('error', fallo);
+          resolve(blob);
+        }
+        function fallo() {
+          imagen.removeEventListener('load', listo);
+          imagen.removeEventListener('error', fallo);
+          reject(new Error('hero'));
+        }
+        imagen.addEventListener('load', listo);
+        imagen.addEventListener('error', fallo);
+        var url = URL.createObjectURL(blob);
+        if (heroUrl) URL.revokeObjectURL(heroUrl);
+        heroUrl = url;
+        imagen.src = url;
+      });
+    }).then(function (blob) {
+      if (!blob || pedido !== heroPedido || tokenPedido !== token) return;
+      var fuente = picture.querySelector('source');
+      if (fuente) fuente.remove();
+      picture.hidden = false;
+      if (reducidoMovimiento()) {
+        picture.classList.add('visible');
+        return;
+      }
+      function mostrarHero() {
+        if (pedido !== heroPedido) return;
+        picture.classList.add('visible');
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(mostrarHero);
+        });
+      } else {
+        mostrarHero();
+      }
+    }).catch(function () {
+      if (pedido !== heroPedido || tokenPedido !== token) return;
+      if (heroUrl) {
+        URL.revokeObjectURL(heroUrl);
+        heroUrl = null;
+      }
+      imagen.removeAttribute('src');
+      picture.hidden = true;
+      picture.classList.remove('visible');
+    });
   }
 
   function abrirDialogo(dialogo, origen) {
@@ -515,6 +599,7 @@
     d.classList.add('intro');
     var secuencia = [
       ['.hero .top', 0, -10],
+      ['.hero-logo', 60, 16],
       ['#saludo', 120, 14],
       ['.hero h1 .w>span', 220, '100%'],
       ['#lugar', 480, 14],
@@ -1243,10 +1328,12 @@
     var tarjetas = (hayProximo ? 1 : 0) + (propuesta ? 1 : 0);
     porId('rejilla').classList.toggle('solo', tarjetas === 1);
     prepararWhatsApp(datos.cliente || '', tituloProyecto);
+    if (datos.hero === true) cargarHero();
     porId('anuncio').textContent = 'Proyecto cargado.';
   }
 
   function cargar() {
+    limpiarHero();
     urlsFotos.forEach(function (url) { URL.revokeObjectURL(url); });
     urlsFotos = [];
     fotosCache = new Map();
@@ -1394,6 +1481,7 @@
     cerrarPropuesta();
     urlsFotos.forEach(function (url) { URL.revokeObjectURL(url); });
     urlsFotos = [];
+    limpiarHero();
   });
 
   cargar();

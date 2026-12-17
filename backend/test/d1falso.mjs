@@ -259,6 +259,7 @@ class Sentencia {
       const antes = this.db.proyectos.length;
       this.db.proyectos = this.db.proyectos.filter(fila => Number(fila.id) !== Number(args[0]));
       this.db.propuestaPaginas = this.db.propuestaPaginas.filter(fila => fila.proyecto_id !== args[0]);
+      this.db.proyectoHero = this.db.proyectoHero.filter(fila => fila.proyecto_id !== args[0]);
       return { success: true, meta: { changes: antes - this.db.proyectos.length } };
     }
     throw new Error('d1falso: sentencia de proyectos no reconocida: ' + sql);
@@ -499,6 +500,51 @@ class Sentencia {
     throw new Error('d1falso: sentencia de propuesta_paginas no reconocida: ' + sql);
   }
 
+  _proyectoHero() {
+    if (this.db.sinHero) {
+      throw new Error('D1_ERROR: no such table: proyecto_hero: SQLITE_ERROR');
+    }
+    const sql = this.normalizada;
+    const args = this.args;
+    const filas = this.db.proyectoHero;
+    const copia = fila => ({
+      ...fila,
+      datos: this.db.blobComoArreglo ? Array.from(new Uint8Array(fila.datos)) : fila.datos
+    });
+    if (sql.startsWith('INSERT INTO PROYECTO_HERO ')) {
+      const [proyecto_id, bytes, key_version, iv, datos, tipo, created_at, updated_at,
+        idExistente] = args;
+      if (!this.db.proyectos.some(fila => Number(fila.id) === Number(idExistente))) {
+        return { success: true, meta: { changes: 0 } };
+      }
+      const indice = filas.findIndex(fila => Number(fila.proyecto_id) === Number(proyecto_id));
+      if (indice < 0) {
+        filas.push({ proyecto_id, bytes, key_version, iv, datos, tipo, created_at, updated_at });
+      } else {
+        const previa = filas[indice];
+        filas[indice] = {
+          proyecto_id, bytes, key_version, iv, datos, tipo,
+          created_at: previa.created_at, updated_at
+        };
+      }
+      return { success: true, meta: { changes: 1 } };
+    }
+    if (sql === 'SELECT PROYECTO_ID FROM PROYECTO_HERO WHERE PROYECTO_ID = ?') {
+      return filas.filter(fila => Number(fila.proyecto_id) === Number(args[0]))
+        .map(fila => ({ proyecto_id: fila.proyecto_id }));
+    }
+    if (sql === 'SELECT * FROM PROYECTO_HERO WHERE PROYECTO_ID = ?') {
+      return filas.filter(fila => Number(fila.proyecto_id) === Number(args[0])).map(copia);
+    }
+    if (sql === 'DELETE FROM PROYECTO_HERO WHERE PROYECTO_ID = ?') {
+      const antes = filas.length;
+      this.db.proyectoHero = filas.filter(fila =>
+        Number(fila.proyecto_id) !== Number(args[0]));
+      return { success: true, meta: { changes: antes - this.db.proyectoHero.length } };
+    }
+    throw new Error('d1falso: sentencia de proyecto_hero no reconocida: ' + sql);
+  }
+
   _pases() {
     const sql = this.normalizada;
     const args = this.args;
@@ -645,6 +691,7 @@ class Sentencia {
     if (/\bPASES_DISPOSITIVOS\b/.test(this.normalizada)) return this._pasesDispositivos();
     if (/\bPASES\b/.test(this.normalizada)) return this._pases();
     if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) return this._propuestaPaginas();
+    if (/\bPROYECTO_HERO\b/.test(this.normalizada)) return this._proyectoHero();
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos();
     if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos();
     if (/\bAVANCES\b/.test(this.normalizada)) return this._avances();
@@ -675,6 +722,7 @@ class Sentencia {
     if (/\bPASES_DISPOSITIVOS\b/.test(this.normalizada)) return this._pasesDispositivos()[0] || null;
     if (/\bPASES\b/.test(this.normalizada)) return this._pases()[0] || null;
     if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) return this._propuestaPaginas()[0] || null;
+    if (/\bPROYECTO_HERO\b/.test(this.normalizada)) return this._proyectoHero()[0] || null;
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) return this._avanceFotos()[0] || null;
     if (/\bPROYECTOS\b/.test(this.normalizada)) return this._proyectos()[0] || null;
     if (/\bAVANCES\b/.test(this.normalizada)) return this._avances()[0] || null;
@@ -719,6 +767,9 @@ class Sentencia {
     if (/\bPROPUESTA_PAGINAS\b/.test(this.normalizada)) {
       return { success: true, results: this._propuestaPaginas() };
     }
+    if (/\bPROYECTO_HERO\b/.test(this.normalizada)) {
+      return { success: true, results: this._proyectoHero() };
+    }
     if (/\bAVANCE_FOTOS\b/.test(this.normalizada)) {
       return { success: true, results: this._avanceFotos() };
     }
@@ -754,6 +805,7 @@ export class D1Falso {
     this.avances = [];
     this.avanceFotos = [];
     this.propuestaPaginas = [];
+    this.proyectoHero = [];
     this.pases = [];
     this.pasesDispositivos = [];
     this.pasesCodigos = [];
@@ -797,6 +849,7 @@ export class D1Falso {
     this.avances = [];
     this.avanceFotos = [];
     this.propuestaPaginas = [];
+    this.proyectoHero = [];
     this.pases = [];
     this.pasesDispositivos = [];
     this.pasesCodigos = [];

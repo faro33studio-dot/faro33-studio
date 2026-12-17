@@ -60,16 +60,32 @@
   </div>
 
   <header class="hero">
+    <!-- FOTO DE PORTADA (hero). La sube el estudio desde el panel (Avances →
+         Editar proyecto → Foto de portada). El script la pide a /avance/hero
+         con la cabecera del token y la pinta aquí; si no hay foto o falla,
+         esta cabecera queda como siempre. El velo navy de
+         .hero-media::after mantiene legible el texto. -->
+    <picture class="hero-media" aria-hidden="true" hidden>
+      <img alt="" decoding="async">
+    </picture>
     <div class="shell">
       <div class="top">
         <span class="brand">FARO 33 · STUDIO</span>
         <span>Tu espacio privado</span>
       </div>
       <div class="hero-inner">
-        <div>
+        <div class="hero-text">
+          <div class="hero-logo" aria-hidden="true">
+            <picture>
+              <source type="image/webp" srcset="/assets/avance/logo-faro33-180.webp">
+              <img src="/assets/avance/logo-faro33-180.png" alt="" width="180" height="180">
+            </picture>
+          </div>
+          <div class="hero-copy">
           <p class="eyebrow" id="saludo"></p>
           <h1 id="titulo" tabindex="-1"></h1>
           <p class="details" id="lugar"></p>
+          </div>
         </div>
         <div>
           <div class="progress-row">

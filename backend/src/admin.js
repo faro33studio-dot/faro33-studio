@@ -481,7 +481,7 @@ function proyectoNormalizado(entrada, base) {
   return { ok: true, datos };
 }
 
-function proyectoParaPanel(fila, datos, token, ultimo) {
+function proyectoParaPanel(fila, datos, token, ultimo, hero) {
   return {
     id: Number(fila.id),
     creado: fila.created_at,
@@ -501,8 +501,22 @@ function proyectoParaPanel(fila, datos, token, ultimo) {
       texto: datos.proximo_texto || ''
     },
     enlace: enlaceAvance(token),
-    ultimo: typeof ultimo === 'string' ? ultimo : null
+    ultimo: typeof ultimo === 'string' ? ultimo : null,
+    hero: hero === true
   };
+}
+
+/** Indica si el proyecto tiene foto de portada; sin la migración, no tiene. */
+async function proyectoTieneHero(env, id) {
+  try {
+    const fila = await env.DB.prepare(
+      'SELECT proyecto_id FROM proyecto_hero WHERE proyecto_id = ?'
+    ).bind(id).first();
+    return !!fila;
+  } catch (error) {
+    if (esSinTablaHero(error)) return false;
+    throw error;
+  }
 }
 
 async function listarProyectos(env) {
@@ -519,8 +533,9 @@ async function listarProyectos(env) {
         'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
         'ORDER BY fecha DESC, id DESC LIMIT 1'
       ).bind(fila.id).first();
+      const hero = await proyectoTieneHero(env, fila.id);
       proyectos.push(proyectoParaPanel(
-        fila, datos, token, ultimoFila ? ultimoFila.fecha : null
+        fila, datos, token, ultimoFila ? ultimoFila.fecha : null, hero
       ));
     } catch {
       // Una fila ilegible no debe impedir administrar las demás.
@@ -619,7 +634,9 @@ async function aplicarEdicionProyecto(env, fila, cuerpo, correo) {
     id,
     activo,
     enlace: enlaceAvance(token),
-    proyecto: proyectoParaPanel({ ...fila, activo }, revision.datos, token, null)
+    proyecto: proyectoParaPanel(
+      { ...fila, activo }, revision.datos, token, null, await proyectoTieneHero(env, id)
+    )
   });
 }
 
@@ -658,6 +675,11 @@ async function borrarProyecto(env, id, correo) {
     await env.DB.prepare('DELETE FROM avance_fotos WHERE avance_id = ?').bind(avance.id).run();
   }
   await env.DB.prepare('DELETE FROM avances WHERE proyecto_id = ?').bind(id).run();
+  try {
+    await env.DB.prepare('DELETE FROM proyecto_hero WHERE proyecto_id = ?').bind(id).run();
+  } catch (error) {
+    if (!esSinTablaHero(error)) throw error;
+  }
   await env.DB.prepare('DELETE FROM proyectos WHERE id = ?').bind(id).run();
 
   await auditar(env, correo, 'avance:proyecto:borrar', 'P' + id);
@@ -1002,7 +1024,8 @@ async function detalleProyecto(env, id) {
     'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
     'ORDER BY fecha DESC, id DESC LIMIT 1'
   ).bind(id).first();
-  const proyecto = proyectoParaPanel(fila, datos, token, ultimo?.fecha);
+  const hero = await proyectoTieneHero(env, id);
+  const proyecto = proyectoParaPanel(fila, datos, token, ultimo?.fecha, hero);
   proyecto.propuesta = resumenPropuesta(datos, numeros.length);
   return json(200, { ok: true, proyecto, numeros });
 }
@@ -1135,6 +1158,91 @@ async function verPaginaPropuestaAdmin(env, id, n) {
   });
 }
 
+/* ---- Foto de portada (hero) del proyecto ---- */
+
+async function auditarHero(env, correo, accion, id) {
+  const actor = await hmacHex(env.HMAC_KEY, 'audit:' + correo);
+  await auditar(env, actor, 'avance:hero:' + accion, 'P' + id);
+}
+
+async function subirHeroProyecto(request, env, id, correo) {
+  const declarado = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (declarado !== 'image/webp' && declarado !== 'image/jpeg') {
+    return json(415, { ok: false, error: 'contenido' });
+  }
+  if (Number(request.headers.get('Content-Length')) > PROYECTO_HERO_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  const bytes = new Uint8Array(PROYECTO_HERO_MAX);
+  const lector = request.body?.getReader();
+  let largo = 0;
+  try {
+    if (lector) {
+      for (;;) {
+        const bloque = await lector.read();
+        if (bloque.done) break;
+        if (largo + bloque.value.byteLength > PROYECTO_HERO_MAX) {
+          await lector.cancel();
+          return json(413, { ok: false, error: 'tamano' });
+        }
+        bytes.set(bloque.value, largo);
+        largo += bloque.value.byteLength;
+      }
+    }
+  } catch {
+    return json(400, { ok: false, error: 'cuerpo' });
+  } finally {
+    lector?.releaseLock();
+  }
+  if (!largo) return json(413, { ok: false, error: 'tamano' });
+  const cuerpo = bytes.subarray(0, largo);
+  if (tipoPaginaPropuesta(cuerpo) !== declarado) return json(415, { ok: false, error: 'imagen' });
+
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrarBytes(clave, cuerpo, aadDe('proyecto_hero', id));
+  const ahora = ahoraISO();
+  const cambio = await env.DB.prepare(
+    'INSERT INTO proyecto_hero (proyecto_id, bytes, key_version, iv, datos, tipo, created_at, updated_at) ' +
+    'SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM proyectos WHERE id = ?) ' +
+    'ON CONFLICT (proyecto_id) DO UPDATE SET bytes = excluded.bytes, ' +
+    'key_version = excluded.key_version, iv = excluded.iv, datos = excluded.datos, ' +
+    'tipo = excluded.tipo, updated_at = excluded.updated_at'
+  ).bind(id, largo, version, cifrado.iv, cifrado.datos, declarado, ahora, ahora, id).run();
+  if (!cambio.meta.changes) return json(404, { ok: false, error: 'proyecto' });
+  await auditarHero(env, correo, 'subir', id);
+  return json(200, { ok: true, bytes: largo, tipo: declarado });
+}
+
+async function quitarHeroProyecto(env, id, correo) {
+  const borrado = await env.DB.prepare(
+    'DELETE FROM proyecto_hero WHERE proyecto_id = ?'
+  ).bind(id).run();
+  if (!borrado.meta.changes) return json(404, { ok: false, error: 'hero' });
+  await auditarHero(env, correo, 'quitar', id);
+  return json(200, { ok: true });
+}
+
+async function verHeroProyectoAdmin(env, id) {
+  const fila = await env.DB.prepare(
+    'SELECT * FROM proyecto_hero WHERE proyecto_id = ?'
+  ).bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'hero' });
+  let bytes;
+  try {
+    bytes = await abrirHeroProyecto(env, fila);
+  } catch {
+    return json(500, { ok: false, error: 'interno' });
+  }
+  const extension = fila.tipo === 'image/webp' ? 'webp' : 'jpg';
+  return new Response(bytes, {
+    headers: {
+      ...SEGURIDAD,
+      'Content-Type': fila.tipo,
+      'Content-Disposition': 'inline; filename="hero-' + id + '.' + extension + '"'
+    }
+  });
+}
+
 /** Despacha /api/avances/*; si falta la migración responde 503 sin romper el resto. */
 async function manejarAvances(request, env, correo, url, metodo) {
   const ruta = url.pathname.length > 1 && url.pathname.endsWith('/')
@@ -1186,6 +1294,22 @@ async function manejarAvances(request, env, correo, url, metodo) {
           return json(403, { ok: false, error: 'origen' });
         }
         return await cambiarPropuesta(request, env, id, correo, borrar);
+      }
+      if (partes[4] === 'hero') {
+        if (metodo === 'GET') return await verHeroProyectoAdmin(env, id);
+        if (metodo === 'PUT') {
+          if (!mutacionPropuestaPermitida(request, url)) {
+            return json(403, { ok: false, error: 'origen' });
+          }
+          return await subirHeroProyecto(request, env, id, correo);
+        }
+        if (metodo === 'DELETE') {
+          if (!mutacionPropuestaPermitida(request, url)) {
+            return json(403, { ok: false, error: 'origen' });
+          }
+          return await quitarHeroProyecto(env, id, correo);
+        }
+        return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, PUT, DELETE' });
       }
       if (partes[4] === 'regenerar') {
         if (metodo !== 'POST') {
@@ -1247,7 +1371,9 @@ async function manejarAvances(request, env, correo, url, metodo) {
 
     return json(404, { ok: false, error: 'ruta' });
   } catch (error) {
-    if (esSinTablaAvance(error) || esSinTablaPropuesta(error)) return json(503, { ok: false, error: 'migracion' });
+    if (esSinTablaAvance(error) || esSinTablaPropuesta(error) || esSinTablaHero(error)) {
+      return json(503, { ok: false, error: 'migracion' });
+    }
     throw error;
   }
 }

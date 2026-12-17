@@ -1,7 +1,7 @@
 /*
  * faro33-intake — Worker de recepción del cuestionario (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-17T17:53:17.448Z
+ * Fecha de generación: 2026-12-17T20:21:54.349Z
  * Fuente: src/lib/*.js (7 módulos) + src/intake.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
@@ -760,6 +760,22 @@ async function abrirPaginaPropuesta(entorno, fila) {
   const { clave } = await claveDeVersion(entorno, fila.key_version);
   return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
     aadDe('propuesta_paginas', fila.id));
+}
+
+const PROYECTO_HERO_MAX = 900 * 1024;
+
+function esSinTablaHero(error) {
+  return /no such table:\s*(main\.)?proyecto_hero\b/i.test(String(error && error.message));
+}
+
+/** Descifra la foto de portada de un proyecto (AAD proyecto_hero:<proyecto_id>). */
+async function abrirHeroProyecto(entorno, fila) {
+  if (fila.tipo !== 'image/jpeg' && fila.tipo !== 'image/webp') {
+    throw new Error('tipo_hero');
+  }
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
+    aadDe('proyecto_hero', fila.proyecto_id));
 }
 
 // ---- src/lib/pases.js ----
@@ -2487,10 +2503,21 @@ async function servirAvance(request, entorno, cabecerasCors) {
     if (!esSinTablaPropuesta(error)) throw error;
   }
 
+  let hero = false;
+  try {
+    const filaHero = await entorno.DB.prepare(
+      'SELECT proyecto_id FROM proyecto_hero WHERE proyecto_id = ?'
+    ).bind(idProyecto).first();
+    hero = !!filaHero;
+  } catch (error) {
+    if (!esSinTablaHero(error)) throw error;
+  }
+
   return responder(200, {
     cliente: textoDe(datos.cliente, 120),
     titulo: textoDe(datos.titulo, 160),
     ciudad: textoDe(datos.ciudad, 80),
+    hero,
     inicio,
     entrega,
     semanas,
@@ -2570,6 +2597,69 @@ async function servirFotoAvance(request, entorno, url, cabecerasCors) {
       'Cache-Control': 'no-store',
       'Content-Type': 'image/jpeg',
       'Content-Disposition': 'inline; filename="avance-' + id + '-' + n + '.jpg"'
+    }
+  });
+}
+
+/** GET /avance/hero: foto de portada descifrada del proyecto del token. */
+async function servirHeroAvance(request, entorno, cabecerasCors) {
+  const cabecerasBase = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const fallo = () => {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabecerasBase);
+  };
+
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabecerasBase, Allow: 'GET' });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return respuestaJSON(429, { ok: false, error: 'limite' }, cabecerasBase);
+  }
+
+  const token = request.headers.get('X-F33-Avance');
+  if (typeof token !== 'string' || token.trim() === '') {
+    registrarAvance('rechazo', 401, null);
+    return respuestaJSON(401, { ok: false, error: 'token' }, cabecerasBase);
+  }
+  const fila = await proyectoPorToken(entorno, token);
+  if (!fila) return fallo();
+  const idProyecto = Number(fila.id);
+
+  let hero;
+  try {
+    hero = await entorno.DB.prepare(
+      'SELECT * FROM proyecto_hero WHERE proyecto_id = ?'
+    ).bind(idProyecto).first();
+  } catch (error) {
+    if (esSinTablaHero(error)) return fallo();
+    registrarAvance('error', 500, idProyecto);
+    return respuestaJSON(500, { ok: false, error: 'interno' }, cabecerasBase);
+  }
+  if (!hero) return fallo();
+
+  let bytes;
+  try {
+    bytes = await abrirHeroProyecto(entorno, hero);
+  } catch {
+    registrarAvance('error', 500, idProyecto);
+    return respuestaJSON(500, { ok: false, error: 'interno' }, cabecerasBase);
+  }
+
+  const extension = hero.tipo === 'image/webp' ? 'webp' : 'jpg';
+  registrarAvance('avance-hero', 200, idProyecto);
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      ...cabecerasBase,
+      'Cache-Control': 'no-store',
+      'Content-Type': hero.tipo,
+      'Content-Disposition': 'inline; filename="hero.' + extension + '"'
     }
   });
 }
@@ -3031,6 +3121,9 @@ export default {
       // 4. Rutas y métodos.
       if (url.pathname === '/avance') {
         return await servirAvance(request, entorno, cabecerasCors);
+      }
+      if (url.pathname === '/avance/hero') {
+        return await servirHeroAvance(request, entorno, cabecerasCors);
       }
       if (url.pathname === '/avance/foto') {
         return await servirFotoAvance(request, entorno, url, cabecerasCors);

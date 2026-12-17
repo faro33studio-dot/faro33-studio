@@ -326,10 +326,21 @@ async function servirAvance(request, entorno, cabecerasCors) {
     if (!esSinTablaPropuesta(error)) throw error;
   }
 
+  let hero = false;
+  try {
+    const filaHero = await entorno.DB.prepare(
+      'SELECT proyecto_id FROM proyecto_hero WHERE proyecto_id = ?'
+    ).bind(idProyecto).first();
+    hero = !!filaHero;
+  } catch (error) {
+    if (!esSinTablaHero(error)) throw error;
+  }
+
   return responder(200, {
     cliente: textoDe(datos.cliente, 120),
     titulo: textoDe(datos.titulo, 160),
     ciudad: textoDe(datos.ciudad, 80),
+    hero,
     inicio,
     entrega,
     semanas,
@@ -409,6 +420,69 @@ async function servirFotoAvance(request, entorno, url, cabecerasCors) {
       'Cache-Control': 'no-store',
       'Content-Type': 'image/jpeg',
       'Content-Disposition': 'inline; filename="avance-' + id + '-' + n + '.jpg"'
+    }
+  });
+}
+
+/** GET /avance/hero: foto de portada descifrada del proyecto del token. */
+async function servirHeroAvance(request, entorno, cabecerasCors) {
+  const cabecerasBase = {
+    ...cabecerasCors,
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const fallo = () => {
+    registrarAvance('rechazo', 404, null);
+    return sinDatos(404, cabecerasBase);
+  };
+
+  if (request.method.toUpperCase() !== 'GET') {
+    return respuestaJSON(405, { ok: false, error: 'metodo' },
+      { ...cabecerasBase, Allow: 'GET' });
+  }
+  if (!await avancePermitido(entorno, request)) {
+    registrarAvance('rechazo', 429, null);
+    return respuestaJSON(429, { ok: false, error: 'limite' }, cabecerasBase);
+  }
+
+  const token = request.headers.get('X-F33-Avance');
+  if (typeof token !== 'string' || token.trim() === '') {
+    registrarAvance('rechazo', 401, null);
+    return respuestaJSON(401, { ok: false, error: 'token' }, cabecerasBase);
+  }
+  const fila = await proyectoPorToken(entorno, token);
+  if (!fila) return fallo();
+  const idProyecto = Number(fila.id);
+
+  let hero;
+  try {
+    hero = await entorno.DB.prepare(
+      'SELECT * FROM proyecto_hero WHERE proyecto_id = ?'
+    ).bind(idProyecto).first();
+  } catch (error) {
+    if (esSinTablaHero(error)) return fallo();
+    registrarAvance('error', 500, idProyecto);
+    return respuestaJSON(500, { ok: false, error: 'interno' }, cabecerasBase);
+  }
+  if (!hero) return fallo();
+
+  let bytes;
+  try {
+    bytes = await abrirHeroProyecto(entorno, hero);
+  } catch {
+    registrarAvance('error', 500, idProyecto);
+    return respuestaJSON(500, { ok: false, error: 'interno' }, cabecerasBase);
+  }
+
+  const extension = hero.tipo === 'image/webp' ? 'webp' : 'jpg';
+  registrarAvance('avance-hero', 200, idProyecto);
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      ...cabecerasBase,
+      'Cache-Control': 'no-store',
+      'Content-Type': hero.tipo,
+      'Content-Disposition': 'inline; filename="hero.' + extension + '"'
     }
   });
 }
@@ -870,6 +944,9 @@ export default {
       // 4. Rutas y métodos.
       if (url.pathname === '/avance') {
         return await servirAvance(request, entorno, cabecerasCors);
+      }
+      if (url.pathname === '/avance/hero') {
+        return await servirHeroAvance(request, entorno, cabecerasCors);
       }
       if (url.pathname === '/avance/foto') {
         return await servirFotoAvance(request, entorno, url, cabecerasCors);

@@ -1,7 +1,7 @@
 /*
  * faro33-admin — Worker de administración de envíos (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-17T17:53:10.928Z
+ * Fecha de generación: 2026-12-17T20:21:54.406Z
  * Fuente: src/lib (7 módulos) + src/admin-ui.js + src/admin.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
@@ -936,6 +936,22 @@ async function abrirPaginaPropuesta(entorno, fila) {
     aadDe('propuesta_paginas', fila.id));
 }
 
+const PROYECTO_HERO_MAX = 900 * 1024;
+
+function esSinTablaHero(error) {
+  return /no such table:\s*(main\.)?proyecto_hero\b/i.test(String(error && error.message));
+}
+
+/** Descifra la foto de portada de un proyecto (AAD proyecto_hero:<proyecto_id>). */
+async function abrirHeroProyecto(entorno, fila) {
+  if (fila.tipo !== 'image/jpeg' && fila.tipo !== 'image/webp') {
+    throw new Error('tipo_hero');
+  }
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
+    aadDe('proyecto_hero', fila.proyecto_id));
+}
+
 // ---- schema embebido (mismo que cuestionario/schema.json) ----
 const SCHEMA = {"id":"cuestionario-proyecto","version":1,"titulo":"Cuéntanos de tu proyecto","intro":"Responde lo que sepas; lo demás lo definimos juntos en la primera visita. Tarda unos 6 minutos y las preguntas de diseño son opcionales.","secciones":[{"id":"tipo","titulo":"Tu proyecto","campos":[{"id":"tipo","tipo":"radio","etiqueta":"¿Qué tipo de proyecto es?","requerido":true,"opciones":[{"valor":"residencial","etiqueta":"Residencial","ayuda":"Casa o departamento"},{"valor":"comercial","etiqueta":"Comercial","ayuda":"Restaurante, tienda, clínica, hotel…"},{"valor":"oficinas","etiqueta":"Oficinas","ayuda":"Oficinas corporativas o de equipo"}]}]},{"id":"contacto","titulo":"Cómo contactarte","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"nombre","tipo":"text","etiqueta":"Tu nombre","requerido":true,"max":80,"autocompletar":"name"},{"id":"telefono","tipo":"tel","etiqueta":"Teléfono / WhatsApp","requerido":true,"max":20,"autocompletar":"tel","ayuda":"10 dígitos"},{"id":"correo","tipo":"email","etiqueta":"Correo (opcional)","requerido":false,"max":120,"autocompletar":"email"},{"id":"ciudad","tipo":"text","etiqueta":"Ciudad del proyecto","requerido":true,"max":80,"valorInicial":"Culiacán"},{"id":"contacto_preferido","tipo":"radio","etiqueta":"¿Cómo prefieres que te contactemos?","requerido":true,"opciones":[{"valor":"whatsapp","etiqueta":"WhatsApp"},{"valor":"llamada","etiqueta":"Llamada"},{"valor":"correo","etiqueta":"Correo"}]}]},{"id":"proyecto","titulo":"Sobre el espacio","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"situacion","tipo":"radio","etiqueta":"¿En qué etapa está el inmueble?","requerido":true,"opciones":[{"valor":"obra_nueva","etiqueta":"Obra nueva o en construcción"},{"valor":"obra_gris","etiqueta":"Construido, sin acabados"},{"valor":"remodelacion","etiqueta":"Remodelación de un espacio en uso"}]},{"id":"m2","tipo":"select","etiqueta":"Superficie aproximada","requerido":true,"opciones":[{"valor":"menos_50","etiqueta":"Menos de 50 m²"},{"valor":"50_100","etiqueta":"50 a 100 m²"},{"valor":"100_150","etiqueta":"100 a 150 m²"},{"valor":"150_250","etiqueta":"150 a 250 m²"},{"valor":"250_500","etiqueta":"250 a 500 m²"},{"valor":"mas_500","etiqueta":"Más de 500 m²"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"alcance","tipo":"checkbox","etiqueta":"¿Qué necesitas?","requerido":true,"opciones":[{"valor":"diseno_planos","etiqueta":"Diseño y planos"},{"valor":"obra_acabados","etiqueta":"Obra y acabados"},{"valor":"carpinteria","etiqueta":"Carpintería a medida"},{"valor":"mobiliario","etiqueta":"Mobiliario y decoración"},{"valor":"iluminacion","etiqueta":"Iluminación"},{"valor":"cortinas","etiqueta":"Cortinas"},{"valor":"llave_en_mano","etiqueta":"Todo, llave en mano"}]},{"id":"plazo","tipo":"radio","etiqueta":"¿Cuándo te gustaría empezar?","requerido":true,"opciones":[{"valor":"ya","etiqueta":"Lo antes posible"},{"valor":"1_3_meses","etiqueta":"En 1 a 3 meses"},{"valor":"3_6_meses","etiqueta":"En 3 a 6 meses"},{"valor":"explorando","etiqueta":"Solo estoy explorando"}]},{"id":"inversion","tipo":"select","etiqueta":"Inversión aproximada (con IVA)","requerido":false,"ayuda":"Es solo para orientarnos; cada proyecto se cotiza sobre su levantamiento.","opciones":[{"valor":"menos_250k","etiqueta":"Menos de $250 mil"},{"valor":"250k_700k","etiqueta":"$250 mil a $700 mil"},{"valor":"700k_1_5m","etiqueta":"$700 mil a $1.5 millones"},{"valor":"1_5m_3_5m","etiqueta":"$1.5 a $3.5 millones"},{"valor":"mas_3_5m","etiqueta":"Más de $3.5 millones"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]}]},{"id":"diseno","titulo":"Tu estilo","descripcion":"Opcional, pero nos ayuda mucho a proponerte algo que sí te represente. Si no sabes, déjalo en blanco.","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"d_ambiente","tipo":"checkbox","etiqueta":"¿Cómo quieres que se sienta el espacio? (elige hasta 3)","requerido":false,"opciones":[{"valor":"calido","etiqueta":"Cálido"},{"valor":"sereno","etiqueta":"Sereno"},{"valor":"elegante","etiqueta":"Elegante"},{"valor":"atrevido","etiqueta":"Atrevido"},{"valor":"minimalista","etiqueta":"Minimalista"},{"valor":"acogedor","etiqueta":"Acogedor"},{"valor":"luminoso","etiqueta":"Luminoso"},{"valor":"sobrio","etiqueta":"Sobrio"}],"maxSeleccion":3},{"id":"d_paleta","tipo":"checkbox","etiqueta":"Paleta de colores que te atrae","requerido":false,"opciones":[{"valor":"neutros_claros","etiqueta":"Neutros claros (blancos, beige, arena)"},{"valor":"tierra","etiqueta":"Tonos tierra (café, terracota, oliva)"},{"valor":"oscuros","etiqueta":"Oscuros con contraste (negro, grafito, azul profundo)"},{"valor":"color_vibrante","etiqueta":"Color vibrante en acentos"},{"valor":"blanco_madera","etiqueta":"Blanco con madera"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_materiales","tipo":"checkbox","etiqueta":"Materiales que te gustan","requerido":false,"opciones":[{"valor":"madera","etiqueta":"Madera"},{"valor":"piedra_marmol","etiqueta":"Piedra o mármol"},{"valor":"concreto","etiqueta":"Concreto o microcemento"},{"valor":"metal","etiqueta":"Metal (latón, negro)"},{"valor":"vidrio_espejo","etiqueta":"Vidrio y espejos"},{"valor":"textiles","etiqueta":"Textiles y tapices"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_luz","tipo":"radio","etiqueta":"Iluminación que prefieres","requerido":false,"opciones":[{"valor":"calida_tenue","etiqueta":"Cálida y tenue"},{"valor":"neutra_clara","etiqueta":"Neutra y clara"},{"valor":"mixta_regulable","etiqueta":"Mixta, con regulación (dimmer)"},{"valor":"acentos_led","etiqueta":"Con acentos LED en muebles y muros"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"d_prioridad","tipo":"radio","etiqueta":"Lo que más pesa en tu decisión","requerido":false,"opciones":[{"valor":"estetica","etiqueta":"Que se vea espectacular"},{"valor":"funcionalidad","etiqueta":"Que funcione perfecto"},{"valor":"durabilidad","etiqueta":"Que dure muchos años"},{"valor":"rapidez","etiqueta":"Que quede pronto"},{"valor":"costo","etiqueta":"Cuidar el presupuesto"}]},{"id":"d_smart","tipo":"radio","etiqueta":"¿Te interesa automatizar luces y cortinas?","requerido":false,"opciones":[{"valor":"si","etiqueta":"Sí"},{"valor":"quizas","etiqueta":"Quizás más adelante"},{"valor":"no","etiqueta":"No"}]},{"id":"d_evitar","tipo":"textarea","etiqueta":"¿Qué NO te gusta o quieres evitar?","requerido":false,"max":300,"ayuda":"Colores, materiales, formas, estilos…"},{"id":"d_decide","tipo":"radio","etiqueta":"¿Quién toma la decisión final?","requerido":false,"opciones":[{"valor":"yo","etiqueta":"Yo"},{"valor":"pareja_familia","etiqueta":"En pareja o familia"},{"valor":"socios","etiqueta":"Socios o comité"}]}]},{"id":"residencial","titulo":"Tu casa o departamento","mostrarSi":{"campo":"tipo","igual":"residencial"},"campos":[{"id":"res_inmueble","tipo":"radio","etiqueta":"¿Qué tipo de inmueble es?","requerido":true,"opciones":[{"valor":"casa","etiqueta":"Casa"},{"valor":"departamento","etiqueta":"Departamento"},{"valor":"casa_fraccionamiento","etiqueta":"Casa en fraccionamiento privado"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"res_espacios","tipo":"checkbox","etiqueta":"¿Qué espacios quieres trabajar?","requerido":true,"opciones":[{"valor":"sala","etiqueta":"Sala"},{"valor":"comedor","etiqueta":"Comedor"},{"valor":"cocina","etiqueta":"Cocina"},{"valor":"recamara_principal","etiqueta":"Recámara principal"},{"valor":"recamaras","etiqueta":"Otras recámaras"},{"valor":"banos","etiqueta":"Baños"},{"valor":"tv","etiqueta":"Cuarto o muro de TV"},{"valor":"estudio","etiqueta":"Estudio / oficina en casa"},{"valor":"terraza","etiqueta":"Terraza o jardín"},{"valor":"todo","etiqueta":"Toda la casa"}]},{"id":"res_ocupantes","tipo":"select","etiqueta":"¿Cuántas personas viven ahí?","requerido":true,"opciones":[{"valor":"1_2","etiqueta":"1 a 2"},{"valor":"3_4","etiqueta":"3 a 4"},{"valor":"5_mas","etiqueta":"5 o más"}]},{"id":"res_hogar","tipo":"checkbox","etiqueta":"En casa hay…","requerido":false,"opciones":[{"valor":"ninos","etiqueta":"Niños"},{"valor":"adultos_mayores","etiqueta":"Adultos mayores"},{"valor":"mascotas","etiqueta":"Mascotas"}]},{"id":"res_estilo","tipo":"checkbox","etiqueta":"¿Qué estilo te atrae?","requerido":false,"opciones":[{"valor":"contemporaneo","etiqueta":"Contemporáneo"},{"valor":"minimalista","etiqueta":"Minimalista"},{"valor":"calido","etiqueta":"Cálido y orgánico"},{"valor":"clasico","etiqueta":"Clásico"},{"valor":"rustico","etiqueta":"Rústico"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"res_ocupada","tipo":"radio","etiqueta":"Durante la obra, la casa estará…","requerido":true,"mostrarSi":{"campo":"situacion","igual":"remodelacion"},"opciones":[{"valor":"habitada","etiqueta":"Habitada"},{"valor":"desocupada","etiqueta":"Desocupada"}]},{"id":"res_muebles","tipo":"radio","etiqueta":"¿Reutilizarías muebles que ya tienes?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Sí, la mayoría"},{"valor":"algo","etiqueta":"Algunos"},{"valor":"nada","etiqueta":"Casi ninguno"}]},{"id":"res_vida","tipo":"checkbox","etiqueta":"Lo que más haces en casa","requerido":false,"opciones":[{"valor":"recibir","etiqueta":"Recibir invitados"},{"valor":"cocinar","etiqueta":"Cocinar"},{"valor":"home_office","etiqueta":"Trabajar desde casa"},{"valor":"cine","etiqueta":"Ver TV o cine"},{"valor":"ninos","etiqueta":"Que jueguen los niños"},{"valor":"ejercicio","etiqueta":"Ejercicio o yoga"},{"valor":"jardin","etiqueta":"Estar en terraza o jardín"},{"valor":"descanso","etiqueta":"Descansar y leer"}]},{"id":"res_almacenaje","tipo":"radio","etiqueta":"¿Cuánto espacio de guardado necesitas?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Mucho (closets, alacenas, bodega)"},{"valor":"moderado","etiqueta":"Moderado"},{"valor":"poco","etiqueta":"Poco, prefiero lo minimalista"}]},{"id":"res_cocina_tipo","tipo":"radio","etiqueta":"Tu cocina ideal","requerido":false,"opciones":[{"valor":"isla","etiqueta":"Abierta, con isla"},{"valor":"semiabierta","etiqueta":"Semiabierta"},{"valor":"cerrada","etiqueta":"Cerrada"},{"valor":"no_se","etiqueta":"Aún no lo sé"}],"mostrarSi":{"campo":"res_espacios","contiene":"cocina"}},{"id":"res_cocina_uso","tipo":"radio","etiqueta":"¿Qué tanto cocinas?","requerido":false,"opciones":[{"valor":"intenso","etiqueta":"A diario y con ganas"},{"valor":"ligero","etiqueta":"A diario, cosas sencillas"},{"valor":"ocasional","etiqueta":"Ocasionalmente"}],"mostrarSi":{"campo":"res_espacios","contiene":"cocina"}},{"id":"res_recamara","tipo":"checkbox","etiqueta":"En la recámara principal te gustaría…","requerido":false,"opciones":[{"valor":"vestidor","etiqueta":"Vestidor"},{"valor":"closet_medida","etiqueta":"Closet a la medida"},{"valor":"bano_suite","etiqueta":"Baño en suite"},{"valor":"cabecera","etiqueta":"Cabecera de diseño"},{"valor":"escritorio","etiqueta":"Escritorio"}],"mostrarSi":{"campo":"res_espacios","contiene":"recamara_principal"}},{"id":"res_tv_tamano","tipo":"radio","etiqueta":"Tu pantalla de TV","requerido":false,"opciones":[{"valor":"55_65","etiqueta":"55 a 65 pulgadas"},{"valor":"75_mas","etiqueta":"75 pulgadas o más"},{"valor":"proyector","etiqueta":"Proyector"},{"valor":"no_se","etiqueta":"Aún no lo sé"}],"mostrarSi":{"campo":"res_espacios","contiene":"tv"}},{"id":"res_tv_extras","tipo":"checkbox","etiqueta":"En el muro de TV te interesa…","requerido":false,"opciones":[{"valor":"led","etiqueta":"Luz LED"},{"valor":"torres","etiqueta":"Torres con repisas"},{"valor":"cables","etiqueta":"Ocultar cables"},{"valor":"panel_flotante","etiqueta":"Panel flotante"},{"valor":"sonido","etiqueta":"Barra de sonido integrada"}],"mostrarSi":{"campo":"res_espacios","contiene":"tv"}}]},{"id":"comercial","titulo":"Tu negocio","mostrarSi":{"campo":"tipo","igual":"comercial"},"campos":[{"id":"com_giro","tipo":"select","etiqueta":"¿Qué tipo de negocio es?","requerido":true,"opciones":[{"valor":"restaurante","etiqueta":"Restaurante, cafetería o bar"},{"valor":"retail","etiqueta":"Tienda o showroom"},{"valor":"belleza","etiqueta":"Salón, spa o estética"},{"valor":"salud","etiqueta":"Clínica o consultorio"},{"valor":"hospedaje","etiqueta":"Hotel u hospedaje"},{"valor":"gimnasio","etiqueta":"Gimnasio o estudio"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"com_giro_otro","tipo":"text","etiqueta":"Cuéntanos qué giro es","requerido":true,"max":80,"mostrarSi":{"campo":"com_giro","igual":"otro"}},{"id":"com_aforo","tipo":"select","etiqueta":"Personas a la vez en el espacio (aprox.)","requerido":true,"opciones":[{"valor":"menos_20","etiqueta":"Menos de 20"},{"valor":"20_50","etiqueta":"20 a 50"},{"valor":"50_100","etiqueta":"50 a 100"},{"valor":"mas_100","etiqueta":"Más de 100"}]},{"id":"com_marca","tipo":"radio","etiqueta":"¿Tienes identidad de marca?","requerido":true,"opciones":[{"valor":"manual","etiqueta":"Sí, logotipo y manual de marca"},{"valor":"logo","etiqueta":"Tengo logotipo, sin manual"},{"valor":"ninguna","etiqueta":"Todavía no"}]},{"id":"com_apertura","tipo":"radio","etiqueta":"¿Para cuándo necesitas abrir?","requerido":true,"opciones":[{"valor":"menos_3_meses","etiqueta":"En menos de 3 meses"},{"valor":"3_6_meses","etiqueta":"En 3 a 6 meses"},{"valor":"mas_6_meses","etiqueta":"En más de 6 meses"},{"valor":"ya_opera","etiqueta":"Ya opera, es renovación"}]},{"id":"com_cierre","tipo":"radio","etiqueta":"Durante la obra, el negocio…","requerido":true,"mostrarSi":{"campo":"com_apertura","igual":"ya_opera"},"opciones":[{"valor":"cierra","etiqueta":"Puede cerrar"},{"valor":"parcial","etiqueta":"Debe seguir abierto en parte"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"com_permisos","tipo":"radio","etiqueta":"Licencias y permisos del local","requerido":false,"opciones":[{"valor":"listos","etiqueta":"Listos"},{"valor":"tramite","etiqueta":"En trámite"},{"valor":"pendientes","etiqueta":"Aún no los inicio"},{"valor":"no_se","etiqueta":"No sé"}]},{"id":"com_sucursales","tipo":"radio","etiqueta":"¿Será una sola sucursal?","requerido":false,"opciones":[{"valor":"unica","etiqueta":"Sí, única"},{"valor":"varias","etiqueta":"Es la primera de varias"}]},{"id":"com_experiencia","tipo":"checkbox","etiqueta":"¿Qué debe sentir tu cliente al entrar?","requerido":false,"opciones":[{"valor":"rapidez","etiqueta":"Rapidez y orden"},{"valor":"intimidad","etiqueta":"Intimidad"},{"valor":"premium","etiqueta":"Algo premium"},{"valor":"familiar","etiqueta":"Ambiente familiar"},{"valor":"creativo","etiqueta":"Creatividad"},{"valor":"fotos","etiqueta":"Que sea 'fotografiable' para redes"}]},{"id":"com_cliente","tipo":"checkbox","etiqueta":"¿Quién es tu cliente principal?","requerido":false,"opciones":[{"valor":"familias","etiqueta":"Familias"},{"valor":"jovenes","etiqueta":"Jóvenes"},{"valor":"ejecutivos","etiqueta":"Ejecutivos"},{"valor":"turistas","etiqueta":"Turistas"},{"valor":"alto_ingreso","etiqueta":"Clientes de alto ingreso"}]},{"id":"com_zonas","tipo":"checkbox","etiqueta":"Zonas que necesita el espacio","requerido":false,"opciones":[{"valor":"recepcion","etiqueta":"Recepción o mostrador"},{"valor":"barra","etiqueta":"Barra"},{"valor":"cocina_vista","etiqueta":"Cocina a la vista"},{"valor":"mesas","etiqueta":"Zona de mesas"},{"valor":"vitrinas","etiqueta":"Vitrinas o exhibición"},{"valor":"cabinas","etiqueta":"Cabinas o probadores"},{"valor":"espera","etiqueta":"Sala de espera"},{"valor":"fachada","etiqueta":"Fachada y rótulo"}]},{"id":"com_mobiliario","tipo":"radio","etiqueta":"Mobiliario","requerido":false,"opciones":[{"valor":"medida","etiqueta":"A la medida"},{"valor":"comprado","etiqueta":"Comprado"},{"valor":"mixto","etiqueta":"Mezcla de ambos"}]}]},{"id":"oficinas","titulo":"Tus oficinas","mostrarSi":{"campo":"tipo","igual":"oficinas"},"campos":[{"id":"ofi_personas","tipo":"select","etiqueta":"¿Cuántas personas trabajarán ahí?","requerido":true,"opciones":[{"valor":"1_10","etiqueta":"1 a 10"},{"valor":"11_25","etiqueta":"11 a 25"},{"valor":"26_60","etiqueta":"26 a 60"},{"valor":"mas_60","etiqueta":"Más de 60"}]},{"id":"ofi_modelo","tipo":"radio","etiqueta":"¿Cómo trabaja el equipo?","requerido":true,"opciones":[{"valor":"fijos","etiqueta":"Puestos fijos, presencial"},{"valor":"hibrido","etiqueta":"Híbrido, escritorios compartidos"},{"valor":"mixto","etiqueta":"Mixto"}]},{"id":"ofi_espacios","tipo":"checkbox","etiqueta":"¿Qué áreas necesitas?","requerido":true,"opciones":[{"valor":"recepcion","etiqueta":"Recepción y sala de espera"},{"valor":"juntas","etiqueta":"Salas de juntas"},{"valor":"privados","etiqueta":"Oficinas privadas"},{"valor":"operativa","etiqueta":"Área operativa abierta"},{"valor":"cocineta","etiqueta":"Cocineta o comedor"},{"valor":"descanso","etiqueta":"Área de descanso"},{"valor":"capacitacion","etiqueta":"Sala de capacitación"},{"valor":"rack","etiqueta":"Cuarto de servidores o rack"},{"valor":"archivo","etiqueta":"Archivo o bodega"}]},{"id":"ofi_acustica","tipo":"radio","etiqueta":"¿Qué tan importante es el control del ruido?","requerido":false,"opciones":[{"valor":"mucho","etiqueta":"Muy importante"},{"valor":"moderada","etiqueta":"Moderada"},{"valor":"poco","etiqueta":"Poco"}]},{"id":"ofi_cableado","tipo":"radio","etiqueta":"Cableado de datos y eléctrico","requerido":false,"opciones":[{"valor":"existe","etiqueta":"Ya existe"},{"valor":"nuevo","etiqueta":"Hay que hacerlo nuevo"},{"valor":"no_se","etiqueta":"No sé"}]},{"id":"ofi_inmueble","tipo":"radio","etiqueta":"El espacio es…","requerido":true,"opciones":[{"valor":"propio","etiqueta":"Propio"},{"valor":"rentado","etiqueta":"Rentado"}]},{"id":"ofi_horario","tipo":"radio","etiqueta":"Horario para trabajar en obra","requerido":false,"opciones":[{"valor":"libre","etiqueta":"Podemos entrar de noche o fines de semana"},{"valor":"oficina","etiqueta":"Solo en horario de oficina"},{"valor":"no_se","etiqueta":"Aún no lo sé"}]},{"id":"ofi_cultura","tipo":"radio","etiqueta":"Cultura de la empresa","requerido":false,"opciones":[{"valor":"formal","etiqueta":"Formal y corporativa"},{"valor":"creativa","etiqueta":"Creativa y dinámica"},{"valor":"relajada","etiqueta":"Relajada"},{"valor":"mixta","etiqueta":"Mixta"}]},{"id":"ofi_marca_color","tipo":"radio","etiqueta":"Colores de la marca en la oficina","requerido":false,"opciones":[{"valor":"visibles","etiqueta":"Bien visibles"},{"valor":"sutil","etiqueta":"De forma sutil"},{"valor":"no","etiqueta":"No los usaría"}]},{"id":"ofi_privacidad","tipo":"radio","etiqueta":"Distribución","requerido":false,"opciones":[{"valor":"abierta","etiqueta":"Abierta"},{"valor":"mixta","etiqueta":"Mixta"},{"valor":"privada","etiqueta":"Mayormente privada"}]},{"id":"ofi_visitas","tipo":"radio","etiqueta":"¿Reciben clientes en la oficina?","requerido":false,"opciones":[{"valor":"frecuente","etiqueta":"Con frecuencia"},{"valor":"ocasional","etiqueta":"Ocasionalmente"},{"valor":"casi_nunca","etiqueta":"Casi nunca"}]}]},{"id":"cierre","titulo":"Para terminar","mostrarSi":{"campo":"tipo","presente":true},"campos":[{"id":"referencias","tipo":"textarea","etiqueta":"Enlaces de referencia (Pinterest, Instagram…)","requerido":false,"max":500,"ayuda":"Enlaces que te gusten. Las fotos las puedes anexar abajo."},{"id":"comentarios","tipo":"textarea","etiqueta":"¿Algo más que debamos saber?","requerido":false,"max":800},{"id":"origen","tipo":"select","etiqueta":"¿Cómo nos conociste?","requerido":false,"opciones":[{"valor":"instagram","etiqueta":"Instagram"},{"valor":"facebook","etiqueta":"Facebook o anuncio"},{"valor":"google","etiqueta":"Google"},{"valor":"recomendacion","etiqueta":"Recomendación"},{"valor":"ya_conocia","etiqueta":"Ya los conocía"},{"valor":"otro","etiqueta":"Otro"}]},{"id":"consentimiento","tipo":"consent","etiqueta":"He leído el Aviso de privacidad y acepto que Faro 33 Studio use mis datos para contactarme sobre mi proyecto.","enlace":{"texto":"Aviso de privacidad","href":"/aviso-de-privacidad/"},"requerido":true}]}]};
 
@@ -1324,6 +1340,21 @@ const HTML_ADMIN = `<!DOCTYPE html>
   #ep-miniaturas { margin-top: .75rem; }
   #ep-miniaturas img { object-fit: contain; }
   #ep-miniaturas figcaption { text-align: center; font-size: .8rem; }
+  #ed-hero, .ed-hero { margin-top: 1.2rem; border-top: 1px solid var(--linea); padding-top: 1rem; }
+  #ed-hero .ayuda, .ed-hero .ayuda { color: var(--tenue); font-size: .92rem; }
+  .hero-miniatura { margin: .6rem 0; width: 100%; max-width: 360px; }
+  .hero-miniatura[hidden] { display: none; }
+  .hero-miniatura img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    background: var(--crema-2);
+  }
+  .hero-miniatura figcaption { font-size: .8rem; color: var(--tenue); margin-top: .25rem; }
   .novedad-fotos button { min-height: 44px; width: 88px; font-size: .72rem; padding: .2rem; }
   .aviso-migracion { background: #fbe9c8; color: #5a3a00; border-left: 3px solid #b07a12; padding: .7rem; font-weight: 700; }
   @media (min-width: 980px) {
@@ -1642,6 +1673,21 @@ const HTML_ADMIN = `<!DOCTYPE html>
     <progress id="ep-progreso" aria-label="Carga de páginas" hidden></progress>
     <p id="ep-aviso" class="ayuda" role="status"></p>
     <div id="ep-miniaturas" class="novedad-fotos"></div>
+  </section>
+  <section id="ed-hero" aria-labelledby="eh-rotulo">
+    <h3 id="eh-rotulo">Foto de portada</h3>
+    <p class="ayuda">Se ve de fondo en la cabecera de la página del cliente, con un velo azul encima. Usa solo fotos reales de la obra.</p>
+    <figure id="eh-miniatura" class="hero-miniatura" hidden>
+      <img id="eh-imagen" alt="Foto de portada actual">
+      <figcaption>Se muestra recortada en la cabecera.</figcaption>
+    </figure>
+    <input id="eh-archivo" type="file" accept="image/jpeg,image/webp,image/heic,image/heif,.jpg,.jpeg,.webp,.heic,.heif" hidden>
+    <div class="acciones">
+      <button type="button" id="eh-elegir">Poner foto de portada</button>
+      <button type="button" id="eh-quitar" class="peligro" hidden>Quitar foto</button>
+      <button type="button" id="eh-reintentar" class="secundario" hidden>Reintentar</button>
+    </div>
+    <p id="eh-aviso" class="ayuda" role="status"></p>
   </section>
 </dialog>
 
@@ -2095,6 +2141,9 @@ const HTML_ADMIN = `<!DOCTYPE html>
   var epLectura = 0;
   var epCargada = false;
   var epOcupada = false;
+  var ehOcupada = false;
+  var ehPendiente = null;
+  var ehVersion = 0;
 
   function irA(pestana) {
     var esAvances = pestana === 'avances';
@@ -2422,6 +2471,13 @@ const HTML_ADMIN = `<!DOCTYPE html>
     porId('ed-proximo-texto').value = proyecto.proximo ? proyecto.proximo.texto : '';
     porId('ed-activo').checked = !!proyecto.activo;
     porId('ed-aviso').textContent = '';
+    ehOcupada = false;
+    ehPendiente = null;
+    ehVersion = Date.now();
+    porId('eh-archivo').value = '';
+    porId('eh-aviso').textContent = '';
+    porId('eh-aviso').className = 'ayuda';
+    actualizarBotonesHero();
     abrirDialogo('proyecto-dialog');
     cargarPropuestaAdmin(proyecto.id);
   }
@@ -2453,6 +2509,10 @@ const HTML_ADMIN = `<!DOCTYPE html>
     try {
       var datos = await pedir(rutaPropuestaAdmin(id), { cache: 'no-store' });
       if (lectura !== epLectura || !esProyectoEditando(id)) return;
+      if (datos.proyecto) {
+        avProyectoEditando.hero = !!datos.proyecto.hero;
+        if (!ehOcupada) actualizarBotonesHero();
+      }
       if (!conservarCampos) {
         ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) {
           porId('ep-' + campo).value = datos.proyecto.propuesta[campo];
@@ -2578,6 +2638,196 @@ const HTML_ADMIN = `<!DOCTYPE html>
       epOcupada = false;
       actualizarCamposPropuesta();
     }
+  }
+
+  /* ---- Foto de portada (hero) del proyecto ---- */
+
+  var HERO_MAX_BYTES = 900 * 1024;
+
+  function rutaHeroAdmin(id) {
+    return '/api/avances/proyectos/' + id + '/hero';
+  }
+
+  function marcarHeroProyecto(id, tiene) {
+    if (avProyectoEditando && Number(avProyectoEditando.id) === Number(id)) {
+      avProyectoEditando.hero = tiene === true;
+    }
+    avProyectos.forEach(function (proyecto) {
+      if (Number(proyecto.id) === Number(id)) proyecto.hero = tiene === true;
+    });
+  }
+
+  function actualizarBotonesHero() {
+    var boton = porId('eh-elegir');
+    var quitar = porId('eh-quitar');
+    var reintentar = porId('eh-reintentar');
+    var miniatura = porId('eh-miniatura');
+    var imagen = porId('eh-imagen');
+    if (!boton || !quitar || !reintentar || !miniatura || !imagen) return;
+    var tiene = !!(avProyectoEditando && avProyectoEditando.hero);
+    boton.textContent = tiene ? 'Cambiar foto' : 'Poner foto de portada';
+    boton.disabled = ehOcupada;
+    quitar.hidden = !tiene;
+    quitar.disabled = ehOcupada;
+    reintentar.hidden = !ehPendiente;
+    reintentar.disabled = ehOcupada;
+    miniatura.hidden = !tiene;
+    if (tiene) {
+      var url = rutaHeroAdmin(avProyectoEditando.id) + '?v=' + ehVersion;
+      if (imagen.getAttribute('src') !== url) imagen.src = url;
+    } else {
+      imagen.removeAttribute('src');
+    }
+  }
+
+  function lienzoABlob(lienzo, tipo, calidad) {
+    return new Promise(function (resolve) {
+      lienzo.toBlob(resolve, tipo, calidad);
+    });
+  }
+
+  async function reducirHero(archivo) {
+    var imagen = await decodificarFoto(archivo);
+    var lienzo = document.createElement('canvas');
+    try {
+      if (!imagen.ancho || !imagen.alto) throw new Error('imagen vacía');
+      var lados = [1800, 1600, 1400, 1200, 1024, 800];
+      var calidades = [0.8, 0.7, 0.6, 0.5, 0.4];
+      for (var i = 0; i < lados.length; i += 1) {
+        var escala = Math.min(1, lados[i] / Math.max(imagen.ancho, imagen.alto));
+        lienzo.width = Math.max(1, Math.round(imagen.ancho * escala));
+        lienzo.height = Math.max(1, Math.round(imagen.alto * escala));
+        var contexto = lienzo.getContext('2d');
+        contexto.fillStyle = '#fff';
+        contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+        contexto.drawImage(imagen.fuente, 0, 0, lienzo.width, lienzo.height);
+        var soportaWebp = false;
+        for (var j = 0; j < calidades.length; j += 1) {
+          var salida = await lienzoABlob(lienzo, 'image/webp', calidades[j]);
+          if (!salida || salida.type !== 'image/webp') break;
+          soportaWebp = true;
+          if (salida.size <= HERO_MAX_BYTES) return salida;
+        }
+        if (soportaWebp) continue;
+        for (var k = 0; k < calidades.length; k += 1) {
+          var jpeg = await lienzoABlob(lienzo, 'image/jpeg', calidades[k]);
+          if (!jpeg) throw new Error('no se pudo convertir');
+          var partes = quitarMetadatos(new Uint8Array(await jpeg.arrayBuffer()));
+          if (!partes) throw new Error('no se pudo convertir');
+          var limpia = new Blob(partes, { type: 'image/jpeg' });
+          if (limpia.size <= HERO_MAX_BYTES) return limpia;
+        }
+      }
+      throw new Error('demasiado grande');
+    } finally {
+      lienzo.width = 0;
+      lienzo.height = 0;
+      imagen.liberar();
+    }
+  }
+
+  async function subirHeroBlob(blob) {
+    if (!avProyectoEditando || ehOcupada || !blob) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('eh-aviso');
+    ehOcupada = true;
+    ehPendiente = blob;
+    aviso.textContent = 'Subiendo…';
+    aviso.className = 'ayuda';
+    actualizarBotonesHero();
+    try {
+      await pedir(rutaHeroAdmin(id), {
+        method: 'PUT',
+        headers: { 'Content-Type': blob.type, 'X-F33-Admin': '1', Accept: 'application/json' },
+        body: blob
+      });
+      if (!esProyectoEditando(id)) return;
+      ehPendiente = null;
+      marcarHeroProyecto(id, true);
+      ehVersion = Date.now();
+      aviso.textContent = 'Foto de portada actualizada.';
+      aviso.className = 'aviso-ok';
+    } catch (error) {
+      if (!esProyectoEditando(id)) return;
+      var motivo = error && error.message ? error.message : '';
+      if (motivo === 'migracion') {
+        aviso.textContent = 'Falta aplicar la migración de la foto de portada en D1.';
+      } else if (motivo === 'tamano') {
+        aviso.textContent = 'La foto supera 900 KB aun reducida. Prueba con otra.';
+      } else if (motivo === 'contenido' || motivo === 'imagen') {
+        aviso.textContent = 'La foto debe ser JPEG o WebP válida. Prueba con otra.';
+      } else {
+        aviso.textContent = 'No se pudo subir la foto de portada. Revisa tu conexión y pulsa Reintentar.';
+      }
+      aviso.className = 'aviso-error';
+    } finally {
+      ehOcupada = false;
+      actualizarBotonesHero();
+    }
+  }
+
+  async function prepararYSubirHero(archivo) {
+    if (!avProyectoEditando || ehOcupada) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('eh-aviso');
+    ehOcupada = true;
+    ehPendiente = null;
+    aviso.textContent = 'Preparando foto…';
+    aviso.className = 'ayuda';
+    actualizarBotonesHero();
+    var blob;
+    try {
+      blob = await reducirHero(archivo);
+    } catch (error) {
+      ehOcupada = false;
+      if (esProyectoEditando(id)) {
+        aviso.textContent = error && error.message === 'demasiado grande'
+          ? 'La foto no se pudo reducir a menos de 900 KB. Prueba con otra.'
+          : 'No se pudo leer esa imagen. Usa una foto JPEG, WebP o HEIC compatible con tu navegador.';
+        aviso.className = 'aviso-error';
+        actualizarBotonesHero();
+      }
+      return;
+    }
+    if (!esProyectoEditando(id)) {
+      ehOcupada = false;
+      actualizarBotonesHero();
+      return;
+    }
+    ehOcupada = false;
+    await subirHeroBlob(blob);
+  }
+
+  function quitarHeroProyecto() {
+    if (!avProyectoEditando || ehOcupada) return;
+    if (!window.confirm('¿Quitar la foto de portada? La cabecera volverá a verse como antes.')) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('eh-aviso');
+    ehOcupada = true;
+    ehPendiente = null;
+    aviso.textContent = 'Quitando foto…';
+    aviso.className = 'ayuda';
+    actualizarBotonesHero();
+    pedir(rutaHeroAdmin(id), {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'X-F33-Admin': '1', Accept: 'application/json' },
+      body: '{}'
+    }).then(function () {
+      if (!esProyectoEditando(id)) return;
+      marcarHeroProyecto(id, false);
+      ehVersion = Date.now();
+      aviso.textContent = 'Foto de portada quitada.';
+      aviso.className = 'aviso-ok';
+    }).catch(function (error) {
+      if (!esProyectoEditando(id)) return;
+      aviso.textContent = error && error.message === 'migracion'
+        ? 'Falta aplicar la migración de la foto de portada en D1.'
+        : 'No se pudo quitar la foto de portada. Inténtalo de nuevo.';
+      aviso.className = 'aviso-error';
+    }).then(function () {
+      ehOcupada = false;
+      actualizarBotonesHero();
+    });
   }
 
   function cuerpoProyectoFormulario() {
@@ -3106,6 +3356,19 @@ const HTML_ADMIN = `<!DOCTYPE html>
     evento.preventDefault();
     subirPaginasPropuesta(evento.dataTransfer.files);
   });
+  porId('eh-elegir').addEventListener('click', function () {
+    if (!ehOcupada) porId('eh-archivo').click();
+  });
+  porId('eh-archivo').addEventListener('change', function () {
+    var campo = porId('eh-archivo');
+    var archivo = campo.files && campo.files[0];
+    campo.value = '';
+    if (archivo) prepararYSubirHero(archivo);
+  });
+  porId('eh-quitar').addEventListener('click', quitarHeroProyecto);
+  porId('eh-reintentar').addEventListener('click', function () {
+    if (ehPendiente && !ehOcupada) subirHeroBlob(ehPendiente);
+  });
   porId('ed-guardar').addEventListener('click', guardarProyecto);
   porId('ed-cerrar').addEventListener('click', function () { cerrarDialogo('proyecto-dialog'); });
   porId('ed-regenerar').addEventListener('click', regenerarProyecto);
@@ -3615,7 +3878,7 @@ function proyectoNormalizado(entrada, base) {
   return { ok: true, datos };
 }
 
-function proyectoParaPanel(fila, datos, token, ultimo) {
+function proyectoParaPanel(fila, datos, token, ultimo, hero) {
   return {
     id: Number(fila.id),
     creado: fila.created_at,
@@ -3635,8 +3898,22 @@ function proyectoParaPanel(fila, datos, token, ultimo) {
       texto: datos.proximo_texto || ''
     },
     enlace: enlaceAvance(token),
-    ultimo: typeof ultimo === 'string' ? ultimo : null
+    ultimo: typeof ultimo === 'string' ? ultimo : null,
+    hero: hero === true
   };
+}
+
+/** Indica si el proyecto tiene foto de portada; sin la migración, no tiene. */
+async function proyectoTieneHero(env, id) {
+  try {
+    const fila = await env.DB.prepare(
+      'SELECT proyecto_id FROM proyecto_hero WHERE proyecto_id = ?'
+    ).bind(id).first();
+    return !!fila;
+  } catch (error) {
+    if (esSinTablaHero(error)) return false;
+    throw error;
+  }
 }
 
 async function listarProyectos(env) {
@@ -3653,8 +3930,9 @@ async function listarProyectos(env) {
         'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
         'ORDER BY fecha DESC, id DESC LIMIT 1'
       ).bind(fila.id).first();
+      const hero = await proyectoTieneHero(env, fila.id);
       proyectos.push(proyectoParaPanel(
-        fila, datos, token, ultimoFila ? ultimoFila.fecha : null
+        fila, datos, token, ultimoFila ? ultimoFila.fecha : null, hero
       ));
     } catch {
       // Una fila ilegible no debe impedir administrar las demás.
@@ -3753,7 +4031,9 @@ async function aplicarEdicionProyecto(env, fila, cuerpo, correo) {
     id,
     activo,
     enlace: enlaceAvance(token),
-    proyecto: proyectoParaPanel({ ...fila, activo }, revision.datos, token, null)
+    proyecto: proyectoParaPanel(
+      { ...fila, activo }, revision.datos, token, null, await proyectoTieneHero(env, id)
+    )
   });
 }
 
@@ -3792,6 +4072,11 @@ async function borrarProyecto(env, id, correo) {
     await env.DB.prepare('DELETE FROM avance_fotos WHERE avance_id = ?').bind(avance.id).run();
   }
   await env.DB.prepare('DELETE FROM avances WHERE proyecto_id = ?').bind(id).run();
+  try {
+    await env.DB.prepare('DELETE FROM proyecto_hero WHERE proyecto_id = ?').bind(id).run();
+  } catch (error) {
+    if (!esSinTablaHero(error)) throw error;
+  }
   await env.DB.prepare('DELETE FROM proyectos WHERE id = ?').bind(id).run();
 
   await auditar(env, correo, 'avance:proyecto:borrar', 'P' + id);
@@ -4136,7 +4421,8 @@ async function detalleProyecto(env, id) {
     'SELECT fecha FROM avances WHERE proyecto_id = ? AND publicado = 1 ' +
     'ORDER BY fecha DESC, id DESC LIMIT 1'
   ).bind(id).first();
-  const proyecto = proyectoParaPanel(fila, datos, token, ultimo?.fecha);
+  const hero = await proyectoTieneHero(env, id);
+  const proyecto = proyectoParaPanel(fila, datos, token, ultimo?.fecha, hero);
   proyecto.propuesta = resumenPropuesta(datos, numeros.length);
   return json(200, { ok: true, proyecto, numeros });
 }
@@ -4269,6 +4555,91 @@ async function verPaginaPropuestaAdmin(env, id, n) {
   });
 }
 
+/* ---- Foto de portada (hero) del proyecto ---- */
+
+async function auditarHero(env, correo, accion, id) {
+  const actor = await hmacHex(env.HMAC_KEY, 'audit:' + correo);
+  await auditar(env, actor, 'avance:hero:' + accion, 'P' + id);
+}
+
+async function subirHeroProyecto(request, env, id, correo) {
+  const declarado = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (declarado !== 'image/webp' && declarado !== 'image/jpeg') {
+    return json(415, { ok: false, error: 'contenido' });
+  }
+  if (Number(request.headers.get('Content-Length')) > PROYECTO_HERO_MAX) {
+    return json(413, { ok: false, error: 'tamano' });
+  }
+  const bytes = new Uint8Array(PROYECTO_HERO_MAX);
+  const lector = request.body?.getReader();
+  let largo = 0;
+  try {
+    if (lector) {
+      for (;;) {
+        const bloque = await lector.read();
+        if (bloque.done) break;
+        if (largo + bloque.value.byteLength > PROYECTO_HERO_MAX) {
+          await lector.cancel();
+          return json(413, { ok: false, error: 'tamano' });
+        }
+        bytes.set(bloque.value, largo);
+        largo += bloque.value.byteLength;
+      }
+    }
+  } catch {
+    return json(400, { ok: false, error: 'cuerpo' });
+  } finally {
+    lector?.releaseLock();
+  }
+  if (!largo) return json(413, { ok: false, error: 'tamano' });
+  const cuerpo = bytes.subarray(0, largo);
+  if (tipoPaginaPropuesta(cuerpo) !== declarado) return json(415, { ok: false, error: 'imagen' });
+
+  const { version, clave } = await claveActiva(env);
+  const cifrado = await cifrarBytes(clave, cuerpo, aadDe('proyecto_hero', id));
+  const ahora = ahoraISO();
+  const cambio = await env.DB.prepare(
+    'INSERT INTO proyecto_hero (proyecto_id, bytes, key_version, iv, datos, tipo, created_at, updated_at) ' +
+    'SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM proyectos WHERE id = ?) ' +
+    'ON CONFLICT (proyecto_id) DO UPDATE SET bytes = excluded.bytes, ' +
+    'key_version = excluded.key_version, iv = excluded.iv, datos = excluded.datos, ' +
+    'tipo = excluded.tipo, updated_at = excluded.updated_at'
+  ).bind(id, largo, version, cifrado.iv, cifrado.datos, declarado, ahora, ahora, id).run();
+  if (!cambio.meta.changes) return json(404, { ok: false, error: 'proyecto' });
+  await auditarHero(env, correo, 'subir', id);
+  return json(200, { ok: true, bytes: largo, tipo: declarado });
+}
+
+async function quitarHeroProyecto(env, id, correo) {
+  const borrado = await env.DB.prepare(
+    'DELETE FROM proyecto_hero WHERE proyecto_id = ?'
+  ).bind(id).run();
+  if (!borrado.meta.changes) return json(404, { ok: false, error: 'hero' });
+  await auditarHero(env, correo, 'quitar', id);
+  return json(200, { ok: true });
+}
+
+async function verHeroProyectoAdmin(env, id) {
+  const fila = await env.DB.prepare(
+    'SELECT * FROM proyecto_hero WHERE proyecto_id = ?'
+  ).bind(id).first();
+  if (!fila) return json(404, { ok: false, error: 'hero' });
+  let bytes;
+  try {
+    bytes = await abrirHeroProyecto(env, fila);
+  } catch {
+    return json(500, { ok: false, error: 'interno' });
+  }
+  const extension = fila.tipo === 'image/webp' ? 'webp' : 'jpg';
+  return new Response(bytes, {
+    headers: {
+      ...SEGURIDAD,
+      'Content-Type': fila.tipo,
+      'Content-Disposition': 'inline; filename="hero-' + id + '.' + extension + '"'
+    }
+  });
+}
+
 /** Despacha /api/avances/*; si falta la migración responde 503 sin romper el resto. */
 async function manejarAvances(request, env, correo, url, metodo) {
   const ruta = url.pathname.length > 1 && url.pathname.endsWith('/')
@@ -4320,6 +4691,22 @@ async function manejarAvances(request, env, correo, url, metodo) {
           return json(403, { ok: false, error: 'origen' });
         }
         return await cambiarPropuesta(request, env, id, correo, borrar);
+      }
+      if (partes[4] === 'hero') {
+        if (metodo === 'GET') return await verHeroProyectoAdmin(env, id);
+        if (metodo === 'PUT') {
+          if (!mutacionPropuestaPermitida(request, url)) {
+            return json(403, { ok: false, error: 'origen' });
+          }
+          return await subirHeroProyecto(request, env, id, correo);
+        }
+        if (metodo === 'DELETE') {
+          if (!mutacionPropuestaPermitida(request, url)) {
+            return json(403, { ok: false, error: 'origen' });
+          }
+          return await quitarHeroProyecto(env, id, correo);
+        }
+        return json(405, { ok: false, error: 'metodo' }, { Allow: 'GET, PUT, DELETE' });
       }
       if (partes[4] === 'regenerar') {
         if (metodo !== 'POST') {
@@ -4381,7 +4768,9 @@ async function manejarAvances(request, env, correo, url, metodo) {
 
     return json(404, { ok: false, error: 'ruta' });
   } catch (error) {
-    if (esSinTablaAvance(error) || esSinTablaPropuesta(error)) return json(503, { ok: false, error: 'migracion' });
+    if (esSinTablaAvance(error) || esSinTablaPropuesta(error) || esSinTablaHero(error)) {
+      return json(503, { ok: false, error: 'migracion' });
+    }
     throw error;
   }
 }

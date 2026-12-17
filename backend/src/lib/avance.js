@@ -235,3 +235,19 @@ export async function abrirPaginaPropuesta(entorno, fila) {
   return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
     aadDe('propuesta_paginas', fila.id));
 }
+
+export const PROYECTO_HERO_MAX = 900 * 1024;
+
+export function esSinTablaHero(error) {
+  return /no such table:\s*(main\.)?proyecto_hero\b/i.test(String(error && error.message));
+}
+
+/** Descifra la foto de portada de un proyecto (AAD proyecto_hero:<proyecto_id>). */
+export async function abrirHeroProyecto(entorno, fila) {
+  if (fila.tipo !== 'image/jpeg' && fila.tipo !== 'image/webp') {
+    throw new Error('tipo_hero');
+  }
+  const { clave } = await claveDeVersion(entorno, fila.key_version);
+  return descifrarBytes(clave, { iv: fila.iv, datos: fila.datos },
+    aadDe('proyecto_hero', fila.proyecto_id));
+}

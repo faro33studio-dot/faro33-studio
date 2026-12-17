@@ -382,6 +382,21 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   #ep-miniaturas { margin-top: .75rem; }
   #ep-miniaturas img { object-fit: contain; }
   #ep-miniaturas figcaption { text-align: center; font-size: .8rem; }
+  #ed-hero, .ed-hero { margin-top: 1.2rem; border-top: 1px solid var(--linea); padding-top: 1rem; }
+  #ed-hero .ayuda, .ed-hero .ayuda { color: var(--tenue); font-size: .92rem; }
+  .hero-miniatura { margin: .6rem 0; width: 100%; max-width: 360px; }
+  .hero-miniatura[hidden] { display: none; }
+  .hero-miniatura img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    background: var(--crema-2);
+  }
+  .hero-miniatura figcaption { font-size: .8rem; color: var(--tenue); margin-top: .25rem; }
   .novedad-fotos button { min-height: 44px; width: 88px; font-size: .72rem; padding: .2rem; }
   .aviso-migracion { background: #fbe9c8; color: #5a3a00; border-left: 3px solid #b07a12; padding: .7rem; font-weight: 700; }
   @media (min-width: 980px) {
@@ -700,6 +715,21 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     <progress id="ep-progreso" aria-label="Carga de páginas" hidden></progress>
     <p id="ep-aviso" class="ayuda" role="status"></p>
     <div id="ep-miniaturas" class="novedad-fotos"></div>
+  </section>
+  <section id="ed-hero" aria-labelledby="eh-rotulo">
+    <h3 id="eh-rotulo">Foto de portada</h3>
+    <p class="ayuda">Se ve de fondo en la cabecera de la página del cliente, con un velo azul encima. Usa solo fotos reales de la obra.</p>
+    <figure id="eh-miniatura" class="hero-miniatura" hidden>
+      <img id="eh-imagen" alt="Foto de portada actual">
+      <figcaption>Se muestra recortada en la cabecera.</figcaption>
+    </figure>
+    <input id="eh-archivo" type="file" accept="image/jpeg,image/webp,image/heic,image/heif,.jpg,.jpeg,.webp,.heic,.heif" hidden>
+    <div class="acciones">
+      <button type="button" id="eh-elegir">Poner foto de portada</button>
+      <button type="button" id="eh-quitar" class="peligro" hidden>Quitar foto</button>
+      <button type="button" id="eh-reintentar" class="secundario" hidden>Reintentar</button>
+    </div>
+    <p id="eh-aviso" class="ayuda" role="status"></p>
   </section>
 </dialog>
 
@@ -1153,6 +1183,9 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   var epLectura = 0;
   var epCargada = false;
   var epOcupada = false;
+  var ehOcupada = false;
+  var ehPendiente = null;
+  var ehVersion = 0;
 
   function irA(pestana) {
     var esAvances = pestana === 'avances';
@@ -1480,6 +1513,13 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     porId('ed-proximo-texto').value = proyecto.proximo ? proyecto.proximo.texto : '';
     porId('ed-activo').checked = !!proyecto.activo;
     porId('ed-aviso').textContent = '';
+    ehOcupada = false;
+    ehPendiente = null;
+    ehVersion = Date.now();
+    porId('eh-archivo').value = '';
+    porId('eh-aviso').textContent = '';
+    porId('eh-aviso').className = 'ayuda';
+    actualizarBotonesHero();
     abrirDialogo('proyecto-dialog');
     cargarPropuestaAdmin(proyecto.id);
   }
@@ -1511,6 +1551,10 @@ export const HTML_ADMIN = `<!DOCTYPE html>
     try {
       var datos = await pedir(rutaPropuestaAdmin(id), { cache: 'no-store' });
       if (lectura !== epLectura || !esProyectoEditando(id)) return;
+      if (datos.proyecto) {
+        avProyectoEditando.hero = !!datos.proyecto.hero;
+        if (!ehOcupada) actualizarBotonesHero();
+      }
       if (!conservarCampos) {
         ['titulo', 'subtitulo', 'fecha'].forEach(function (campo) {
           porId('ep-' + campo).value = datos.proyecto.propuesta[campo];
@@ -1636,6 +1680,196 @@ export const HTML_ADMIN = `<!DOCTYPE html>
       epOcupada = false;
       actualizarCamposPropuesta();
     }
+  }
+
+  /* ---- Foto de portada (hero) del proyecto ---- */
+
+  var HERO_MAX_BYTES = 900 * 1024;
+
+  function rutaHeroAdmin(id) {
+    return '/api/avances/proyectos/' + id + '/hero';
+  }
+
+  function marcarHeroProyecto(id, tiene) {
+    if (avProyectoEditando && Number(avProyectoEditando.id) === Number(id)) {
+      avProyectoEditando.hero = tiene === true;
+    }
+    avProyectos.forEach(function (proyecto) {
+      if (Number(proyecto.id) === Number(id)) proyecto.hero = tiene === true;
+    });
+  }
+
+  function actualizarBotonesHero() {
+    var boton = porId('eh-elegir');
+    var quitar = porId('eh-quitar');
+    var reintentar = porId('eh-reintentar');
+    var miniatura = porId('eh-miniatura');
+    var imagen = porId('eh-imagen');
+    if (!boton || !quitar || !reintentar || !miniatura || !imagen) return;
+    var tiene = !!(avProyectoEditando && avProyectoEditando.hero);
+    boton.textContent = tiene ? 'Cambiar foto' : 'Poner foto de portada';
+    boton.disabled = ehOcupada;
+    quitar.hidden = !tiene;
+    quitar.disabled = ehOcupada;
+    reintentar.hidden = !ehPendiente;
+    reintentar.disabled = ehOcupada;
+    miniatura.hidden = !tiene;
+    if (tiene) {
+      var url = rutaHeroAdmin(avProyectoEditando.id) + '?v=' + ehVersion;
+      if (imagen.getAttribute('src') !== url) imagen.src = url;
+    } else {
+      imagen.removeAttribute('src');
+    }
+  }
+
+  function lienzoABlob(lienzo, tipo, calidad) {
+    return new Promise(function (resolve) {
+      lienzo.toBlob(resolve, tipo, calidad);
+    });
+  }
+
+  async function reducirHero(archivo) {
+    var imagen = await decodificarFoto(archivo);
+    var lienzo = document.createElement('canvas');
+    try {
+      if (!imagen.ancho || !imagen.alto) throw new Error('imagen vacía');
+      var lados = [1800, 1600, 1400, 1200, 1024, 800];
+      var calidades = [0.8, 0.7, 0.6, 0.5, 0.4];
+      for (var i = 0; i < lados.length; i += 1) {
+        var escala = Math.min(1, lados[i] / Math.max(imagen.ancho, imagen.alto));
+        lienzo.width = Math.max(1, Math.round(imagen.ancho * escala));
+        lienzo.height = Math.max(1, Math.round(imagen.alto * escala));
+        var contexto = lienzo.getContext('2d');
+        contexto.fillStyle = '#fff';
+        contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+        contexto.drawImage(imagen.fuente, 0, 0, lienzo.width, lienzo.height);
+        var soportaWebp = false;
+        for (var j = 0; j < calidades.length; j += 1) {
+          var salida = await lienzoABlob(lienzo, 'image/webp', calidades[j]);
+          if (!salida || salida.type !== 'image/webp') break;
+          soportaWebp = true;
+          if (salida.size <= HERO_MAX_BYTES) return salida;
+        }
+        if (soportaWebp) continue;
+        for (var k = 0; k < calidades.length; k += 1) {
+          var jpeg = await lienzoABlob(lienzo, 'image/jpeg', calidades[k]);
+          if (!jpeg) throw new Error('no se pudo convertir');
+          var partes = quitarMetadatos(new Uint8Array(await jpeg.arrayBuffer()));
+          if (!partes) throw new Error('no se pudo convertir');
+          var limpia = new Blob(partes, { type: 'image/jpeg' });
+          if (limpia.size <= HERO_MAX_BYTES) return limpia;
+        }
+      }
+      throw new Error('demasiado grande');
+    } finally {
+      lienzo.width = 0;
+      lienzo.height = 0;
+      imagen.liberar();
+    }
+  }
+
+  async function subirHeroBlob(blob) {
+    if (!avProyectoEditando || ehOcupada || !blob) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('eh-aviso');
+    ehOcupada = true;
+    ehPendiente = blob;
+    aviso.textContent = 'Subiendo…';
+    aviso.className = 'ayuda';
+    actualizarBotonesHero();
+    try {
+      await pedir(rutaHeroAdmin(id), {
+        method: 'PUT',
+        headers: { 'Content-Type': blob.type, 'X-F33-Admin': '1', Accept: 'application/json' },
+        body: blob
+      });
+      if (!esProyectoEditando(id)) return;
+      ehPendiente = null;
+      marcarHeroProyecto(id, true);
+      ehVersion = Date.now();
+      aviso.textContent = 'Foto de portada actualizada.';
+      aviso.className = 'aviso-ok';
+    } catch (error) {
+      if (!esProyectoEditando(id)) return;
+      var motivo = error && error.message ? error.message : '';
+      if (motivo === 'migracion') {
+        aviso.textContent = 'Falta aplicar la migración de la foto de portada en D1.';
+      } else if (motivo === 'tamano') {
+        aviso.textContent = 'La foto supera 900 KB aun reducida. Prueba con otra.';
+      } else if (motivo === 'contenido' || motivo === 'imagen') {
+        aviso.textContent = 'La foto debe ser JPEG o WebP válida. Prueba con otra.';
+      } else {
+        aviso.textContent = 'No se pudo subir la foto de portada. Revisa tu conexión y pulsa Reintentar.';
+      }
+      aviso.className = 'aviso-error';
+    } finally {
+      ehOcupada = false;
+      actualizarBotonesHero();
+    }
+  }
+
+  async function prepararYSubirHero(archivo) {
+    if (!avProyectoEditando || ehOcupada) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('eh-aviso');
+    ehOcupada = true;
+    ehPendiente = null;
+    aviso.textContent = 'Preparando foto…';
+    aviso.className = 'ayuda';
+    actualizarBotonesHero();
+    var blob;
+    try {
+      blob = await reducirHero(archivo);
+    } catch (error) {
+      ehOcupada = false;
+      if (esProyectoEditando(id)) {
+        aviso.textContent = error && error.message === 'demasiado grande'
+          ? 'La foto no se pudo reducir a menos de 900 KB. Prueba con otra.'
+          : 'No se pudo leer esa imagen. Usa una foto JPEG, WebP o HEIC compatible con tu navegador.';
+        aviso.className = 'aviso-error';
+        actualizarBotonesHero();
+      }
+      return;
+    }
+    if (!esProyectoEditando(id)) {
+      ehOcupada = false;
+      actualizarBotonesHero();
+      return;
+    }
+    ehOcupada = false;
+    await subirHeroBlob(blob);
+  }
+
+  function quitarHeroProyecto() {
+    if (!avProyectoEditando || ehOcupada) return;
+    if (!window.confirm('¿Quitar la foto de portada? La cabecera volverá a verse como antes.')) return;
+    var id = avProyectoEditando.id;
+    var aviso = porId('eh-aviso');
+    ehOcupada = true;
+    ehPendiente = null;
+    aviso.textContent = 'Quitando foto…';
+    aviso.className = 'ayuda';
+    actualizarBotonesHero();
+    pedir(rutaHeroAdmin(id), {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'X-F33-Admin': '1', Accept: 'application/json' },
+      body: '{}'
+    }).then(function () {
+      if (!esProyectoEditando(id)) return;
+      marcarHeroProyecto(id, false);
+      ehVersion = Date.now();
+      aviso.textContent = 'Foto de portada quitada.';
+      aviso.className = 'aviso-ok';
+    }).catch(function (error) {
+      if (!esProyectoEditando(id)) return;
+      aviso.textContent = error && error.message === 'migracion'
+        ? 'Falta aplicar la migración de la foto de portada en D1.'
+        : 'No se pudo quitar la foto de portada. Inténtalo de nuevo.';
+      aviso.className = 'aviso-error';
+    }).then(function () {
+      ehOcupada = false;
+      actualizarBotonesHero();
+    });
   }
 
   function cuerpoProyectoFormulario() {
@@ -2163,6 +2397,19 @@ export const HTML_ADMIN = `<!DOCTYPE html>
   porId('ep-arrastrar').addEventListener('drop', function (evento) {
     evento.preventDefault();
     subirPaginasPropuesta(evento.dataTransfer.files);
+  });
+  porId('eh-elegir').addEventListener('click', function () {
+    if (!ehOcupada) porId('eh-archivo').click();
+  });
+  porId('eh-archivo').addEventListener('change', function () {
+    var campo = porId('eh-archivo');
+    var archivo = campo.files && campo.files[0];
+    campo.value = '';
+    if (archivo) prepararYSubirHero(archivo);
+  });
+  porId('eh-quitar').addEventListener('click', quitarHeroProyecto);
+  porId('eh-reintentar').addEventListener('click', function () {
+    if (ehPendiente && !ehOcupada) subirHeroBlob(ehPendiente);
   });
   porId('ed-guardar').addEventListener('click', guardarProyecto);
   porId('ed-cerrar').addEventListener('click', function () { cerrarDialogo('proyecto-dialog'); });
