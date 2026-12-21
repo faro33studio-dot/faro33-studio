@@ -143,9 +143,9 @@ a{ color:inherit; }
 .hero > *:not(.hero-ph){ position:relative; z-index:2; }
 .hero .place{
   font-family:var(--font-ui); font-size:11px; letter-spacing:.24em; text-transform:uppercase;
-  color:var(--gold-300); margin:0 0 14px; display:flex; align-items:center; gap:14px;
+  color:#fff; font-weight:600; margin:0 0 14px; display:inline-flex; align-self:flex-start; width:fit-content; align-items:center;
+  padding:9px 16px; border-radius:999px; background:rgba(10,27,54,.66); /* etiqueta: legible sobre el muro claro */
 }
-.hero .place::before{ content:""; width:28px; height:1px; background:var(--gold-300); }
 .hero h1{
   font-family:var(--font-display); font-weight:400;
   font-size: clamp(50px,10vw,132px);
