@@ -602,6 +602,7 @@ img { display: block; max-width: 100%; }
   color: #fff; text-decoration: none; font: 500 12px/1 var(--font-ui); letter-spacing: .02em; white-space: nowrap;
 }
 .hero-services a::before { content: ""; position: absolute; inset: -6px -3px; }
+.hero-services .chip-s { display: none; }
 .hero-services a[aria-current="true"] { background: rgba(247,244,238,.92); color: var(--navy-950); border-color: #fff; font-weight: 700; }
 .hero-current:hover, .hero-services a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero-actions { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
@@ -663,10 +664,10 @@ img { display: block; max-width: 100%; }
   .hero-slide--home img { object-position: 38% 50%; }
   .hero h1 { font-size: 32px; margin-bottom: 9px; }
   .hero-sub { font-size: 14.5px; line-height: 1.32; margin-bottom: 14px; }
-  .hero-services { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 6px 16px; max-width: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent); }
-  .hero-services::-webkit-scrollbar { display: none; }
-  .hero-services::after { content: ""; flex: 0 0 28px; }
+  .hero-services { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px 8px; margin: 0 0 14px; max-width: none; }
+  .hero-services a { justify-content: center; padding: 0 4px; }
+  .hero-services .chip-l { display: none; }
+  .hero-services .chip-s { display: inline; }
   .hero-cta { width: 100%; min-height: 48px; font-size: 11px; letter-spacing: .06em; }
   .hero-actions .hero-paths { display: none; }
   .hero-path-band {
@@ -1129,9 +1130,9 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
     <nav class="hero-services" aria-label="Servicios">
       <a href="/proyecto-integral/" data-ref="home-etiqueta-integral" data-service="integral">Proyecto integral</a>
       <a href="/cocinas/" data-ref="home-etiqueta-cocinas" data-service="cocinas">Cocinas</a>
-      <a href="/centros-de-entretenimiento/" data-ref="home-etiqueta-centros" data-service="centros">Centros de entretenimiento</a>
-      <a href="/acabados-de-pared/" data-ref="home-etiqueta-acabados" data-service="acabados">Acabados de pared</a>
-      <a href="/cortinas/" data-ref="home-etiqueta-cortinas" data-service="cortinas">Cortinas onduladas</a>
+      <a href="/centros-de-entretenimiento/" data-ref="home-etiqueta-centros" data-service="centros" data-name="Centros de entretenimiento"><span>Centros<span class="chip-l"> de entretenimiento</span><span class="chip-s"> de TV</span></span></a>
+      <a href="/acabados-de-pared/" data-ref="home-etiqueta-acabados" data-service="acabados" data-name="Acabados de pared"><span>Acabados<span class="chip-l"> de pared</span></span></a>
+      <a href="/cortinas/" data-ref="home-etiqueta-cortinas" data-service="cortinas" data-name="Cortinas onduladas"><span>Cortinas<span class="chip-l"> onduladas</span></span></a>
       <a href="/muebles/" data-ref="home-etiqueta-muebles" data-service="muebles">Muebles</a>
     </nav>
     <div class="hero-actions">
@@ -1906,7 +1907,7 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
     chips.forEach(function(chip){
       if (chip.dataset.service === active.dataset.service){
         chip.setAttribute('aria-current', 'true');
-        serviceName.textContent = chip.textContent;
+        serviceName.textContent = chip.dataset.name || chip.textContent;
         var row = chip.parentNode;
         if (sync.listo && row.scrollWidth > row.clientWidth + 1) {
           var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
