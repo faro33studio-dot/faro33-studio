@@ -332,6 +332,22 @@ html.js .rv.in{ opacity:1; transform:none; }
 .back,.mbs-more a,.mb-link,.ls-dots button,.row a.val,a[href^="/aviso-de-privacidad/"]{position:relative}
 .back::after,.mbs-more a::after,.mb-link::after,.row a.val::after,a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-14px -8px}
 .ls-dots button::after{content:"";position:absolute;inset:-9px}
+/* ---------- animaciones del índice (2026-12-20) ---------- */
+.hero--short .top-meta{ position:static; margin-bottom:clamp(18px,3vh,32px); }
+.pc .im::before{ content:""; position:absolute; inset:0; background:inherit; transition:transform 1.4s var(--ease-out); }
+.pc.foco .im::before{ transform:scale(1.08); transition-duration:2.4s; }
+.pc:hover .im::before{ transform:scale(1.08); transition-duration:.9s; }
+.pc .cort{ position:absolute; inset:0; z-index:3; overflow:hidden; background:var(--navy-800); border-top:2px solid var(--gold-300); transform:translateY(101%); pointer-events:none; }
+/* solo el faro, partido a la mitad por la orilla derecha */
+.pc .cort::after{ content:""; position:absolute; top:7%; bottom:7%; right:0; aspect-ratio:146/254; background:url('/assets/avance/faro-logo.svg') center/contain no-repeat; transform:translateX(50%); }
+.pc.mo:not(.in) .cort{ transform:translateY(0); }
+.pc.mo.in .cort{ transition:transform .6s cubic-bezier(.7,0,.3,1) .25s; }
+.pc.mo.in:nth-child(3n+2) .cort{ transition-delay:.33s; }
+.pc.mo.in:nth-child(3n) .cort{ transition-delay:.41s; }
+.pc .go span{ display:inline-block; transition:transform .5s var(--ease-out); }
+.pc.foco .go span{ transform:translateX(6px); }
+.count [data-count-n]{ display:inline-block; }
+@media (prefers-reduced-motion: reduce){ .pc .im::before{ transform:none !important; } .pc .cort{ display:none; } }
 </style>
 <link rel="stylesheet" href="/assets/glass.css">
 </head>
@@ -358,7 +374,7 @@ html.js .rv.in{ opacity:1; transform:none; }
 <section class="block cream indice" id="proyectos">
   <div class="wrap">
     <p class="eyebrow">Explora · por espacio</p>
-    <h2 class="section-title">¿Qué quieres <em>resolver?</em></h2>
+    <h2 class="section-title" data-line-reveal>¿Qué quieres <em>resolver?</em></h2>
     <div class="filters" role="group" aria-label="Filtrar proyectos por espacio">
       <button type="button" class="chip on" data-f="todos" aria-pressed="true">Todos</button>
       <button type="button" class="chip" data-f="casa" aria-pressed="false">Casa completa</button>
@@ -393,7 +409,7 @@ html.js .rv.in{ opacity:1; transform:none; }
 <section class="block deep cierre-idx">
   <div class="wrap">
     <p class="eyebrow" style="color:rgba(255,255,255,0.75)">¿No ves tu espacio?</p>
-    <h2 class="section-title" style="color:#fff">Cada proyecto empieza con <em>una conversación.</em></h2>
+    <h2 class="section-title" style="color:#fff" data-line-reveal>Cada proyecto empieza con <em>una conversación.</em></h2>
     <p class="lead" style="color:rgba(255,255,255,0.85)">Mándanos una foto del espacio y lo que te gustaría resolver. Respondemos el mismo día con los siguientes pasos y una primera cita en el estudio.</p>
     <a class="cotiza" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20sus%20proyectos%20y%20quiero%20platicar%20sobre%20el%20m%C3%ADo." target="_blank" rel="noopener">Platicar por WhatsApp →</a>
   </div>
@@ -440,19 +456,50 @@ html.js .rv.in{ opacity:1; transform:none; }
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function apply(f, push){
     chips.forEach(function(c){ var on=c.getAttribute('data-f')===f; c.classList.toggle('on',on); c.setAttribute('aria-pressed',on?'true':'false'); });
+    var anim=push&&!reduce&&!!document.body.animate, antes=[];
+    if(anim) cards.forEach(function(c,i){ if(!c.classList.contains('hide')) antes[i]=c.getBoundingClientRect(); });
     var n=0, k=0;
     cards.forEach(function(c){
       var show=f==='todos'||(' '+c.getAttribute('data-tags')+' ').indexOf(' '+f+' ')>-1;
       c.classList.toggle('hide',!show);
-      if(show){ n++; if(!reduce&&c.classList.contains('mo')){ c.classList.remove('in'); c.style.transitionDelay=(k*70)+'ms'; k++; } }
+      if(show) n++;
     });
-    if(!reduce){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ cards.forEach(function(c){ if(!c.classList.contains('hide')) c.classList.add('in'); }); }); }); }
+    /* las que se quedan se deslizan a su nuevo lugar; las nuevas entran escalonadas.
+       Se usan translate/scale para no pisar el transform del revelado. */
+    if(anim){
+      cards.forEach(function(c,i){
+        if(c.classList.contains('hide')) return;
+        c.style.transitionDelay=''; c.classList.add('in');
+        var a=antes[i], r=c.getBoundingClientRect(), ease='cubic-bezier(.2,.7,.2,1)';
+        if(a) c.animate([{translate:(a.left-r.left)+'px '+(a.top-r.top)+'px'},{translate:'0px 0px'}],{duration:600,easing:ease});
+        else c.animate([{opacity:0,scale:.9,translate:'0px 30px'},{opacity:1,scale:1,translate:'0px 0px'}],{duration:600,delay:120+(k++)*70,easing:ease,fill:'backwards'});
+      });
+      if(count) count.animate([{opacity:0,translate:'0px 10px'},{opacity:1,translate:'0px 0px'}],{duration:450,easing:'ease-out'});
+    }
     if(count) count.textContent=n; if(empty) empty.classList.toggle('on',n===0);
     if(push&&history.replaceState){ var u=f==='todos'?location.pathname:location.pathname+'?espacio='+f; history.replaceState(null,'',u); }
   }
   chips.forEach(function(c){ c.addEventListener('click',function(){ apply(c.getAttribute('data-f'),true); }); });
   var q=(location.search.match(/[?&]espacio=([a-z]+)/)||[])[1];
   if(q&&chips.some(function(c){ return c.getAttribute('data-f')===q; })) apply(q,false);
+})();
+
+/* Cortina de entrada, foco al pasar por el centro (celular) y leve profundidad en la portada */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cards=[].slice.call(document.querySelectorAll('.pc'));
+  cards.forEach(function(c){ var t=document.createElement('span'); t.className='cort'; t.setAttribute('aria-hidden','true'); c.querySelector('.im').appendChild(t); });
+  if('IntersectionObserver' in window && matchMedia('(hover: none)').matches){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('foco',e.isIntersecting); }); },{rootMargin:'-35% 0px -35% 0px'});
+    cards.forEach(function(c){ io.observe(c); });
+  }
+  var hero=document.querySelector('.hero--short'), capas=[['h1',.28],['.sub',.16],['.top-meta',.4]], pend=false;
+  function mover(){
+    pend=false;
+    var y=Math.min(window.scrollY, hero.offsetHeight);
+    capas.forEach(function(k){ var el=hero.querySelector(k[0]); if(el) el.style.translate='0px '+(y*k[1]).toFixed(1)+'px'; });
+  }
+  window.addEventListener('scroll',function(){ if(!pend){ pend=true; requestAnimationFrame(mover); } },{passive:true});
 })();
 </script>
 <script>
