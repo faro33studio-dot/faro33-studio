@@ -94,16 +94,19 @@ try {
   conPrecio('Placa negra 4.00 × 2.60', { ac: 'marmol', mod: { marmol: 'negro' }, a: 4, b: 2.6 }, 12800, r => {
     assert.equal(r.placaAlto, 2800); assert.equal(r.placas, 4);
   });
-  sinPrecio('Lambrín nogal 3.20 × 2.60', { ac: 'lambrin', mod: { lambrin: 'nogal' }, a: 3.2, b: 2.6 }, 'acabado', r => {
+  conPrecio('Lambrín nogal 3.20 × 2.60', { ac: 'lambrin', mod: { lambrin: 'nogal' }, a: 3.2, b: 2.6 }, 8000, r => {
     assert.equal(r.piezas, 20);
   });
-  sinPrecio('Lambrín 4.00 × 2.60 + 1 placa centrada', { ac: 'lambrin', mod: { lambrin: 'nogal', marmol: 'blanco' }, a: 4, b: 2.6, pvc: true, placas: 1 }, 'acabado', r => {
+  conPrecio('Lambrín 4.00 × 2.60 + 1 placa centrada', { ac: 'lambrin', mod: { lambrin: 'nogal', marmol: 'blanco' }, a: 4, b: 2.6, pvc: true, placas: 1 }, 10400, r => {
     assert.equal(r.piezas, 18); assert.equal(r.placas, 1); assert.equal(r.izq, 1390); assert.equal(r.der, 1390);
   });
-  sinPrecio('Placa 3.20 × 2.40 + LED', { ac: 'marmol', mod: { marmol: 'blanco' }, a: 3.2, b: 2.4, led: true }, 'led', r => {
+  conPrecio('Placa 3.20 × 2.40 + LED (aparte)', { ac: 'marmol', mod: { marmol: 'blanco' }, a: 3.2, b: 2.4, led: true }, 8400, r => {
+    assert.deepEqual(Array.from(r.aparte), ['luz LED']);
     assert.equal(r.placaAlto, 2440); assert.equal(r.placas, 3);
   });
-  console.log('OK Tabla de casos de cálculo: 8 de 8.');
+  conPrecio('Microcemento 3.20 × 2.50', { ac: 'micro', a: 3.2, b: 2.5 }, 6000);
+  sinPrecio('Molduras 3.20 × 2.60', { ac: 'molduras', a: 3.2, b: 2.6 }, 'acabado');
+  console.log('OK Tabla de casos de cálculo: 10 de 10.');
 
   /* HTML y medición */
   assert.match(html, /<meta name="robots" content="noindex,follow">/, 'Falta meta robots noindex,follow');
@@ -134,7 +137,7 @@ try {
   assert.ok(!/same\s+muebles/i.test(html), 'No debe aparecer la frase prohibida de muebles');
   assert.ok(!/innerHTML/.test(html), 'No debe usarse innerHTML');
   assert.match(html, /<a class="sinmed" href="#medir">¿No tienes las medidas\?<\/a>/, 'Falta el ancla a #medir');
-  assert.match(html, /<p class="nota" id="nota">Precio estimado con instalación\. El final se confirma al ver tu muro: estado de la pared, nivelación y contactos\.<\/p>/, 'Falta la nota del precio');
+  assert.match(html, /<p class="nota" id="nota">Precio estimado con instalación, más IVA\. El final se confirma al ver tu muro: estado de la pared, nivelación y contactos\.<\/p>/, 'Falta la nota del precio');
   console.log('OK precio oculto sin importes, un solo fbq Lead, data-no-lead, sin innerHTML y nota del precio.');
 } catch (error) {
   console.error(error && error.message ? error.message : error);

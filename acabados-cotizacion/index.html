@@ -182,6 +182,8 @@ button{font-family:inherit}
 /* precio oculto + Cotízame (mismo patrón que cortinas) */
 .cierre{display:flex;align-items:center;gap:10px;margin-top:2px;min-height:56px}
 .precio{flex:1 1 auto;min-width:0}
+.precio[hidden],.aviso-sin[hidden]{display:none}
+.aviso-sin{flex:1 1 auto;min-width:0;margin:0;font-size:13px;line-height:1.4;color:var(--stone-700)}
 .lbl{display:block;font-size:10px;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;color:var(--stone-700);font-weight:600}
 .num{position:relative;display:flex;align-items:center;gap:6px;min-height:30px}
 .candado{width:14px;height:14px;flex:none;transition:opacity .3s}
@@ -270,9 +272,8 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
 </header>
 
 <main id="main">
-<!-- CONFIRMAR: IVA incluido o no en los precios mostrados. -->
 <!-- CONFIRMAR: medida del rollo de tapiz (530 × 10050 mm) y si se considera el empate del dibujo. -->
-<!-- CONFIRMAR: precios de lambrín, microcemento y molduras (¿m² o metro lineal?), LED por metro, contactos, indirectos y mínimo. -->
+<!-- CONFIRMAR: precio de contactos, indirectos y mínimo. Molduras: desde $300 por metro lineal (depende del diseño, no se calcula). LED: por proyecto. -->
 <!-- CONFIRMAR: modelos/tonos reales de lambrín y placa. -->
 <section class="cm" aria-labelledby="cm-h1">
   <div class="cm-grid">
@@ -309,6 +310,7 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
       </div>
       <div class="res"><p id="res" aria-live="polite"></p><a class="sinmed" href="#medir">¿No tienes las medidas?</a></div>
       <div class="cierre">
+        <p class="aviso-sin" id="avisoSin" hidden>Molduras: desde $300 por metro lineal, con instalación, más IVA. El total depende del diseño; mándanos una foto.</p>
         <div class="precio" id="precio">
           <span class="lbl">Tu precio estimado</span>
           <span class="num">
@@ -316,12 +318,12 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
             <span class="ph" aria-hidden="true">##,###</span>
             <span class="real" id="real" hidden></span>
           </span>
-          <span class="est" id="est">Se muestra al tocar Cotízame</span>
+          <span class="est" id="est">Al tocar el botón ves tu precio y se abre WhatsApp</span>
         </div>
-        <button type="button" class="btn" id="btn"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2A12.8 12.8 0 0 0 4.9 22.4L3.2 28.8l6.6-1.7A12.8 12.8 0 1 0 16 3.2zm0 23.3a10.5 10.5 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.5zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.6 3.6 0 0 0-1.1 2.6 6.2 6.2 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.8c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>Cotízame</button>
+        <button type="button" class="btn" id="btn"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3.2A12.8 12.8 0 0 0 4.9 22.4L3.2 28.8l6.6-1.7A12.8 12.8 0 1 0 16 3.2zm0 23.3a10.5 10.5 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.5zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.6 3.6 0 0 0-1.1 2.6 6.2 6.2 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.8c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg><span id="btn-tx">Ver mi precio</span></button>
         <a id="abrir" class="abrir" data-no-lead data-ref="cotizador-muros" href="https://wa.me/526675402559" hidden>Abrir WhatsApp</a>
       </div>
-      <p class="nota" id="nota">Precio estimado con instalación. El final se confirma al ver tu muro: estado de la pared, nivelación y contactos.</p>
+      <p class="nota" id="nota">Precio estimado con instalación, más IVA. El final se confirma al ver tu muro: estado de la pared, nivelación y contactos.</p>
       <p id="anuncio" class="sr-only" aria-live="polite"></p>
       <p class="sinjs">Mándanos ancho y alto de tu muro y el acabado que te gusta; te cotizamos por WhatsApp. <a href="https://wa.me/526675402559?text=Hola%2C%20quiero%20cotizar%20un%20muro.%20Ancho%20___%20m%2C%20alto%20___%20m%2C%20acabado%20___.">Cotizar por WhatsApp</a></p>
     </div>
@@ -360,15 +362,15 @@ footer a{text-decoration:underline;display:inline-block;min-height:44px;line-hei
 
 <script>
 /* ================== DATOS (lo único que se edita para poner precios) ==================
-   Precios FINALES con instalación, IVA incluido (CONFIRMAR). null = sin precio → "Te cotizamos por WhatsApp".
+   Precios con instalación, MÁS IVA (dueño, 2026-12-21). desde:true = precio «desde». null = sin precio → "Te cotizamos por WhatsApp".
    Nunca escribir aquí utilidad, costos de proveedor ni descuentos.                                         */
 var COTIZADOR_MUROS_DATOS = {
   version: 1,
   acabados: {
-    lambrin:  { n:'Lambrín', tipo:'pieza', piezaAnchoMM:160, piezaLargoMM:2900, modelos:[{id:'nogal',n:'Nogal',color:'#7A5536',precio:null},{id:'gris',n:'Gris',color:'#8E8B86',precio:null},{id:'negro',n:'Negro',color:'#2B2A28',precio:null}] },
+    lambrin:  { n:'Lambrín', desde:true, tipo:'pieza', piezaAnchoMM:160, piezaLargoMM:2900, modelos:[{id:'nogal',n:'Nogal',color:'#7A5536',precio:400},{id:'gris',n:'Gris',color:'#8E8B86',precio:400},{id:'negro',n:'Negro',color:'#2B2A28',precio:400}] },
     marmol:   { n:'Placa tipo mármol', tipo:'placa', placaAnchoMM:1220, modelos:[{id:'blanco',n:'Blanco',color:'#E9E6E0',precio:2800,precio2800:3200},{id:'negro',n:'Negro',color:'#2B2B2D',precio:2800,precio2800:3200}] },
     tapiz:    { n:'Papel tapiz', tipo:'rollo', precioRollo:1450, rolloAnchoMM:530, rolloLargoMM:10050 },
-    micro:    { n:'Microcemento', tipo:'m2', precio:null },
+    micro:    { n:'Microcemento', desde:true, tipo:'m2', precio:750 },
     molduras: { n:'Molduras', tipo:'m2', precio:null }
   },
   extras: { ledMl:null, contacto:null },
@@ -384,7 +386,7 @@ var COTIZADOR_MUROS_DATOS = {
   'use strict';
 
   var D = COTIZADOR_MUROS_DATOS;
-  var st = { ac: 'lambrin', mod: { lambrin: 'nogal', marmol: 'blanco' }, a: 3.2, b: 2.6, pvc: false, placas: 1, pvcOff: 0, led: false, ct: 0 };
+  var st = { ac: (/^#(lambrin|marmol|tapiz|micro|molduras)$/.exec(location.hash) || [])[1] || 'lambrin', mod: { lambrin: 'nogal', marmol: 'blanco' }, a: 3.2, b: 2.6, pvc: false, placas: 1, pvcOff: 0, led: false, ct: 0 };
   var NS = 'http://www.w3.org/2000/svg';
   var RUTA_FOTOS = '/acabados-cotizacion/assets/';
   var FOTOS = {
@@ -409,8 +411,10 @@ var COTIZADOR_MUROS_DATOS = {
     return D.acabados[ac].precio;
   }
   function extra(k){ return k === 'indirectos' ? D.indirectos : D.extras[k]; }
+  function detalle(r){ return 'Con instalación · más IVA' + (r.aparte.length ? ' · ' + r.aparte.join(' y ') + ' aparte' : '') + (st.ac === 'micro' ? ' · si tu muro es apto' : ''); }
+  function importe(r){ return (D.acabados[st.ac].desde ? 'Desde ' : '') + fmt(r.importe); }
   function calcular(){
-    var A = Math.round(st.a*1000), B = Math.round(st.b*1000), r = { m2: st.a*st.b, piezas: 0, placas: 0, faltan: [] };
+    var A = Math.round(st.a*1000), B = Math.round(st.b*1000), r = { m2: st.a*st.b, piezas: 0, placas: 0, faltan: [], aparte: [] };
     if (st.ac === 'lambrin'){
       var L = D.acabados.lambrin, hil = Math.ceil(B / L.piezaLargoMM), pvcAncho = 0;
       if (st.pvc){
@@ -447,8 +451,8 @@ var COTIZADOR_MUROS_DATOS = {
         r.importe = (pm2 || 0) * r.m2;
       }
     }
-    if (st.led){ var pl = extra('ledMl'); if (pl == null) r.faltan.push('led'); r.importe += (pl || 0) * st.a; }
-    if (st.ct){ var pc = extra('contacto'); if (pc == null) r.faltan.push('contacto'); r.importe += (pc || 0) * st.ct; }
+    if (st.led){ var pl = extra('ledMl'); if (pl == null) r.aparte.push('luz LED'); r.importe += (pl || 0) * st.a; }
+    if (st.ct){ var pc = extra('contacto'); if (pc == null) r.aparte.push('contactos'); r.importe += (pc || 0) * st.ct; }
     var ind = extra('indirectos'); r.importe += ind || 0;
     r.conPrecio = r.faltan.length === 0;
     return r;
@@ -586,19 +590,20 @@ var COTIZADOR_MUROS_DATOS = {
     var r = calcular(); dibujar(r); $('res').textContent = resumen(r);
     $('pl-n').textContent = st.placas;
     ponerFotoReal(st.ac);
+    if (!yaCotizo){ $('precio').hidden = !r.conPrecio; $('avisoSin').hidden = r.conPrecio; $('btn-tx').textContent = r.conPrecio ? 'Ver mi precio' : 'Pedir precio'; }
     return r;
   }
   function ocultar(){
     if (yaCotizo){ setTimeout(reprecio, 0); return; }   // ya cotizó: el precio y el WhatsApp siguen al día (sin otro Lead)
     $('precio').classList.remove('on'); $('precio').classList.remove('sin'); $('real').hidden = true; $('real').classList.remove('sin');
-    $('nota').classList.remove('on'); $('est').textContent = 'Se muestra al tocar Cotízame';
+    $('nota').classList.remove('on'); $('est').textContent = 'Al tocar el botón ves tu precio y se abre WhatsApp';
   }
   function reprecio(){
     var r = calcular(), real = $('real');
     precioActual = r.conPrecio ? r.importe : null;
     mensajeActual = mensaje(r);
     $('precio').classList.toggle('sin', !r.conPrecio);
-    if (r.conPrecio){ real.textContent = fmt(r.importe) + '*'; real.classList.remove('sin'); $('est').textContent = 'Con instalación · ' + D.acabados[st.ac].n; }
+    if (r.conPrecio){ real.textContent = importe(r) + '*'; real.classList.remove('sin'); $('est').textContent = detalle(r); }
     else { real.textContent = 'Te cotizamos por WhatsApp'; real.classList.add('sin'); $('est').textContent = 'Te mandamos el precio con tu resumen'; }
     actualizarAbrir();
   }
@@ -607,7 +612,7 @@ var COTIZADOR_MUROS_DATOS = {
     var lin = ['Hola Faro 33, quiero cotizar un muro.', 'Acabado: ' + a.n + m + (st.pvc && r.placas ? ' con ' + r.placas + (r.placas > 1 ? ' placas' : ' placa') + ' tipo mármol ' + st.mod.marmol + (Math.abs(r.izq - r.der) < 1 ? ' al centro' : ' (lambrín: ' + (r.izq / 1000).toFixed(2) + ' m a la izquierda y ' + (r.der / 1000).toFixed(2) + ' m a la derecha)') : '') + '.',
                'Medidas: ' + resumen(r) + '.'];
     if (st.led) lin.push('Con luz LED de cornisa.'); if (st.ct) lin.push('Contactos integrados: ' + st.ct + '.');
-    lin.push(r.conPrecio ? 'Precio estimado: ' + fmt(r.importe) + ' con instalación.' : 'Me pueden dar precio, por favor.');
+    lin.push(r.conPrecio ? 'Precio estimado: ' + importe(r).replace('Desde', 'desde') + ' con instalación, más IVA.' + (r.aparte.length ? ' Aparte: ' + r.aparte.join(' y ') + '.' : '') + (st.ac === 'micro' ? ' Sujeto a revisar el muro.' : '') : 'Me pueden dar precio, por favor.');
     return lin.join('\n');
   }
   function paso(d, s){
@@ -654,11 +659,12 @@ var COTIZADOR_MUROS_DATOS = {
     precioActual = r.conPrecio ? r.importe : null;
     mensajeActual = mensaje(r);
     dispararLead(r);
+    $('precio').hidden = false; $('avisoSin').hidden = true;
     var real = $('real'), est = $('est');
     $('precio').classList.toggle('sin', !r.conPrecio);
     if (r.conPrecio){
-      real.textContent = fmt(r.importe) + '*'; real.classList.remove('sin');
-      est.textContent = 'Con instalación · ' + D.acabados[st.ac].n;
+      real.textContent = importe(r) + '*'; real.classList.remove('sin');
+      est.textContent = detalle(r);
     } else {
       real.textContent = 'Te cotizamos por WhatsApp'; real.classList.add('sin');
       est.textContent = 'Te mandamos el precio con tu resumen';
@@ -670,7 +676,7 @@ var COTIZADOR_MUROS_DATOS = {
     actualizarAbrir();
     setTimeout(function(){
       $('anuncio').textContent = (precioActual != null
-        ? 'Precio estimado: ' + fmt(precioActual) + '*, con instalación.'
+        ? 'Precio estimado: ' + importe(r) + ', con instalación, más IVA.'
         : 'Te cotizamos por WhatsApp.') + ' Abriendo WhatsApp.';
     }, 700);
     setTimeout(function(){
@@ -728,6 +734,8 @@ var COTIZADOR_MUROS_DATOS = {
 
   pintarAcabados();
   todo();
+  /* si se entra con #tapiz, #micro…, el acabado elegido queda a la vista en la fila */
+  (function(){ var c = $('acab'), s = c.querySelector('.ac[aria-pressed="true"]'); if (s) c.scrollLeft += s.getBoundingClientRect().left - c.getBoundingClientRect().left - 16; })();
 })();
 </script>
 
