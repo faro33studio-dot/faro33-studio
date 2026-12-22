@@ -26,6 +26,7 @@
     ],
     proyectos: [
       ['Todos los proyectos', '/proyectos/'],
+      ['Habitaciones infantiles', '/habitaciones-infantiles/'],
       ['Un rincón cerca del cielo', '/un-rincon-cerca-del-cielo/'],
       ['Casa en la colina', '/casa-en-la-colina/'],
       ['Casa Quintas', '/casa-quintas/'],
