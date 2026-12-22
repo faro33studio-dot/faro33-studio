@@ -16,6 +16,12 @@
 (function () {
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);
   window.__f33bot = /bot|crawl|spider|slurp|mediapartners|inspectiontool|facebookexternalhit|headless|lighthouse|pagespeed|gtmetrix/i.test(navigator.userAgent) || navigator.webdriver === true;
+  /* uso interno: ?interno=1 se recuerda en este dispositivo; ?interno=0 lo quita */
+  try {
+    const q = /[?&]interno=(\d)/.exec(location.search);
+    if (q) localStorage.setItem('f33-interno', q[1]);
+    if (localStorage.getItem('f33-interno') === '1') window.__f33bot = true;
+  } catch (e) {}
   let consentimiento;
   try { consentimiento = JSON.parse(localStorage.getItem('f33-consent')); } catch (e) {}
   if (local || window.__f33bot || (consentimiento && consentimiento.c === 'no' && Date.now() - consentimiento.t < 31536e6)) {

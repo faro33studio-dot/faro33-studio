@@ -151,3 +151,24 @@
   } };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Uso interno: al entrar con ?interno=1 o ?interno=0 confirma en pantalla si este dispositivo se mide.
+   El apagado real vive en F33_CONSENT_EARLY (<head>); aquí solo se avisa. */
+(function () {
+  'use strict';
+  var q = /[?&]interno=(\d)/.exec(location.search);
+  if (!q) return;
+  function avisar() {
+    var ok; try { ok = (localStorage.getItem('f33-interno') === '1') === (q[1] === '1'); } catch (e) { ok = false; }
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:400;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;'
+      + 'padding:12px 18px;border-radius:4px;background:#0a1b36;color:#fff;border:1px solid #e2c99a;text-align:center;'
+      + 'font:600 14px/1.4 ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif;pointer-events:none';
+    d.textContent = !ok ? 'No se pudo guardar el modo interno en este navegador.'
+      : q[1] === '1' ? 'Modo interno activado: tus visitas en este navegador no se cuentan.' : 'Modo interno desactivado: tus visitas vuelven a contarse.';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 6000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avisar); else avisar();
+})();
