@@ -327,6 +327,24 @@ html.js .rv.in{ opacity:1; transform:none; }
 .pc:hover .go{ gap:14px; } .pc:hover .nm{ color:var(--brass-700); }
 .empty{ display:none; margin: 32px 0 0; font-family:var(--font-display); font-size: clamp(20px,2vw,24px); line-height:1.4; color:var(--stone-700); }
 .empty.on{ display:block; } .empty a{ color:var(--navy-800); }
+/* ---------- habitaciones infantiles ---------- */
+.infa{ background:#D5E0DD; }
+.infa .g{ display:grid; gap:clamp(26px,4vw,56px); }
+.infa h2{ font-family:var(--font-display); font-weight:400; font-size:clamp(32px,4.2vw,50px); line-height:1.08; letter-spacing:-.015em; color:var(--navy-800); margin:0 0 16px; text-wrap:balance; }
+.infa h2 em{ font-style:italic; }
+.infa .tx p{ font-family:var(--font-ui); font-size:17px; line-height:1.6; color:var(--stone-700); margin:0 0 22px; max-width:44ch; }
+.infa .guia{ display:inline-flex; align-items:center; min-height:52px; padding:0 26px; background:var(--navy-800); color:#fff; text-decoration:none; font-family:var(--font-ui); font-size:15px; font-weight:600; transition:background .2s ease; }
+.infa .guia:hover{ background:var(--navy-700); }
+.infa .tres{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,1.4vw,18px); }
+.infa .tres a{ color:var(--navy-800); text-decoration:none; }
+.infa .tres .f{ display:block; aspect-ratio:3/5; overflow:hidden; background:var(--sand-200); }
+.infa .tres img{ display:block; width:100%; height:100%; object-fit:cover; transition:transform .9s var(--ease-out); }
+.infa .tres a:hover img{ transform:scale(1.05); }
+.infa .tres b{ display:block; font-family:var(--font-display); font-weight:400; font-size:clamp(20px,2.2vw,28px); margin:12px 0 2px; }
+.infa .tres small{ display:block; font-family:var(--font-ui); font-size:14px; line-height:1.4; color:var(--stone-700); }
+.infa a:focus-visible{ outline:2px solid var(--navy-800); outline-offset:4px; }
+@media (min-width:900px){ .infa .g{ grid-template-columns:.78fr 1.4fr; align-items:center; } }
+@media (prefers-reduced-motion: reduce){ .infa .tres a:hover img{ transform:none; } }
 .cierre-idx .cotiza{ margin-top: clamp(20px,3vw,32px); }
 /* Áreas táctiles ≥ 44 px sin mover el diseño (auditoría 2026-11-15) */
 .back,.mbs-more a,.mb-link,.ls-dots button,.row a.val,a[href^="/aviso-de-privacidad/"]{position:relative}
@@ -381,6 +399,7 @@ html.js .rv.in{ opacity:1; transform:none; }
       <button type="button" class="chip" data-f="sala" aria-pressed="false">Sala y comedor</button>
       <button type="button" class="chip" data-f="cocina" aria-pressed="false">Cocina</button>
       <button type="button" class="chip" data-f="recamara" aria-pressed="false">Recámara</button>
+      <button type="button" class="chip" data-f="infantil" aria-pressed="false">Infantil</button>
       <button type="button" class="chip" data-f="bano" aria-pressed="false">Baño</button>
       <button type="button" class="chip" data-f="tv" aria-pressed="false">Centro de TV</button>
       <button type="button" class="chip" data-f="muros" aria-pressed="false">Muros y acabados</button>
@@ -389,11 +408,11 @@ html.js .rv.in{ opacity:1; transform:none; }
     <p class="count" aria-live="polite"><span data-count-n>9</span> proyectos</p>
     <div class="grid" id="pgrid">
       <a class="pc" href="/un-rincon-cerca-del-cielo/" data-tags="casa sala cocina recamara"><div class="im" style="background-image:url('/assets/thumbs/rincon-1-900.jpg');background-image:image-set(url('/assets/thumbs/rincon-1-900.webp') type('image/webp'), url('/assets/thumbs/rincon-1-900.jpg') type('image/jpeg'))" role="img" aria-label="Un rincón cerca del cielo"><span class="tg">Casa completa</span></div><span class="meta">Culiacán · 2023–2024</span><h3 class="nm">Un rincón <em>cerca del cielo</em></h3><p class="sp">Casa completa · 113 m² · plaster, terciopelo, latón</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
-      <a class="pc" href="/casa-en-la-colina/" data-tags="casa sala recamara muros"><div class="im" style="background-image:url('/assets/thumbs/colina-2-sala-900.jpg');background-image:image-set(url('/assets/thumbs/colina-2-sala-900.webp') type('image/webp'), url('/assets/thumbs/colina-2-sala-900.jpg') type('image/jpeg'))" role="img" aria-label="Casa en la colina"><span class="tg">Renovación</span></div><span class="meta">Culiacán · 2023–2024</span><h3 class="nm">Casa en <em>la colina</em></h3><p class="sp">Renovación completa · 720 m² · oro, terciopelo, mármol · muro de 9 m</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
+      <a class="pc" href="/casa-en-la-colina/" data-tags="casa sala recamara infantil muros"><div class="im" style="background-image:url('/assets/thumbs/colina-2-sala-900.jpg');background-image:image-set(url('/assets/thumbs/colina-2-sala-900.webp') type('image/webp'), url('/assets/thumbs/colina-2-sala-900.jpg') type('image/jpeg'))" role="img" aria-label="Casa en la colina"><span class="tg">Renovación</span></div><span class="meta">Culiacán · 2023–2024</span><h3 class="nm">Casa en <em>la colina</em></h3><p class="sp">Renovación completa · 720 m² · oro, terciopelo, mármol · muro de 9 m</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
       <a class="pc" href="/casa-quintas/" data-tags="casa sala recamara"><div class="im" style="background-image:url('/assets/thumbs/quintas-1-sala-900.jpg');background-image:image-set(url('/assets/thumbs/quintas-1-sala-900.webp') type('image/webp'), url('/assets/thumbs/quintas-1-sala-900.jpg') type('image/jpeg'))" role="img" aria-label="Casa Quintas"><span class="tg">Capa decorativa</span></div><span class="meta">Culiacán · 2024</span><h3 class="nm">Casa <em>Quintas</em></h3><p class="sp">Cuatro niveles · ~800 m² · beige, oro, cristal · escalera y candil</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
       <a class="pc" href="/caso-oshio/" data-tags="comercial muros"><div class="im" style="background-image:url('/assets/thumbs/oshio-hero-900.jpg');background-image:image-set(url('/assets/thumbs/oshio-hero-900.webp') type('image/webp'), url('/assets/thumbs/oshio-hero-900.jpg') type('image/jpeg'))" role="img" aria-label="OSHIO, ejemplo de proyecto comercial"><span class="tg">Ejemplo comercial</span></div><span class="meta">Quilá, Sinaloa · Ejemplo de proyecto comercial · octubre 2026</span><h3 class="nm"><em>OSHIO</em> · restaurante</h3><p class="sp">Cambio de imagen de restaurante · 190 m² · tapiz, lambrín de madera, latón y luz indirecta</p><span class="go">Ver el ejemplo <span aria-hidden="true">→</span></span></a>
       <a class="pc" href="/casa-azul-faro/" data-tags="casa sala recamara"><div class="im" style="background-image:url('/assets/thumbs/casa-azul-900.jpg');background-image:image-set(url('/assets/thumbs/casa-azul-900.webp') type('image/webp'), url('/assets/thumbs/casa-azul-900.jpg') type('image/jpeg'))" role="img" aria-label="Casa Azul Faro"></div><span class="meta">Mazatlán · 2025</span><h3 class="nm">Casa Azul <em>Faro</em></h3><p class="sp">Casa de descanso · readecuación en 4 semanas · cortinas, blancos y pintura</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
-      <a class="pc" href="/un-pedacito-de-cielo/" data-tags="recamara"><div class="im" style="background-image:url('/assets/thumbs/pedacito-3-900.jpg');background-image:image-set(url('/assets/thumbs/pedacito-3-900.webp') type('image/webp'), url('/assets/thumbs/pedacito-3-900.jpg') type('image/jpeg'))" role="img" aria-label="Un pedacito de cielo"><span class="tg">Por área</span></div><span class="meta">Culiacán · 2025</span><h3 class="nm">Un <em>pedacito</em> de cielo</h3><p class="sp">Recámara infantil · 24 m² · salvia, cielo, crema</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
+      <a class="pc" href="/un-pedacito-de-cielo/" data-tags="recamara infantil"><div class="im" style="background-image:url('/assets/thumbs/pedacito-3-900.jpg');background-image:image-set(url('/assets/thumbs/pedacito-3-900.webp') type('image/webp'), url('/assets/thumbs/pedacito-3-900.jpg') type('image/jpeg'))" role="img" aria-label="Un pedacito de cielo"><span class="tg">Por área</span></div><span class="meta">Culiacán · 2025</span><h3 class="nm">Un <em>pedacito</em> de cielo</h3><p class="sp">Recámara infantil · 24 m² · salvia, cielo, crema</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
       <a class="pc" href="/centros-de-entretenimiento/#caso" data-tags="tv sala"><div class="im" style="background-image:url('/assets/thumbs/centro-real-1-900.jpg');background-image:image-set(url('/assets/thumbs/centro-real-1-900.webp') type('image/webp'), url('/assets/thumbs/centro-real-1-900.jpg') type('image/jpeg'))" role="img" aria-label="Centro de entretenimiento"><span class="tg">Recién entregado</span></div><span class="meta">Culiacán · 2026</span><h3 class="nm">Centro de <em>entretenimiento</em></h3><p class="sp">Muro de TV a la medida · mármol, iluminación integrada</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
       <a class="pc" href="/cocinas/#alcala" data-tags="cocina"><div class="im" style="background-image:url('/assets/thumbs/cocina-curva-1-900.jpg');background-image:image-set(url('/assets/thumbs/cocina-curva-1-900.webp') type('image/webp'), url('/assets/thumbs/cocina-curva-1-900.jpg') type('image/jpeg'))" role="img" aria-label="Cocina Alcalá"><span class="tg">Cocina a la medida</span></div><span class="meta">Culiacán</span><h3 class="nm">Cocina <em>Alcalá</em></h3><p class="sp">Cocina en beige satinado · plafón curvo iluminado · del render a la obra</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
       <a class="pc" href="/cocina-oxford/" data-tags="cocina"><div class="im" style="background-image:url('/assets/thumbs/cocina-oxford-900.jpg');background-image:image-set(url('/assets/thumbs/cocina-oxford-900.webp') type('image/webp'), url('/assets/thumbs/cocina-oxford-900.jpg') type('image/jpeg'))" role="img" aria-label="Cocina Oxford"><span class="tg">Cocina a la medida</span></div><span class="meta">Un rincón cerca del cielo · 2023–2024</span><h3 class="nm">Cocina <em>Oxford</em></h3><p class="sp">Barra longitudinal de granito brasileño · frente en Huanacaxtle · campana cilíndrica</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
@@ -402,6 +421,22 @@ html.js .rv.in{ opacity:1; transform:none; }
       <a class="pc" href="/acabados-de-pared/#negocios" data-tags="comercial muros"><div class="im" style="background-image:url('/assets/thumbs/acabado-comercial-900.jpg');background-image:image-set(url('/assets/thumbs/acabado-comercial-900.webp') type('image/webp'), url('/assets/thumbs/acabado-comercial-900.jpg') type('image/jpeg'))" role="img" aria-label="Muro con marca"><span class="tg">Comercial</span></div><span class="meta">Culiacán</span><h3 class="nm">Muro con <em>marca</em></h3><p class="sp">Piedra de gran formato con marca integrada · recepción de negocio · 2–5 días</p><span class="go">Ver el caso <span aria-hidden="true">→</span></span></a>
     </div>
     <p class="empty">No tenemos un caso publicado para ese espacio todavía — pero sí lo hacemos. <a href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20sus%20proyectos%20y%20quiero%20platicar%20sobre%20el%20m%C3%ADo." target="_blank" rel="noopener">Cuéntanos por WhatsApp →</a></p>
+  </div>
+</section>
+
+<!-- HABITACIONES INFANTILES -->
+<section class="block infa" id="infantiles" aria-labelledby="infa-t">
+  <div class="wrap g">
+    <div class="tx">
+      <h2 id="infa-t">Habitaciones <em>para los pequeños.</em></h2>
+      <p>Un niño aprende del cuarto donde duerme. Mira cómo diseñamos los suyos y qué necesita tu hijo a cada edad: sueño, juego, luz y seguridad.</p>
+      <a class="guia" href="/habitaciones-infantiles/">Ver habitaciones infantiles</a>
+    </div>
+    <div class="tres">
+        <a href="/habitaciones-infantiles/#nino"><span class="f"><picture><source type="image/webp" srcset="/habitaciones-infantiles/assets/cielo-1.webp"><img src="/habitaciones-infantiles/assets/cielo-1.jpg" alt="Recámara de niño con cabecera en arco iluminado y vitrinas con juguetes" loading="lazy" decoding="async" style="object-position:66% 50%"></picture></span><b>Niño</b><small>Un pedacito de cielo</small></a>
+        <a href="/habitaciones-infantiles/#nina"><span class="f"><picture><source type="image/webp" srcset="/habitaciones-infantiles/assets/casita.webp"><img src="/habitaciones-infantiles/assets/casita.jpg" alt="Cama en forma de casita con ventanas, flores y escalera" loading="lazy" decoding="async" style="object-position:24% 50%"></picture></span><b>Niña</b><small>Casa en la colina</small></a>
+        <a href="/habitaciones-infantiles/#joven"><span class="f"><picture><source type="image/webp" srcset="/habitaciones-infantiles/assets/joven-grafito-cama.webp"><img src="/habitaciones-infantiles/assets/joven-grafito-cama.jpg" alt="Recámara juvenil con cabecera color cyan y burós flotantes de roble" loading="lazy" decoding="async" style="object-position:30% 50%"></picture></span><b>Joven</b><small>Propuesta · Representación 3D</small></a>
+    </div>
   </div>
 </section>
 

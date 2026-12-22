@@ -194,6 +194,19 @@ p.lead{
 .foot a{ color:rgba(255,255,255,0.8); text-decoration:none; }
 .foot a:hover{ color:#fff; }
 
+/* BROCHURE */
+.br-grid{ display:grid; gap:32px; align-items:center; }
+.br-portada{ display:block; width:min(240px,62vw); margin:0 auto; box-shadow:0 18px 40px rgba(10,27,54,.18); border-radius:4px; overflow:hidden; transition:transform .26s cubic-bezier(.2,.7,.2,1); }
+.br-portada:hover{ transform:translateY(-4px); }
+.br-portada img{ display:block; width:100%; height:auto; }
+.br-texto .lead{ max-width:52ch; }
+.bro{ display:inline-flex; align-items:center; gap:12px; min-height:52px; margin-top:22px; padding:0 26px; border-radius:2px; background:var(--navy-800); color:#fff; text-decoration:none; font-family:var(--font-ui); font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; transition:background-color .2s; }
+.bro span{ font-weight:400; letter-spacing:.04em; text-transform:none; opacity:.8; }
+.bro:hover{ background:var(--navy-900); }
+.bro:focus-visible,.br-portada:focus-visible{ outline:2px solid var(--brass-500); outline-offset:3px; }
+@media (min-width:900px){ .br-grid{ grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:72px; } .br-portada{ width:100%; margin:0; } }
+@media (prefers-reduced-motion:reduce){ .br-portada{ transition:none; } .br-portada:hover{ transform:none; } }
+
 /* WhatsApp FAB — oculto al cargar; aparece a los 120 px y se esconde si hay un botón verde a la vista */
 .wa-fab{
   position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); z-index:80;
@@ -327,7 +340,7 @@ html.js .ed-p[hidden]{ display:none; }
 .fuentes a{ color:var(--navy-800); text-underline-offset:3px; overflow-wrap:anywhere; }
 .fuentes p{ font-family:var(--font-ui); font-size:14px; line-height:1.55; color:var(--stone-700); max-width:80ch; }
 .cierre-n{ font-family:var(--font-ui); font-size:14px; color:rgba(255,255,255,.75); margin:14px 0 0; }
-#edades{ scroll-margin-top:84px; }
+#edades,#nino,#nina,#joven{ scroll-margin-top:40px; }
 </style>
 <link rel="stylesheet" href="/assets/glass.css">
 </head>
@@ -372,7 +385,7 @@ html.js .ed-p[hidden]{ display:none; }
 <g class="alc"><path d="M0 0H640" stroke="#856628" stroke-width="2" stroke-dasharray="7 6"/><text x="630" y="-9" text-anchor="end" stroke="#fff" stroke-width="6" paint-order="stroke" font-family="ui-sans-serif,-apple-system,Helvetica,Arial" font-size="16" font-weight="600" fill="#856628">Hasta aquí alcanza</text></g>
 </svg><figcaption>Dibujo ilustrativo, sin escala.</figcaption></figure><div class="ed-ps"><div class="ed-p" role="tabpanel" id="p0" aria-labelledby="t0"><h3>Los primeros dos años</h3><p class="su">De 12 a 16 horas de sueño entre los 4 y 12 meses; de 11 a 14 entre 1 y 2 años.<sup><a href="#fuente-1" aria-label="Fuente 1">1</a></sup></p><ul><li>Los primeros meses, el cuarto es sobre todo para quien cuida: un sillón cómodo, luz tenue y todo a la mano junto al cambiador.</li><li>Al menos los primeros 6 meses, los pediatras recomiendan que el bebé duerma en el cuarto de sus papás, en su propia cuna y sin almohadas, cobijas ni peluches.<sup><a href="#fuente-7" aria-label="Fuente 7">7</a></sup></li><li>Desde que gatea, el piso es el cuarto: tapete lavable y muebles anclados.</li></ul></div><div class="ed-p" role="tabpanel" id="p1" aria-labelledby="t1"><h3>La edad de «yo solo»</h3><p class="su">De 10 a 13 horas de sueño.<sup><a href="#fuente-1" aria-label="Fuente 1">1</a></sup></p><ul><li>Cama baja, para entrar y salir sin ayuda.</li><li>Mesa y bancos de su tamaño, y libros con la portada al frente.</li><li>Un refugio: una casita, una tienda, un hueco con cojines.</li></ul></div><div class="ed-p" role="tabpanel" id="p2" aria-labelledby="t2"><h3>Tareas, amigos y colecciones</h3><p class="su">De 9 a 12 horas de sueño.<sup><a href="#fuente-1" aria-label="Fuente 1">1</a></sup></p><ul><li>Escritorio con buena luz y silla regulable.</li><li>Repisas para lo que colecciona, porque ahora el cuarto habla de él o ella.</li><li>Dónde dormir a un invitado sin desarmar el cuarto.</li></ul></div><div class="ed-p" role="tabpanel" id="p3" aria-labelledby="t3"><h3>Su propio lugar</h3><p class="su">De 8 a 10 horas de sueño entre los 13 y los 18 años.<sup><a href="#fuente-1" aria-label="Fuente 1">1</a></sup></p><ul><li>Cama grande, clóset completo y privacidad.</li><li>Zona de estudio separada de la cama.</li><li>Que decida: colores, textiles y qué se queda de antes.</li></ul></div></div></div>
 </div></section>
-<section class="block caso cielo cream"><div class="wrap">
+<section class="block caso cielo cream" id="nino"><div class="wrap">
   <h2 class="sec-title">Un cuarto de niño <em>sin lo de siempre.</em></h2>
   <p class="lead">En Un pedacito de cielo no hay muros azul rey ni rojos. La familia pidió una habitación suave, un lugar donde quedarse a leer. No partimos de un tema: partimos de una caja con un tren de madera, un Mickey y unos globos de fieltro que guardaba la abuela.</p>
   <div class="fotos">
@@ -389,7 +402,7 @@ html.js .ed-p[hidden]{ display:none; }
   <blockquote class="cita">«No queríamos lo mismo, sino algo único e invaluable.»<cite>La familia</cite></blockquote>
   <a class="txt-link" href="/un-pedacito-de-cielo/">Ver Un pedacito de cielo completo →</a>
 </div></section>
-<section class="block caso colina"><div class="wrap">
+<section class="block caso colina" id="nina"><div class="wrap">
   <h2 class="sec-title">Un cuarto que <em>crece con ella.</em></h2>
   <p class="lead">En Casa en la colina, la habitación de la hija se trabajó con principios Montessori. Es una sola habitación con tres zonas: dormir, jugar y descansar.</p>
   <div class="fotos">
@@ -403,7 +416,7 @@ html.js .ed-p[hidden]{ display:none; }
   </div>
   <a class="txt-link" href="/casa-en-la-colina/">Ver Casa en la colina completa →</a>
 </div></section>
-<section class="block caso joven"><div class="wrap">
+<section class="block caso joven" id="joven"><div class="wrap">
   <h2 class="sec-title">Y a los 14, <em>el cuarto ya es suyo.</em></h2>
   <p class="lead">Propuesta para un joven de 14 años: un lugar para estudiar, descansar y pasar tiempo con amigos, con acabados que lo acompañen mientras crece. El mismo cuarto y el mismo mueble, con dos caracteres. Elige uno.</p>
   <div class="ed-tabs jv-tabs" role="tablist" aria-label="Propuesta de color"><button type="button" role="tab" id="jt0" aria-controls="jp0" aria-selected="true" tabindex="0">Grafito y cyan</button><button type="button" role="tab" id="jt1" aria-controls="jp1" aria-selected="false" tabindex="-1">Roble y romero</button></div>
@@ -424,6 +437,18 @@ html.js .ed-p[hidden]{ display:none; }
     <li><b>Cantos suaves y cajones que no se azoten</b>Esquinas redondeadas a su altura y herrajes de cierre lento.</li>
   </ul>
 </div></section>
+<section class="block brochure cream" id="brochure" aria-labelledby="brochure-title">
+  <div class="wrap br-grid">
+    <a class="br-portada" href="/assets/brochure/faro33-habitaciones-infantiles.pdf" download="Faro33-Habitaciones-infantiles.pdf" type="application/pdf" data-brochure="infantiles-brochure-portada" aria-label="Descargar la guía de habitaciones infantiles en PDF">
+      <picture><source type="image/webp" srcset="assets/brochure-portada.webp"><img src="assets/brochure-portada.jpg" alt="Portada de la guía Un cuarto a su altura" width="600" height="1067" loading="lazy"></picture>
+    </a>
+    <div class="br-texto">
+      <h2 class="sec-title" id="brochure-title">Llévate la guía <em>a casa.</em></h2>
+      <p class="lead">Catorce páginas con lo que necesita a cada edad, una lista para revisar que su cuarto sea seguro y una hoja para llenar en familia antes de diseñar.</p>
+      <a class="bro" href="/assets/brochure/faro33-habitaciones-infantiles.pdf" download="Faro33-Habitaciones-infantiles.pdf" type="application/pdf" data-brochure="infantiles-brochure">Descargar la guía <span>PDF · 3.1 MB</span></a>
+    </div>
+  </div>
+</section>
 <section class="block faq" id="preguntas"><div class="wrap"><h2 class="sec-title">Preguntas <em>frecuentes.</em></h2><div class="faq-list">
 <details class="faq-item" open><summary>¿Por dónde empiezo a diseñar la habitación de mi hijo?<span class="faq-ic" aria-hidden="true"></span></summary><div class="faq-a"><p>Por su rutina, no por el tema. Anota cómo duerme, con qué juega y qué te pide que le alcances. Con eso, una foto del cuarto y sus medidas aproximadas ya podemos platicar por WhatsApp.</p></div></details>
 <details class="faq-item"><summary>¿Cómo hago para que el cuarto no se quede chico en dos años?<span class="faq-ic" aria-hidden="true"></span></summary><div class="faq-a"><p>Deja fijo y neutro lo que cuesta cambiar: muros, clóset, instalación eléctrica y luz. Pon la infancia en lo que se cambia fácil: textiles, apliques, repisas y objetos. Así el cuarto cambia de edad sin otra obra.</p></div></details>
@@ -494,6 +519,16 @@ html.js .ed-p[hidden]{ display:none; }
 })();
 </script>
 
+<script>
+/* Brochure: evento propio, nunca Lead */
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a[data-brochure]') : null;
+  if (!a) return;
+  var src = a.getAttribute('data-brochure').slice(0, 40);
+  try { if (typeof fbq === 'function') fbq('trackCustom', 'DescargaBrochure', {content_name: 'Brochure habitaciones infantiles', content_category: 'Habitaciones infantiles', src: src, source_url: location.pathname}); } catch(err){}
+  try { if (typeof gtag === 'function') gtag('event', 'brochure_download', {event_category: 'Brochure', event_label: 'Infantiles: ' + src, file_name: 'faro33-habitaciones-infantiles.pdf', src: src}); } catch(err){}
+}, true);
+</script>
 <script>
 /* Edades: pestañas accesibles + dibujo */
 (function(){
