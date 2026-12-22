@@ -330,6 +330,19 @@ p.lead{
 .ej{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:32px;padding:26px 30px}.ej p.ej-n{margin:0}
 .casos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;gap:24px}.caso img{height:360px}.obra .cta-wa{display:inline-flex}.mo3{gap:16px;max-width:900px}}
 
+/* BROCHURE */
+.br-grid{ display:grid; gap:32px; align-items:center; }
+.br-portada{ display:block; width:min(240px,62vw); margin:0 auto; box-shadow:0 18px 40px rgba(10,27,54,.18); border-radius:4px; overflow:hidden; transition:transform .26s cubic-bezier(.2,.7,.2,1); }
+.br-portada:hover{ transform:translateY(-4px); }
+.br-portada img{ display:block; width:100%; height:auto; }
+.br-texto .lead{ max-width:52ch; }
+.bro{ display:inline-flex; align-items:center; gap:12px; min-height:52px; margin-top:22px; padding:0 26px; border-radius:2px; background:var(--navy-800); color:#fff; text-decoration:none; font-family:var(--font-ui); font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; transition:background-color .2s; }
+.bro span{ font-weight:400; letter-spacing:.04em; text-transform:none; opacity:.8; }
+.bro:hover{ background:var(--navy-900); }
+.bro:focus-visible,.br-portada:focus-visible{ outline:2px solid var(--brass-500); outline-offset:3px; }
+@media (min-width:900px){ .br-grid{ grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:72px; } .br-portada{ width:100%; margin:0; } }
+@media (prefers-reduced-motion:reduce){ .br-portada{ transition:none; } .br-portada:hover{ transform:none; } }
+
 /* WhatsApp FAB — oculto al cargar; aparece a los 120 px y se esconde si hay un botón verde a la vista */
 .wa-fab{
   position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); z-index:80;
@@ -483,9 +496,23 @@ a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-10px
 <div class="paso"><span class="n">03</span><h3>Instalamos</h3><p>Preparamos la superficie y montamos el acabado.</p></div>
 <div class="paso"><span class="n">04</span><h3>Revisamos juntos</h3><p>Entrega, cuidados y 3 meses de garantía.</p></div></div></div></section>
 
-<section class="block cream molduras" id="molduras"><div class="wrap"><p class="eyebrow">Molduras</p><h2 class="sec-title">Muros <em>con marco.</em></h2><div class="mo3"><figure data-zoom><picture><source type="image/webp" srcset="assets/molduras-paneles.webp"><img src="assets/molduras-paneles.jpg" width="600" height="800" alt="Paneles de moldura" loading="lazy" decoding="async"></picture></figure><figure data-zoom><picture><source type="image/webp" srcset="assets/molduras-escalera.webp"><img src="assets/molduras-escalera.jpg" width="600" height="800" alt="Molduras en escalera" loading="lazy" decoding="async"></picture></figure><figure data-zoom><picture><source type="image/webp" srcset="assets/molduras-pared-nogal.webp"><img src="assets/molduras-pared-nogal.jpg" width="600" height="800" alt="Molduras junto a nogal" loading="lazy" decoding="async"></picture></figure></div><a class="op-cta" data-ref="acabados-molduras-seccion" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20sus%20molduras%20y%20quiero%20cotizar%20un%20muro.%20Les%20mando%20foto%20y%20medidas." target="_blank" rel="noopener"><span>Cotizar mis molduras</span> <span aria-hidden="true">→</span></a></div></section>
+<section class="block linen molduras" id="molduras"><div class="wrap"><p class="eyebrow">Molduras</p><h2 class="sec-title">Muros <em>con marco.</em></h2><div class="mo3"><figure data-zoom><picture><source type="image/webp" srcset="assets/molduras-paneles.webp"><img src="assets/molduras-paneles.jpg" width="600" height="800" alt="Paneles de moldura" loading="lazy" decoding="async"></picture></figure><figure data-zoom><picture><source type="image/webp" srcset="assets/molduras-escalera.webp"><img src="assets/molduras-escalera.jpg" width="600" height="800" alt="Molduras en escalera" loading="lazy" decoding="async"></picture></figure><figure data-zoom><picture><source type="image/webp" srcset="assets/molduras-pared-nogal.webp"><img src="assets/molduras-pared-nogal.jpg" width="600" height="800" alt="Molduras junto a nogal" loading="lazy" decoding="async"></picture></figure></div><a class="op-cta" data-ref="acabados-molduras-seccion" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20vi%20sus%20molduras%20y%20quiero%20cotizar%20un%20muro.%20Les%20mando%20foto%20y%20medidas." target="_blank" rel="noopener"><span>Cotizar mis molduras</span> <span aria-hidden="true">→</span></a></div></section>
 
-<section class="block negocios linen" id="negocios"><div class="wrap neg-grid"><figure class="neg-fig"><picture><source type="image/webp" srcset="assets/acabado-comercial-800.webp"><img src="assets/acabado-comercial-800.jpg" width="800" height="600" alt="Recepción de un negocio" loading="lazy" decoding="async"></picture></figure><div><p class="eyebrow">Para negocios</p><h2 class="sec-title">Una recepción <em>con tu marca.</em></h2><p class="lead">Integramos tu logotipo al muro y coordinamos horarios para interrumpir lo menos posible.</p><a class="op-cta" data-ref="acabados-negocios" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20quiero%20cotizar%20un%20muro%20para%20mi%20negocio." target="_blank" rel="noopener"><span>Cotizar el muro de mi negocio</span> <span aria-hidden="true">→</span></a></div></div></section>
+<section class="block negocios cream" id="negocios"><div class="wrap neg-grid"><figure class="neg-fig"><picture><source type="image/webp" srcset="assets/acabado-comercial-800.webp"><img src="assets/acabado-comercial-800.jpg" width="800" height="600" alt="Recepción de un negocio" loading="lazy" decoding="async"></picture></figure><div><p class="eyebrow">Para negocios</p><h2 class="sec-title">Una recepción <em>con tu marca.</em></h2><p class="lead">Integramos tu logotipo al muro y coordinamos horarios para interrumpir lo menos posible.</p><a class="op-cta" data-ref="acabados-negocios" href="https://wa.me/526675402559?text=Hola%20Faro%2033%2C%20quiero%20cotizar%20un%20muro%20para%20mi%20negocio." target="_blank" rel="noopener"><span>Cotizar el muro de mi negocio</span> <span aria-hidden="true">→</span></a></div></div></section>
+
+<section class="block linen brochure" id="brochure" aria-labelledby="brochure-title">
+  <div class="wrap br-grid">
+    <a class="br-portada" href="/assets/brochure/faro33-acabados.pdf" download="Faro33-Acabados.pdf" type="application/pdf" data-brochure="acabados-brochure-portada" aria-label="Descargar el brochure de acabados de pared en PDF">
+      <picture><source type="image/webp" srcset="assets/brochure-portada.webp"><img src="assets/brochure-portada.jpg" alt="Portada del brochure Muros que transforman" width="600" height="1067" loading="lazy"></picture>
+    </a>
+    <div class="br-texto">
+      <p class="eyebrow">Brochure</p>
+      <h2 class="sec-title" id="brochure-title">Llévatelo <em>para decidir.</em></h2>
+      <p class="lead">Los cinco acabados con precio, un mismo muro cotizado de cuatro formas y cómo trabajamos. Diez páginas para ver con calma o compartir.</p>
+      <a class="bro" href="/assets/brochure/faro33-acabados.pdf" download="Faro33-Acabados.pdf" type="application/pdf" data-brochure="acabados-brochure">Descargar el brochure <span>PDF · 2.3 MB</span></a>
+    </div>
+  </div>
+</section>
 
 <section class="block faq cream" id="preguntas"><div class="wrap"><p class="eyebrow">Antes de decidir</p><h2 class="sec-title">Preguntas <em>frecuentes.</em></h2><div class="faq-list">
 <details class="faq-item" open><summary>¿Cuánto cuesta un acabado de pared?<span class="faq-ic" aria-hidden="true"></span></summary><div class="faq-a"><p>La placa tipo mármol cuesta $2,800 por placa de 1.22 × 2.44 m, o $3,200 si mide 2.80 m de alto. El lambrín va desde $400 por pieza de 16 cm × 2.90 m, el papel tapiz cuesta $1,450 por rollo o fracción, el microcemento va desde $750 por m² y las molduras desde $300 por metro lineal. La luz LED se cotiza por proyecto. Todos incluyen instalación y son más IVA. El precio final se confirma al ver tu muro.</p></div></details>
@@ -563,6 +590,15 @@ a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-10px
 </script>
 
 <script>
+/* Brochure: evento propio, nunca Lead (mismo patrón que /cocinas/) */
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a[data-brochure]') : null;
+  if (!a) return;
+  var src = a.getAttribute('data-brochure').slice(0, 40);
+  try { if (typeof fbq === 'function') fbq('trackCustom', 'DescargaBrochure', {content_name: 'Brochure acabados de pared', content_category: 'Acabados de pared', src: src, source_url: location.pathname}); } catch(err){}
+  try { if (typeof gtag === 'function') gtag('event', 'brochure_download', {event_category: 'Brochure', event_label: 'Acabados: ' + src, file_name: 'faro33-acabados.pdf', src: src}); } catch(err){}
+}, true);
+
 /* Accesos a la calculadora de muros (portada, tarjetas y ejemplo) */
 (function(){
   document.addEventListener('click', function(e){
