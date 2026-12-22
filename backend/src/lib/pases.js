@@ -14,7 +14,7 @@
 
 export const PASE_NOMBRE_ESTUDIO = 'FARO 33 STUDIO';
 export const PASE_ESTUDIO = 'Arquitectura e interiorismo · Culiacán';
-export const PASE_LEMA = 'Espacios que inspiran';
+export const PASE_LEMA = 'Interiores que inspiran';
 export const PASE_WHATSAPP = '526675402559';
 export const PASE_ENLACE_BASE = 'https://faro33studio.com/avance/#t=';
 export const PASE_LOGO_URL = 'https://faro33studio.com/assets/avance/pase-logo.png';

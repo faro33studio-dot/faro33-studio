@@ -1,7 +1,7 @@
 /*
  * faro33-intake — Worker de recepción del cuestionario (Cloudflare Workers + D1).
  * ARCHIVO GENERADO: no editar a mano
- * Fecha de generación: 2026-12-17T20:21:54.349Z
+ * Fecha de generación: 2026-12-22T22:52:24.199Z
  * Fuente: src/lib/*.js (7 módulos) + src/intake.js + ../cuestionario/schema.json
  * Schema: cuestionario-proyecto v1 (60 campos)
  * Bindings: DB, ENC_KEY_V1...ENC_KEY_Vn, ACTIVE_KEY_VERSION, HMAC_KEY,
@@ -795,7 +795,7 @@ async function abrirHeroProyecto(entorno, fila) {
 
 const PASE_NOMBRE_ESTUDIO = 'FARO 33 STUDIO';
 const PASE_ESTUDIO = 'Arquitectura e interiorismo · Culiacán';
-const PASE_LEMA = 'Espacios que inspiran';
+const PASE_LEMA = 'Interiores que inspiran';
 const PASE_WHATSAPP = '526675402559';
 const PASE_ENLACE_BASE = 'https://faro33studio.com/avance/#t=';
 const PASE_LOGO_URL = 'https://faro33studio.com/assets/avance/pase-logo.png';

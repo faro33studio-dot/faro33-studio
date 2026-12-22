@@ -13,7 +13,7 @@
 <script>/* F33_CONSENT_EARLY: si el visitante rechazó cookies, la página corre en local o el cliente parece un bot/automatizado (UA de rastreador, headless, webdriver; o uso interno con ?interno=1, que se recuerda en ese dispositivo y se quita con ?interno=0) no se carga el Pixel ni GA4 */try{var c=JSON.parse(localStorage.getItem('f33-consent')||'null'),L=/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname),B=/bot|crawl|spider|slurp|mediapartners|inspectiontool|facebookexternalhit|headless|lighthouse|pagespeed|gtmetrix/i.test(navigator.userAgent)||navigator.webdriver===!0||(function(){try{var h=(document.referrer.match(/^https?:\/\/([^\/:?#]+)/i)||[])[1]||'';if(/(^|\.)(amunxy\.com|uplayying\.com|skillnoro\.com|marimengenal\.com|lsmagazineimg\.com)$/i.test(h))sessionStorage.setItem('f33-basura','1');return sessionStorage.getItem('f33-basura')==='1'}catch(e){return!1}})();try{var Q=/[?&]interno=(\d)/.exec(location.search);if(Q)localStorage.setItem('f33-interno',Q[1]);if(localStorage.getItem('f33-interno')==='1')B=!0}catch(e){}window.__f33bot=B;if(L||B||(c&&c.c==='no'&&Date.now()-c.t<31536e6)){window['ga-disable-G-91L2N1S9T3']=!0;window['ga-disable-G-HPXKBVSZ5D']=!0;window.fbq=function(){};window.fbq.loaded=!0;}}catch(e){}</script>
 <script>
 /* Variantes del H1: lista blanca fija. Desconocido, vacío o ausente = base. Nunca se interpreta HTML de la URL. */
-const titulos={base:'Diseñamos tu espacio, de principio a fin.',vivir:'Diseñamos espacios para vivirse.',inspiran:'Espacios que inspiran.'};
+const titulos={base:'Diseñamos tu espacio, de principio a fin.',vivir:'Diseñamos espacios para vivirse.',inspiran:'Interiores que inspiran.'};
 const q=new URLSearchParams(location.search).get('v');
 const variante=Object.prototype.hasOwnProperty.call(titulos,q)?q:'base';
 window.f33Variante=variante;
@@ -31,8 +31,8 @@ gtag('config', 'G-HPXKBVSZ5D');
 <!-- /GA4 -->
 
 <meta name="google-site-verification" content="R-dPJDwwi-DBvaPDzIN1f2us-5OZ7F5X10Z0atdBuME">
-<title>Diseño de interiores en Culiacán — Faro 33 Studio</title>
-<meta name="description" content="Estudio de proyectos integrales de interiorismo en Culiacán, Sinaloa. Espacios que guían — como un faro al final de la bahía.">
+<title>Diseño de interiores en Culiacán | Faro 33 Studio</title>
+<meta name="description" content="Estudio de arquitectura e interiorismo en Culiacán. Casas y negocios de principio a fin: cocinas, muros, centros de TV, cortinas y muebles.">
 <link rel="canonical" href="https://faro33studio.com/">
 <link rel="icon" type="image/png" href="assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b-32.png">
 <link rel="apple-touch-icon" href="assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png">
@@ -41,50 +41,19 @@ gtag('config', 'G-HPXKBVSZ5D');
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://faro33studio.com/">
-<meta property="og:title" content="Diseño de interiores en Culiacán — Faro 33 Studio">
-<meta property="og:description" content="Estudio de proyectos integrales de interiorismo en Culiacán, Sinaloa. Del primer plano a la última lámpara colocada.">
+<meta property="og:title" content="Diseño de interiores en Culiacán | Faro 33 Studio">
+<meta property="og:description" content="Estudio de arquitectura e interiorismo en Culiacán. Casas y negocios de principio a fin: cocinas, muros, centros de TV, cortinas y muebles.">
 <meta property="og:image" content="https://faro33studio.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_MX">
 <meta property="og:site_name" content="Faro 33 Studio">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Diseño de interiores en Culiacán — Faro 33 Studio">
-<meta name="twitter:description" content="Proyectos integrales de interiorismo de autor en Culiacán, Sinaloa.">
+<meta name="twitter:title" content="Diseño de interiores en Culiacán | Faro 33 Studio">
+<meta name="twitter:description" content="Estudio de arquitectura e interiorismo en Culiacán. Casas y negocios de principio a fin: cocinas, muros, centros de TV, cortinas y muebles.">
 <meta name="twitter:image" content="https://faro33studio.com/og-image.jpg">
 
-<script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "@id": "https://faro33studio.com/#business",
-  "name": "Faro 33 Studio",
-  "description": "Estudio de proyectos integrales de interiorismo en Culiac\u00e1n, Sinaloa.",
-  "url": "https://faro33studio.com/",
-  "logo": "https://faro33studio.com/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png",
-  "image": "https://faro33studio.com/og-image.jpg",
-  "telephone": "+52 667 540 2559",
-  "email": "faro33studio@gmail.com",
-  "priceRange": "$$$",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Blv. Pedro Mar\u00eda Anaya 1142-E, Col. Chapultepec",
-    "addressLocality": "Culiac\u00e1n",
-    "addressRegion": "Sinaloa",
-    "postalCode": "80040",
-    "addressCountry": "MX"
-  },
-  "geo": { "@type": "GeoCoordinates", "latitude": 24.8172379, "longitude": -107.3883888 },
-  "hasMap": "https://maps.app.goo.gl/rKmEVVsoVKRVywR2A",
-  "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "10:00", "closes": "17:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00" }
-  ],
-  "areaServed": { "@type": "City", "name": "Culiac\u00e1n" },
-  "sameAs": [
-    "https://www.instagram.com/faro_33studio/",
-    "https://www.facebook.com/faro33studio"
-  ]
-}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://faro33studio.com/#business", "name": "Faro 33 Studio", "description": "Estudio de arquitectura e interiorismo en Culiacán, Sinaloa.", "url": "https://faro33studio.com/", "logo": "https://faro33studio.com/assets/home/862c0a89-3f54-4e63-bcd4-bb3571cd906b.png", "image": "https://faro33studio.com/og-image.jpg", "telephone": "+52 667 540 2559", "email": "faro33studio@gmail.com", "priceRange": "$$$", "address": {"@type": "PostalAddress", "streetAddress": "Blv. Pedro María Anaya 1142-E, Col. Chapultepec", "addressLocality": "Culiacán", "addressRegion": "Sinaloa", "postalCode": "80040", "addressCountry": "MX"}, "geo": {"@type": "GeoCoordinates", "latitude": 24.8172379, "longitude": -107.3883888}, "hasMap": "https://maps.app.goo.gl/rKmEVVsoVKRVywR2A", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "17:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00"}], "areaServed": [{"@type": "City", "name": "Culiacán"}, {"@type": "State", "name": "Sinaloa"}], "sameAs": ["https://www.instagram.com/faro_33studio/", "https://www.facebook.com/faro33studio"], "foundingDate": "2020", "founder": {"@type": "Person", "name": "Fernando Aramburo"}}</script>
 
 <!-- Meta Pixel -->
 <script>
@@ -1023,7 +992,7 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
 .back::after,.mbs-more a::after,.mb-link::after,.row a.val::after,a[href^="/aviso-de-privacidad/"]::after{content:"";position:absolute;inset:-14px -8px}
 .ls-dots button::after{content:"";position:absolute;inset:-9px}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuánto cuesta un proyecto de interiorismo?", "acceptedAnswer": {"@type": "Answer", "text": "Cada proyecto se cotiza a la medida. Tras un primer brief sin costo entregamos un presupuesto realista según el alcance, los metros y los materiales. Trabajamos desde una sola área hasta una casa completa."}}, {"@type": "Question", "name": "¿Trabajan fuera de Culiacán?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Estamos en Culiacán y desarrollamos proyectos en todo Sinaloa y estados vecinos. Para proyectos foráneos coordinamos visitas y dirección de obra según cada caso."}}, {"@type": "Question", "name": "¿Cuánto tiempo toma un proyecto?", "acceptedAnswer": {"@type": "Answer", "text": "Depende del alcance. Como referencia: diseño de 6 a 10 semanas y obra de 12 a 20 semanas, más una semana de instalación. Tomamos un proyecto integral a la vez por founder para cuidar cada etapa."}}, {"@type": "Question", "name": "¿Qué incluye un proyecto integral?", "acceptedAnswer": {"@type": "Answer", "text": "Levantamiento, distribución, planos ejecutivos, paleta de materiales, iluminación, ebanistería de obra, dirección de obra y curaduría final. Un solo equipo, del croquis a la entrega."}}, {"@type": "Question", "name": "¿Fabrican el mobiliario a la medida?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, con talleres aliados: carpintería, tapicería, herrería y acabados. Es un servicio complementario para clientes de interiorismo, coordinado por el mismo equipo que diseña el proyecto."}}, {"@type": "Question", "name": "¿Cómo empezamos?", "acceptedAnswer": {"@type": "Answer", "text": "Escríbenos por WhatsApp con un brief corto de tu espacio. Respondemos en un día hábil; si no somos el estudio indicado, lo decimos rápido y te recomendamos quién sí."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuánto cuesta un proyecto de interiorismo?", "acceptedAnswer": {"@type": "Answer", "text": "Un proyecto integral llave en mano para un departamento de 70 a 120 m² va de $230,000 a $930,000 en gama residencial y de $1.4 a $3.5 millones en gama premium. Para una casa de 150 a 250 m², de $460,000 a $1.75 millones en residencial y de $2.9 a $6.6 millones en premium. Son cifras de referencia de 2026, en pesos y con IVA incluido. Tu presupuesto se define tras el levantamiento. El primer brief no tiene costo y trabajamos desde una sola área."}}, {"@type": "Question", "name": "¿Trabajan fuera de Culiacán?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Estamos en Culiacán y desarrollamos proyectos en todo Sinaloa y estados vecinos. Para proyectos foráneos coordinamos visitas y dirección de obra según cada caso."}}, {"@type": "Question", "name": "¿Cuánto tiempo toma un proyecto?", "acceptedAnswer": {"@type": "Answer", "text": "Depende del alcance. Como referencia: diseño de 6 a 10 semanas y obra de 12 a 20 semanas, más una semana de instalación. Tomamos un proyecto integral a la vez por founder para cuidar cada etapa."}}, {"@type": "Question", "name": "¿Qué incluye un proyecto integral?", "acceptedAnswer": {"@type": "Answer", "text": "Levantamiento, distribución, planos ejecutivos, paleta de materiales, iluminación, ebanistería de obra, dirección de obra y curaduría final. Un solo equipo, del croquis a la entrega."}}, {"@type": "Question", "name": "¿Fabrican el mobiliario a la medida?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, con talleres aliados: carpintería, tapicería, herrería y acabados. Es un servicio complementario para clientes de interiorismo, coordinado por el mismo equipo que diseña el proyecto."}}, {"@type": "Question", "name": "¿Cómo empezamos?", "acceptedAnswer": {"@type": "Answer", "text": "Escríbenos por WhatsApp con un brief corto de tu espacio. Respondemos en un día hábil; si no somos el estudio indicado, lo decimos rápido y te recomendamos quién sí."}}]}</script>
 <link rel="stylesheet" href="/assets/motion.css">
 <link rel="stylesheet" href="/assets/glass.css">
 <style>
@@ -1112,7 +1081,7 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
     /* La variante se aplica con textContent, justo después del H1 y antes de medir. */
     (function(){
       var h1=document.querySelector('.hero-copy h1');
-      var t=window.f33Titulos||{base:'Diseñamos tu espacio, de principio a fin.',vivir:'Diseñamos espacios para vivirse.',inspiran:'Espacios que inspiran.'};
+      var t=window.f33Titulos||{base:'Diseñamos tu espacio, de principio a fin.',vivir:'Diseñamos espacios para vivirse.',inspiran:'Interiores que inspiran.'};
       var v=window.f33Variante||'base';
       if(h1 && Object.prototype.hasOwnProperty.call(t,v)) h1.textContent=t[v];
     })();
@@ -1508,7 +1477,7 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
     <div class="faq-list">
       <details class="faq-item">
         <summary>¿Cuánto cuesta un proyecto de interiorismo?<span class="faq-ic" aria-hidden="true"></span></summary>
-        <div class="faq-a"><p>Cada proyecto se cotiza a la medida. Tras un primer brief sin costo entregamos un presupuesto realista según el alcance, los metros y los materiales. Trabajamos desde una sola área hasta una casa completa.</p></div>
+        <div class="faq-a"><p>Un proyecto integral llave en mano para un departamento de 70 a 120 m² va de $230,000 a $930,000 en gama residencial y de $1.4 a $3.5 millones en gama premium. Para una casa de 150 a 250 m², de $460,000 a $1.75 millones en residencial y de $2.9 a $6.6 millones en premium. Son cifras de referencia de 2026, en pesos y con IVA incluido. Tu presupuesto se define tras el levantamiento. El primer brief no tiene costo y trabajamos desde una sola área.</p></div>
       </details>
       <details class="faq-item">
         <summary>¿Trabajan fuera de Culiacán?<span class="faq-ic" aria-hidden="true"></span></summary>
@@ -1609,8 +1578,10 @@ html.js .proc-step.rv.in .proc-num{ border-color:var(--brass-500); color:var(--b
         <h4>Servicios</h4>
         <ul>
           <li><a href="/muebles/">Muebles</a></li>
+          <li><a href="/habitaciones-infantiles/">Habitaciones infantiles</a></li>
           <li><a href="/servicios-profesionales/">Servicios profesionales de diseño</a></li>
           <li><a href="/proyecto-integral/">Interiorismo integral</a></li>
+          <li><a href="/proyectos-integrales/">Planos y dirección de obra</a></li>
           <li><a href="/cocinas/">Cocinas a la medida</a></li>
           <li><a href="/centros-de-entretenimiento/">Centros de entretenimiento</a></li>
           <li><a href="/acabados-de-pared/">Acabados de pared</a></li>

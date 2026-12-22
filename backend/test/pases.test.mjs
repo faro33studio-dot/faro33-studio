@@ -178,7 +178,7 @@ test('datosDelPase: etapa, avance desde etapas, garantía de cocina y enlace', (
   assert.match(datos.garantia, /6 meses en cocinas/);
   assert.equal(datos.url, 'https://faro33studio.com/avance/#t=TOKEN_DE_PRUEBA');
   assert.equal(datos.estudio, 'Arquitectura e interiorismo · Culiacán');
-  assert.equal(datos.lema, 'Espacios que inspiran');
+  assert.equal(datos.lema, 'Interiores que inspiran');
   assert.equal(datos.marca, 'FARO 33 STUDIO');
   assert.equal(datos.whatsapp, 'https://wa.me/526675402559');
 
@@ -224,7 +224,7 @@ test('pass.json: generic, QR, colores rgb y changeMessage solo en la etapa', () 
   assert.equal(pass.generic.primaryFields[0].value, 'Cocina Casa Roble');
   assert.deepEqual(pass.generic.secondaryFields.map(campo => campo.value), ['Fabricación en taller', '55%']);
   assert.equal(pass.generic.backFields[0].value, 'Puertas enchapadas: Ya están listas.');
-  assert.equal(pass.generic.backFields.at(-1).value, 'Espacios que inspiran');
+  assert.equal(pass.generic.backFields.at(-1).value, 'Interiores que inspiran');
 });
 
 /* ------------------------------------------------------------------------- *

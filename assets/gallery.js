@@ -45,8 +45,9 @@
     /* foto <img>: data-full (versión grande) o la fuente que eligió el navegador */
     var full = el.getAttribute('data-full');
     if (full) return full;
-    var im = el.tagName === 'IMG' ? el : el.querySelector && el.querySelector('img');
+    var im = el.tagName === 'IMG' ? el : el.querySelector && (el.querySelector('.gal-layer.is-on img') || el.querySelector('img'));
     if (im) {
+      if (im.getAttribute('data-full')) return im.getAttribute('data-full');
       if (im.currentSrc) return im.currentSrc;
       var w = im.parentElement && im.parentElement.tagName === 'PICTURE' && im.parentElement.querySelector('source[type="image/webp"]:not([media])');
       return w ? w.getAttribute('srcset').split(/[\s,]/)[0] : im.getAttribute('src');
@@ -61,7 +62,7 @@
     return m ? m[1] : null;
   }
   function captionOf(el) {
-    var t = (el.getAttribute('aria-label') || '').replace(/^\d+ de \d+:\s*/, '');
+    var t = (el.getAttribute('aria-label') || el.getAttribute('data-cap') || '').replace(/^\d+ de \d+:\s*/, '');
     if (!t) { var inner = el.querySelector('.tag, .n, figcaption'); if (inner) t = inner.textContent; }
     if (!t) { var fc = el.closest('figure'); if (fc && fc.querySelector('figcaption')) t = fc.querySelector('figcaption').textContent; }
     if (!t) { var p = el.parentElement; var h = p && p.querySelector('.t, h3, h2'); if (h) t = h.textContent; }
