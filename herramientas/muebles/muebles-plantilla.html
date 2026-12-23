@@ -52,6 +52,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+fbq.disablePushState = true; /* filtrar o abrir una ficha cambia la URL: no es una vista nueva */
 fbq('init', '883854600914341');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {content_name: 'Muebles', content_category: 'Collection'});
