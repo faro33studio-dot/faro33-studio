@@ -172,3 +172,24 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avisar); else avisar();
 })();
+
+/* Saludo de temporada: una vez por sesión, en todas las páginas que cargan este archivo.
+   Para quitarlo antes de tiempo: borrar este bloque (y assets/saludo-navidad.js). Se apaga solo al llegar a HASTA.
+   ?saludo=1 lo muestra siempre, sin contar como visto. */
+(function () {
+  'use strict';
+  var DESDE = Date.parse('2026-12-23T00:00:00-07:00'), HASTA = Date.parse('2026-12-26T00:00:00-07:00') /* hora de Mazatlán */, KEY = 'f33-saludo';
+  var forzar = /[?&]saludo=1(&|$)/.test(location.search), hoy = Date.now();
+  if (window.top !== window || /^\/(contacto|qr)(\/|$)/.test(location.pathname)) return; /* esas dos redirigen solas */
+  if (!forzar) {
+    if (hoy < DESDE || hoy >= HASTA) return;
+    try { if (sessionStorage.getItem(KEY)) return; } catch (e) { return; }
+  }
+  function poner() {
+    if (document.hidden) { document.addEventListener('visibilitychange', poner, { once: true }); return; } /* pestaña de fondo: espera a que la vean */
+    if (!forzar) { try { sessionStorage.setItem(KEY, '1'); } catch (e) { return; } }
+    var s = document.createElement('script'); s.src = '/assets/saludo-navidad.js'; document.body.appendChild(s);
+  }
+  function cargar() { setTimeout(poner, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
+})();
