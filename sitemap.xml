@@ -170,7 +170,7 @@
   </url>
   <url>
     <loc>https://faro33studio.com/blog/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <image:image><image:loc>https://faro33studio.com/assets/blog/cineteca/f1-aerea-1200.jpg</image:loc></image:image>
   </url>
   <url>
@@ -182,6 +182,18 @@
     <loc>https://faro33studio.com/blog/vivienda-infonavit-culiacan/</loc>
     <lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://faro33studio.com/assets/blog/infonavit/f1-fraccionamiento-1200.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://faro33studio.com/blog/cuanto-cuesta-lambrin-culiacan/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://faro33studio.com/blog/cuanto-cuesta-proyecto-interiorismo-culiacan/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://faro33studio.com/blog/lambrin-o-placa-pvc/</loc>
