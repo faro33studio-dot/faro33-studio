@@ -174,21 +174,27 @@
 })();
 
 /* Saludo de temporada: una vez por sesión, en todas las páginas que cargan este archivo.
-   Para quitarlo antes de tiempo: borrar este bloque (y assets/saludo-navidad.js). Se apaga solo al llegar a HASTA.
-   ?saludo=1 lo muestra siempre, sin contar como visto. */
+   Cada uno se enciende y se apaga solo (horas de Mazatlán). Para quitarlos: borrar este bloque y assets/saludo-temporada.js.
+   ?saludo=navidad o ?saludo=anio lo muestra siempre, sin contar como visto; ?saludo=1 muestra el que toca o el siguiente. */
 (function () {
   'use strict';
-  var DESDE = Date.parse('2026-12-23T00:00:00-07:00'), HASTA = Date.parse('2026-12-26T00:00:00-07:00') /* hora de Mazatlán */, KEY = 'f33-saludo';
-  var forzar = /[?&]saludo=1(&|$)/.test(location.search), hoy = Date.now();
+  var SALUDOS = [
+    { id: 'navidad', desde: '2026-12-23T00:00:00-07:00', hasta: '2026-12-26T00:00:00-07:00' },
+    { id: 'anio', desde: '2026-12-31T00:00:00-07:00', hasta: '2027-01-04T00:00:00-07:00' }
+  ];
+  var KEY = 'f33-saludo', q = /[?&]saludo=(\w+)/.exec(location.search), hoy = Date.now(), id = '';
   if (window.top !== window || /^\/(contacto|qr)(\/|$)/.test(location.pathname)) return; /* esas dos redirigen solas */
-  if (!forzar) {
-    if (hoy < DESDE || hoy >= HASTA) return;
-    try { if (sessionStorage.getItem(KEY)) return; } catch (e) { return; }
-  }
+  SALUDOS.forEach(function (s) {
+    if (q ? (q[1] === s.id || (q[1] === '1' && !id && (hoy < Date.parse(s.hasta) || s === SALUDOS[SALUDOS.length - 1])))
+      : (hoy >= Date.parse(s.desde) && hoy < Date.parse(s.hasta))) id = s.id;
+  });
+  if (!id) return;
+  function visto() { var v = sessionStorage.getItem(KEY); return v === id || (v === '1' && id === 'navidad'); } /* '1': marca de la primera versión */
+  if (!q) { try { if (visto()) return; } catch (e) { return; } }
   function poner() {
     if (document.hidden) { document.addEventListener('visibilitychange', poner, { once: true }); return; } /* pestaña de fondo: espera a que la vean */
-    if (!forzar) { try { sessionStorage.setItem(KEY, '1'); } catch (e) { return; } }
-    var s = document.createElement('script'); s.src = '/assets/saludo-navidad.js'; document.body.appendChild(s);
+    if (!q) { try { sessionStorage.setItem(KEY, id); } catch (e) { return; } }
+    var s = document.createElement('script'); s.src = '/assets/saludo-temporada.js'; s.setAttribute('data-tema', id); document.body.appendChild(s);
   }
   function cargar() { setTimeout(poner, 1200); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cargar); else cargar();
