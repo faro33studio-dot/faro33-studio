@@ -44,6 +44,7 @@ gtag('config', 'G-HPXKBVSZ5D');
   t.src=v;s=b.getElementsByTagName(e)[0];
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
+  fbq.disablePushState = true; /* cada cambio de diseño reescribe la URL: no es una vista nueva */
   fbq('init', '883854600914341');
   fbq('track', 'PageView');
   fbq('track', 'ViewContent', (function(){
